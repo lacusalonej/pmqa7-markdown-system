@@ -314,7 +314,18 @@ function buildExampleSheetHtml(ind, dim, grp) {
       </tr>
       <tr>
         <th>ผลคะแนน PMQA ปี 69 (คะแนนเต็ม 500 คะแนน)</th>
-        <td><span class="badge ${tier.cls}">${tier.label}</span></td>
+        <td>
+          <span class="badge ${tier.cls}">${tier.label}</span>
+          ${ind.secretaryNote ? `<div style="margin-top:6px;"><strong>ข้อเสนอแนะจากฝ่ายเลขาฯ:</strong> ${esc(ind.secretaryNote)}</div>` : ''}
+        </td>
+      </tr>
+      <tr>
+        <th>ความเห็นจากผู้ตรวจ</th>
+        <td>${esc(ind.inspectorComment || '-')}</td>
+      </tr>
+      <tr>
+        <th>หน่วยงานรับผิดชอบ</th>
+        <td><span class="badge badge-navy">${esc(ind.agencyCode || '-')}</span></td>
       </tr>
     </table>
   `;
@@ -526,31 +537,44 @@ function buildProposedIndicatorsTableHtml(dim, dimIndicators, groups) {
   const esc = window.PMQA.escapeHtml;
   return `
     <div class="card" style="margin-bottom:18px;">
-      <h4 style="margin:0 0 10px;color:var(--navy-900);">ตัวชี้วัดมิติ ${esc(dim.code)} ที่นำเสนอในปีงบประมาณ 2569</h4>
+      <h4 style="margin:0 0 10px;color:var(--navy-900);">ตัวชี้วัดมิติ ${esc(dim.code)} ที่นำเสนอในปีงบประมาณ 2569 (ครบทุกองค์ประกอบ)</h4>
       <div class="table-wrap">
         <table class="summary-table">
           <thead>
             <tr>
-              <th>ตัวชี้วัดมิติ ${esc(dim.code)}</th>
-              <th>กลุ่ม</th>
-              <th>เกณฑ์</th>
+              <th style="width:68px;">ลำดับ</th>
+              <th style="min-width:230px;">ตัวชี้วัด</th>
+              <th style="min-width:170px;">กลุ่ม &amp; เกณฑ์</th>
+              <th style="min-width:200px;">ความเห็นจากผู้ตรวจ</th>
+              <th style="min-width:220px;">ผลคะแนนปี 69 (500 คะแนน) และข้อเสนอแนะจากฝ่ายเลขาฯ</th>
+              <th style="width:140px;">หน่วยงานรับผิดชอบ</th>
             </tr>
           </thead>
           <tbody>
             ${dimIndicators.map((ind) => {
               const grp = groups.find((g) => g.id === ind.groupId);
+              const tier = window.PMQA.getScoreTier(ind.score69);
               const ruleText = ind.mandatoryLevel === 'system'
-                ? 'เป็นตัวชี้วัดบังคับ ซึ่งบังคับให้ทุกหน่วยงานต้องนำเสนอตัวชี้วัดนี้ ห้ามเปลี่ยนตัวชี้วัด'
-                : (grp?.rule || 'เลือกตัวชี้วัดจากกลุ่มนี้ได้ไม่เกิน 2 ตัวชี้วัด');
+                ? 'ตัวชี้วัดบังคับ (ห้ามเปลี่ยน)'
+                : (grp?.rule || 'เลือกได้ไม่เกิน 2 ตัวชี้วัด');
               return `
                 <tr>
+                  <td><strong>${esc(ind.number)}</strong></td>
                   <td>
                     <a href="#bm-ind-${esc(ind.id)}" onclick="event.preventDefault();scrollToBookmarkId('bm-ind-${esc(ind.id)}');" style="font-weight:700;color:var(--navy-800);text-decoration:underline;">
-                      ${esc(ind.number)}. ${esc(ind.name)}
+                      ${esc(ind.name)}
                     </a>
                   </td>
-                  <td>${esc(grp ? grp.name : '-')}</td>
-                  <td>${esc(ruleText)}</td>
+                  <td>
+                    <div style="font-weight:600;">${esc(grp ? `${grp.code} ${grp.name}` : '-')}</div>
+                    <div class="form-hint">${esc(ruleText)}</div>
+                  </td>
+                  <td style="color:var(--text-muted);">${esc(ind.inspectorComment || '-')}</td>
+                  <td>
+                    <div style="margin-bottom:6px;"><span class="badge ${tier.cls}">${tier.label}</span></div>
+                    <div style="font-size:0.88rem;">${esc(ind.secretaryNote || '-')}</div>
+                  </td>
+                  <td><span class="badge badge-gray">${esc(ind.agencyCode || '-')}</span></td>
                 </tr>
               `;
             }).join('')}
