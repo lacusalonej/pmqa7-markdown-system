@@ -432,14 +432,42 @@
     <section id="view-examples" class="view-section">
       <div class="section-header">
         <div>
-          <h3>📊 ตัวอย่างการใช้งาน (หน้า 3) และสรุปผลลัพธ์การดำเนินการ 30 ตัวชี้วัด</h3>
-          <p>ข้อมูลสรุปผลลัพธ์การดำเนินการปีที่ผ่านมา ครบทั้ง 6 มิติ (มิติ 7.1 – 7.6) พร้อมความเห็นผู้ตรวจ และข้อเสนอแนะจากฝ่ายเลขาฯ</p>
+          <h3>📊 ตัวอย่างการใช้งาน (หน้า 3) และฐานข้อมูล 30 ตัวชี้วัด</h3>
+          <p>ตัวอย่างการกรอกรายละเอียดตัวชี้วัด ตารางแบบฟอร์ม Bookmark ครบทุกมิติ (หน้า 5–12) และตารางสรุปผลลัพธ์การดำเนินการปีที่ผ่านมา</p>
         </div>
-        <button type="button" class="btn btn-gold" id="jumpExample7Btn">⭐ ดูตัวอย่างตัวชี้วัดที่ 7 (ฉบับเต็ม)</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-gold" id="jumpExample7Btn">⭐ ตัวอย่างตัวชี้วัดที่ 7</button>
+          <button type="button" class="btn btn-outline" onclick="scrollToBookmarkId('bookmark-top')">📑 ตาราง Bookmark (หน้า 5–12)</button>
+          <button type="button" class="btn btn-outline" onclick="scrollToBookmarkId('summary-last-year')">📋 สรุปผลปีที่ผ่านมา</button>
+        </div>
       </div>
 
       <!-- Featured Example on Page 3 Tab -->
-      <div id="featuredExamplePage3" class="example-sheet" style="margin-bottom:26px;"></div>
+      <div id="featuredExamplePage3" class="example-sheet" style="margin-bottom:28px;"></div>
+
+      <!-- Bookmark Tables Section (Pages 5 - 12) -->
+      <div id="bookmark-top" class="section-header">
+        <div>
+          <h3>
+            <span>📑 แบบฟอร์มฐานข้อมูลตัวชี้วัด หมวด 7 ผลลัพธ์การดำเนินการ</span>
+            <span class="page-pill">ตาราง Bookmark (หน้า 5–12)</span>
+          </h3>
+          <p>แสดงเกณฑ์ตัวชี้วัดในแต่ละมิติ (7.1 – 7.6) ตารางตัวชี้วัดที่นำเสนอในปีงบประมาณ 2569 และแบบฟอร์มตัวชี้วัดที่ 1–30 พร้อมปุ่มกลับด้านบน</p>
+        </div>
+      </div>
+      <div id="bookmarkTablesContainer"></div>
+
+      <!-- Summary Table Section (Below Bookmark Tables) -->
+      <div id="summary-last-year" class="section-header" style="margin-top:36px;">
+        <div>
+          <h3>
+            <span>📋 สรุปผลลัพธ์การดำเนินการ ปีที่ผ่านมา</span>
+            <span class="page-pill">ครบ 30 ตัวชี้วัด (มิติ 7.1 – 7.6)</span>
+          </h3>
+          <p>ตารางสรุปตัวชี้วัด ความเห็นจากผู้ตรวจ ผลคะแนนปี 69 ข้อเสนอแนะจากฝ่ายเลขาฯ และหน่วยงานรับผิดชอบ</p>
+        </div>
+        <button type="button" class="btn btn-sm btn-outline" onclick="scrollToBookmarkId('bookmark-top')">🏛️ กลับไปตาราง Bookmark</button>
+      </div>
 
       <!-- Filters -->
       <div class="filter-bar">

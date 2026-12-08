@@ -407,9 +407,235 @@ function renderHomeView() {
   }).join('');
 }
 
+window.PMQA.bookmarkDimFilter = 'all';
+
+function scrollToBookmarkId(id) {
+  const el = document.getElementById(id);
+  if (el) {
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+
+function jumpToBookmarkIndicator(dimId, indId) {
+  if (window.PMQA.bookmarkDimFilter !== 'all' && window.PMQA.bookmarkDimFilter !== dimId) {
+    window.PMQA.bookmarkDimFilter = dimId;
+    renderBookmarkTablesSection();
+  }
+  setTimeout(() => scrollToBookmarkId(`bm-ind-${indId}`), 40);
+}
+
+function setBookmarkDimFilter(dimId) {
+  window.PMQA.bookmarkDimFilter = dimId;
+  renderBookmarkTablesSection();
+}
+
+function buildDimensionRuleTableHtml(dim) {
+  const esc = window.PMQA.escapeHtml;
+  if (dim.code === '7.2') {
+    return `
+      <div class="card" style="margin-bottom:16px;">
+        <h4 style="margin:0 0 10px;color:var(--navy-900);">เกณฑ์ตัวชี้วัดในมิติ 7.2 (ต้องนำเสนอตัววัดบังคับ 2 ตัวชี้วัด)</h4>
+        <div class="table-wrap">
+          <table class="summary-table">
+            <thead>
+              <tr>
+                <th>ลำดับตัววัดบังคับ</th>
+                <th>เกณฑ์บังคับ</th>
+                <th>ชื่อตัวชี้วัด</th>
+                <th>กลุ่ม</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>ตัววัดที่ 1</strong></td>
+                <td>ทุกหน่วยงานจำเป็นต้องนำเสนอตัววัดบังคับตัวนี้</td>
+                <td>ร้อยละความพึงพอใจของผู้ใช้บริการและผู้มีส่วนได้ส่วนเสียต่อหน่วยงาน</td>
+                <td>ความพึงพอใจของลูกค้ากลุ่มหลัก</td>
+              </tr>
+              <tr>
+                <td><strong>ตัววัดที่ 2</strong></td>
+                <td>กรณีเป็นกรม/หน่วยงานบริการ</td>
+                <td>ร้อยละของการให้บริการที่ปรับสู่ดิจิทัลเต็มรูปแบบ</td>
+                <td>นวัตกรรมการปรับปรุงการบริการ</td>
+              </tr>
+              <tr>
+                <td><strong>ตัววัดที่ 2</strong></td>
+                <td>กรณีเป็นกรม/หน่วยงานนโยบาย</td>
+                <td>ร้อยละความสำเร็จของโครงการ/กิจกรรมที่เกิดขึ้นจากความร่วมมือ</td>
+                <td>เครือข่ายความร่วมมือ</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="form-hint" style="margin-top:10px;">ตัวชี้วัดในกลุ่มอื่น ๆ กลุ่มละไม่เกิน 2 ตัวชี้วัด • รวมทั้งมิติต้องมี 5 ตัวชี้วัด</div>
+      </div>
+    `;
+  }
+
+  if (dim.code === '7.6') {
+    return `
+      <div class="card" style="margin-bottom:16px;">
+        <h4 style="margin:0 0 10px;color:var(--navy-900);">เกณฑ์ตัวชี้วัดในมิติ 7.6 (ต้องนำเสนอตัววัดบังคับ จำนวน 3 ตัววัด)</h4>
+        <div class="table-wrap">
+          <table class="summary-table">
+            <thead>
+              <tr>
+                <th>ลำดับตัววัด</th>
+                <th>ชื่อตัวชี้วัด</th>
+                <th>จัดอยู่ในกลุ่ม</th>
+                <th>หมายเหตุ</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>ตัววัดที่ 1</strong></td>
+                <td>ระดับความพร้อมรัฐบาลดิจิทัลหน่วยงานภาครัฐ</td>
+                <td>นวัตกรรมการปรับปรุงกระบวนการ</td>
+                <td>ดำเนินการสำรวจโดย สพร.</td>
+              </tr>
+              <tr>
+                <td><strong>ตัววัดที่ 2</strong></td>
+                <td>ร้อยละของชุดข้อมูลดิจิทัลที่เปิดเผยต่อสาธารณะ (Open Data)</td>
+                <td>กลุ่มประสิทธิภาพของกระบวนการ</td>
+                <td>-</td>
+              </tr>
+              <tr>
+                <td><strong>ตัววัดที่ 3</strong></td>
+                <td>ร้อยละของฐานข้อมูลที่ได้รับการพัฒนาในรูปแบบ Digitized</td>
+                <td>กลุ่มประสิทธิภาพของกระบวนการ</td>
+                <td>-</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="form-hint" style="margin-top:10px;">ตัวชี้วัดในแต่ละกลุ่ม กลุ่มละ 1–2 ตัววัด • รวมทั้งมิติต้องมี 5 ตัวชี้วัด</div>
+      </div>
+    `;
+  }
+
+  return `
+    <div class="card" style="margin-bottom:16px;background:var(--gold-100);border-color:#f5d68a;">
+      <strong style="color:var(--navy-900);">เกณฑ์ตัวชี้วัดในมิติ ${esc(dim.code)}:</strong>
+      <div style="margin-top:4px;">${esc(dim.criteria)}</div>
+      ${dim.mandatoryNote ? `<div class="form-hint" style="margin-top:6px;">หมายเหตุ: ${esc(dim.mandatoryNote)}</div>` : ''}
+    </div>
+  `;
+}
+
+function buildProposedIndicatorsTableHtml(dim, dimIndicators, groups) {
+  const esc = window.PMQA.escapeHtml;
+  return `
+    <div class="card" style="margin-bottom:18px;">
+      <h4 style="margin:0 0 10px;color:var(--navy-900);">ตัวชี้วัดมิติ ${esc(dim.code)} ที่นำเสนอในปีงบประมาณ 2569</h4>
+      <div class="table-wrap">
+        <table class="summary-table">
+          <thead>
+            <tr>
+              <th>ตัวชี้วัดมิติ ${esc(dim.code)}</th>
+              <th>กลุ่ม</th>
+              <th>เกณฑ์</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${dimIndicators.map((ind) => {
+              const grp = groups.find((g) => g.id === ind.groupId);
+              const ruleText = ind.mandatoryLevel === 'system'
+                ? 'เป็นตัวชี้วัดบังคับ ซึ่งบังคับให้ทุกหน่วยงานต้องนำเสนอตัวชี้วัดนี้ ห้ามเปลี่ยนตัวชี้วัด'
+                : (grp?.rule || 'เลือกตัวชี้วัดจากกลุ่มนี้ได้ไม่เกิน 2 ตัวชี้วัด');
+              return `
+                <tr>
+                  <td>
+                    <a href="#bm-ind-${esc(ind.id)}" onclick="event.preventDefault();scrollToBookmarkId('bm-ind-${esc(ind.id)}');" style="font-weight:700;color:var(--navy-800);text-decoration:underline;">
+                      ${esc(ind.number)}. ${esc(ind.name)}
+                    </a>
+                  </td>
+                  <td>${esc(grp ? grp.name : '-')}</td>
+                  <td>${esc(ruleText)}</td>
+                </tr>
+              `;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function renderBookmarkTablesSection() {
+  const { dimensions, groups, indicators } = window.PMQA.data;
+  const esc = window.PMQA.escapeHtml;
+  const container = document.getElementById('bookmarkTablesContainer');
+  if (!container) return;
+
+  const activeDim = window.PMQA.bookmarkDimFilter || 'all';
+  const visibleDims = activeDim === 'all'
+    ? dimensions
+    : dimensions.filter((d) => d.id === activeDim);
+
+  const navHtml = `
+    <div class="bookmark-nav-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+        <strong style="color:var(--navy-900);font-size:1.05rem;">🔖 สารบัญ Bookmark มิติ 7.1 – 7.6 และตัวชี้วัดที่ 1–${indicators.length}</strong>
+        <span class="badge badge-navy">คลิกเพื่อข้ามไปยังตารางตัวชี้วัดทันที</span>
+      </div>
+      <div class="bookmark-dim-pills">
+        <button type="button" class="btn btn-sm ${activeDim === 'all' ? 'btn-primary' : 'btn-outline'}" onclick="setBookmarkDimFilter('all')">
+          แสดงทั้งหมด (7.1 – 7.6)
+        </button>
+        ${dimensions.map((d) => `
+          <button type="button" class="btn btn-sm ${activeDim === d.id ? 'btn-primary' : 'btn-outline'}" onclick="setBookmarkDimFilter('${esc(d.id)}')">
+            มิติ ${esc(d.code)} ${esc(d.shortTitle || '')}
+          </button>
+        `).join('')}
+      </div>
+      <div style="margin-top:12px;font-size:0.88rem;color:var(--text-muted);font-weight:600;">ข้ามไปตัวชี้วัดที่:</div>
+      <div class="bookmark-num-grid">
+        ${indicators.map((ind) => `
+          <button type="button" class="bookmark-num-chip" title="${esc(ind.name)}" onclick="jumpToBookmarkIndicator('${esc(ind.dimensionId)}', '${esc(ind.id)}')">
+            ${esc(ind.number)}
+          </button>
+        `).join('')}
+      </div>
+    </div>
+  `;
+
+  const blocksHtml = visibleDims.map((dim) => {
+    const dimInds = indicators.filter((i) => i.dimensionId === dim.id);
+    const indSheetsHtml = dimInds.map((ind) => {
+      const grp = groups.find((g) => g.id === ind.groupId);
+      return `
+        <div id="bm-ind-${esc(ind.id)}" class="bookmark-ind-card">
+          ${buildExampleSheetHtml(ind, dim, grp)}
+          <div class="back-to-top-bar">
+            <button type="button" class="btn btn-sm btn-outline" onclick="scrollToBookmarkId('bookmark-top')">
+              🏛️ กลับด้านบน
+            </button>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    return `
+      <div id="bm-dim-${esc(dim.id)}" class="bookmark-dim-block">
+        <div class="bookmark-dim-banner">
+          <h4>มิติ ${esc(dim.code)} ${esc(dim.title)}</h4>
+          <p>${esc(dim.description)}</p>
+        </div>
+        ${buildDimensionRuleTableHtml(dim)}
+        ${buildProposedIndicatorsTableHtml(dim, dimInds, groups)}
+        ${indSheetsHtml}
+      </div>
+    `;
+  }).join('');
+
+  container.innerHTML = navHtml + blocksHtml;
+}
+
 function renderExamplesView() {
   const { dimensions, groups, indicators } = window.PMQA.data;
   const esc = window.PMQA.escapeHtml;
+
+  renderBookmarkTablesSection();
 
   const dimSelect = document.getElementById('filterDimension');
   const currentDim = dimSelect.value || 'all';

@@ -823,6 +823,95 @@ body {
 .badge-gray { background: #e2e8f0; color: #334155; }
 
 /* Summary Data Table */
+.bookmark-nav-card {
+  background: linear-gradient(135deg, #f3f7fd 0%, #ffffff 100%);
+  border: 1px solid #c7d6ec;
+  border-top: 4px solid var(--navy-900);
+  border-radius: var(--radius-lg);
+  padding: 22px 24px;
+  margin-bottom: 24px;
+  box-shadow: var(--shadow-sm);
+}
+
+.bookmark-dim-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.bookmark-num-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 12px;
+}
+
+.bookmark-num-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 42px;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: var(--navy-900);
+  font-weight: 700;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.bookmark-num-chip:hover {
+  background: var(--navy-900);
+  color: #ffffff;
+  border-color: var(--navy-900);
+}
+
+.bookmark-dim-block {
+  margin-bottom: 32px;
+}
+
+.bookmark-dim-banner {
+  background: linear-gradient(135deg, var(--navy-900) 0%, var(--navy-800) 100%);
+  color: #ffffff;
+  border-radius: var(--radius-md);
+  padding: 20px 24px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow-sm);
+}
+
+.bookmark-dim-banner h4 {
+  margin: 0 0 6px;
+  font-size: 1.2rem;
+  color: #fde68a;
+}
+
+.bookmark-dim-banner p {
+  margin: 0;
+  font-size: 0.96rem;
+  color: #e2ecf9;
+}
+
+.bookmark-ind-card {
+  background: #ffffff;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 20px 22px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow-sm);
+}
+
+.back-to-top-bar {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border-color);
+}
+
 .filter-bar {
   display: flex;
   gap: 12px;
