@@ -209,12 +209,14 @@
 
             <div class="form-grid-2">
               <div class="form-field">
-                <label for="mdDimSelect">เลือกมิติที่มีอยู่ (หรือเลือก "กำหนดเอง")</label>
+                <label for="mdDimSelect">เลือกมิติที่มีอยู่ (6 มิติ)</label>
                 <select id="mdDimSelect" class="select"></select>
+                <div id="mdDimGroupSummaryHint" class="form-hint"></div>
               </div>
               <div class="form-field">
                 <label for="mdGrpSelect">เลือกกลุ่มที่มีอยู่ (หรือเลือก "กำหนดเอง")</label>
                 <select id="mdGrpSelect" class="select"></select>
+                <div id="mdGrpCountHint" class="form-hint"></div>
               </div>
             </div>
 
@@ -392,11 +394,23 @@
               <button type="button" class="sub-tab-btn active" data-md-tab="edit">✏️ แก้ไข Markdown สด</button>
               <button type="button" class="sub-tab-btn" data-md-tab="preview">👁️ ดูตัวอย่างผลลัพธ์</button>
             </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
               <button type="button" class="btn btn-sm btn-outline" id="syncFormToMdBtn">🔄 สร้างจากฟอร์มใหม่</button>
               <button type="button" class="btn btn-sm btn-outline" id="copyMdBtn">📋 คัดลอก</button>
               <button type="button" class="btn btn-sm btn-gold" id="downloadMdBtn">⬇️ ดาวน์โหลด .md</button>
+              <input type="file" id="ocrFileUploadInput" accept=".png,.jpg,.jpeg,.webp,.bmp,.pdf,.docx,.md,.txt" style="display:none;" />
+              <button type="button" class="btn btn-sm btn-primary" id="ocrUploadBtn" title="อัปโหลดไฟล์รูปภาพ, PDF, Word (.docx), .md หรือ .txt เพื่อ Scan OCR แล้วกรอกลงฟอร์มเปล่าอัตโนมัติ">📷 อัปโหลด &amp; Scan OCR</button>
             </div>
+          </div>
+
+          <!-- OCR Progress & Result Banner -->
+          <div id="ocrStatusBanner" style="display:none;background:var(--navy-50);border:1px solid #c3d6f5;border-left:4px solid var(--navy-800);border-radius:10px;padding:12px 14px;margin-bottom:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <strong id="ocrStatusTitle" style="color:var(--navy-900);font-size:0.92rem;">กำลังเตรียม Scan OCR...</strong>
+              <button type="button" class="btn btn-sm btn-outline" id="toggleOcrRawBtn" style="display:none;">ดูข้อความที่สแกนได้</button>
+            </div>
+            <div id="ocrStatusDetail" style="font-size:0.86rem;color:var(--text-muted);margin-top:4px;"></div>
+            <pre id="ocrRawPreview" style="display:none;margin:10px 0 0;padding:10px;background:#ffffff;border:1px solid var(--border-color);border-radius:8px;max-height:180px;overflow:auto;font-size:0.82rem;white-space:pre-wrap;font-family:inherit;"></pre>
           </div>
 
           <div class="form-field" style="margin-bottom:10px;">

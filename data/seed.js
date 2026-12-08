@@ -186,30 +186,37 @@ function createInitialDb() {
   ];
 
   const groups = [
-    // 7.1
-    { id: 'grp-7.1-1', dimensionId: 'dim-7.1', code: 'กลุ่ม 1', name: 'ตัววัดตามภารกิจหลัก/คำรับรองการปฏิบัติราชการ', isMandatory: true, rule: 'อย่างน้อย 2 ตัวชี้วัด แต่ไม่เกิน 3 ตัวชี้วัด' },
+    // 7.1 (4 กลุ่ม)
+    { id: 'grp-7.1-1', dimensionId: 'dim-7.1', code: 'กลุ่ม 1', name: 'ตัววัดตามภารกิจหลัก/คำรับรองการปฏิบัติราชการ', isMandatory: true, rule: 'ไม่น้อยกว่า 2 ตัว ไม่เกิน 3 ตัวชี้วัด' },
     { id: 'grp-7.1-2', dimensionId: 'dim-7.1', code: 'กลุ่ม 2', name: 'ตัววัดตามแผนยุทธศาสตร์', isMandatory: false, rule: 'ไม่เกิน 2 ตัวชี้วัด' },
     { id: 'grp-7.1-3', dimensionId: 'dim-7.1', code: 'กลุ่ม 3', name: 'ผลการปรับปรุงการดำเนินการตามกฎหมาย', isMandatory: false, rule: 'ไม่เกิน 2 ตัวชี้วัด' },
-    // 7.2
-    { id: 'grp-7.2-1', dimensionId: 'dim-7.2', code: 'กลุ่ม 1', name: 'ความพึงพอใจของกลุ่มลูกค้าหลัก', isMandatory: true, rule: 'มีตัวชี้วัดบังคับ 1 ตัว (ห้ามเปลี่ยน) และเลือกเพิ่มได้รวมไม่เกิน 2 ตัว' },
+    { id: 'grp-7.1-4', dimensionId: 'dim-7.1', code: 'กลุ่ม 4', name: 'การบรรลุนโยบายและแผนรัฐบาล/แผนบูรณาการกลุ่มจังหวัด', isMandatory: false, rule: 'ไม่เกิน 2 ตัวชี้วัด' },
+    // 7.2 (5 กลุ่ม)
+    { id: 'grp-7.2-1', dimensionId: 'dim-7.2', code: 'กลุ่ม 1', name: 'ความพึงพอใจของกลุ่มลูกค้าหลัก', isMandatory: true, rule: 'ตัวชี้วัดบังคับทุกหน่วยงาน 1 ตัว (ห้ามเปลี่ยน) และเลือกเพิ่มได้รวมไม่เกิน 2 ตัว' },
+    { id: 'grp-7.2-2', dimensionId: 'dim-7.2', code: 'กลุ่ม 2', name: 'นวัตกรรมการปรับปรุงการบริการ (หน่วยบริการ)', isMandatory: true, rule: 'ตัวชี้วัดบังคับสำหรับกรม/หน่วยงานบริการ (ร้อยละของการให้บริการที่ปรับสู่ดิจิทัลเต็มรูปแบบ)' },
     { id: 'grp-7.2-3', dimensionId: 'dim-7.2', code: 'กลุ่ม 3', name: 'การแก้ไขเรื่องร้องเรียน', isMandatory: false, rule: 'ไม่เกิน 2 ตัวชี้วัด' },
-    { id: 'grp-7.2-4', dimensionId: 'dim-7.2', code: 'กลุ่ม 4', name: 'เครือข่ายความร่วมมือ', isMandatory: true, rule: 'ตัวชี้วัดบังคับสำหรับกรม/หน่วยงานนโยบาย' },
+    { id: 'grp-7.2-4', dimensionId: 'dim-7.2', code: 'กลุ่ม 4', name: 'เครือข่ายความร่วมมือ (หน่วยงานนโยบาย)', isMandatory: true, rule: 'ตัวชี้วัดบังคับสำหรับกรม/หน่วยงานนโยบาย' },
     { id: 'grp-7.2-5', dimensionId: 'dim-7.2', code: 'กลุ่ม 5', name: 'ความเชื่อมั่นของกลุ่มผู้มีส่วนได้ส่วนเสียต่อการดำเนินของส่วนราชการ', isMandatory: false, rule: 'ไม่เกิน 2 ตัวชี้วัด' },
-    // 7.3
+    // 7.3 (4 กลุ่ม)
+    { id: 'grp-7.3-1', dimensionId: 'dim-7.3', code: 'กลุ่ม 1', name: 'นวัตกรรมที่เกิดจากบุคลากร (ผลการดำเนินการที่สำเร็จในปีที่ประเมิน)', isMandatory: false, rule: 'เลือกได้ไม่เกิน 2 ตัวชี้วัด' },
     { id: 'grp-7.3-2', dimensionId: 'dim-7.3', code: 'กลุ่ม 2', name: 'การเรียนรู้และผลการพัฒนา', isMandatory: false, rule: 'เลือกได้ไม่เกิน 2 ตัวชี้วัด' },
     { id: 'grp-7.3-3', dimensionId: 'dim-7.3', code: 'กลุ่ม 3', name: 'ความก้าวหน้าและการก้าวขึ้นสู่ตำแหน่ง', isMandatory: false, rule: 'เลือกได้ไม่เกิน 2 ตัวชี้วัด' },
     { id: 'grp-7.3-4', dimensionId: 'dim-7.3', code: 'กลุ่ม 4', name: 'ความผูกพันของบุคลากร', isMandatory: false, rule: 'เลือกได้ไม่เกิน 2 ตัวชี้วัด' },
-    // 7.4
+    // 7.4 (5 กลุ่ม)
     { id: 'grp-7.4-1', dimensionId: 'dim-7.4', code: 'กลุ่ม 1', name: 'รางวัลที่ได้รับจากภายนอก', isMandatory: false, rule: 'เลือกได้ไม่เกิน 2 ตัวชี้วัด' },
-    { id: 'grp-7.4-2', dimensionId: 'dim-7.4', code: 'กลุ่ม 2', name: 'การนำ best practices ไปขยายผลในองค์การ', isMandatory: false, rule: 'เลือกได้ไม่เกิน 2 ตัวชี้วัด' },
-    { id: 'grp-7.4-3', dimensionId: 'dim-7.4', code: 'กลุ่ม 3', name: 'รางวัลที่ได้รับจากหน่วยงานระดับกรม/ระดับกระทรวง', isMandatory: false, rule: 'เลือกได้ไม่เกิน 2 ตัวชี้วัด' },
+    { id: 'grp-7.4-2', dimensionId: 'dim-7.4', code: 'กลุ่ม 2', name: 'การนำ best practices ไปขยายผลในองค์การ/ภายนอกองค์การ', isMandatory: false, rule: 'เลือกได้ไม่เกิน 2 ตัวชี้วัด' },
+    { id: 'grp-7.4-3', dimensionId: 'dim-7.4', code: 'กลุ่ม 3', name: 'รางวัลที่ได้รับจากหน่วยงานระดับกรม/ระดับกระทรวง/จังหวัด/หน่วยงานต้นสังกัด', isMandatory: false, rule: 'เลือกได้ไม่เกิน 2 ตัวชี้วัด' },
     { id: 'grp-7.4-4', dimensionId: 'dim-7.4', code: 'กลุ่ม 4', name: 'ผลการประเมินจากองค์การภายนอกในด้านต่าง ๆ', isMandatory: false, rule: 'เลือกได้ไม่เกิน 2 ตัวชี้วัด' },
-    // 7.5
+    { id: 'grp-7.4-5', dimensionId: 'dim-7.4', code: 'กลุ่ม 5', name: 'ตัววัดการจัดอันดับในระดับนานาชาติที่ดีขึ้น', isMandatory: false, rule: 'เลือกได้ไม่เกิน 2 ตัวชี้วัด' },
+    // 7.5 (5 กลุ่ม)
     { id: 'grp-7.5-1', dimensionId: 'dim-7.5', code: 'กลุ่ม 1', name: 'การบรรลุผลของตัววัดร่วม', isMandatory: false, rule: 'เลือกได้ไม่เกิน 2 ตัวชี้วัด' },
     { id: 'grp-7.5-2', dimensionId: 'dim-7.5', code: 'กลุ่ม 2', name: 'ตัววัดผลกระทบจากการดำเนินการในภารกิจหลักที่มีต่อด้านเศรษฐกิจ', isMandatory: false, rule: 'เลือกได้ไม่เกิน 2 ตัวชี้วัด' },
     { id: 'grp-7.5-3', dimensionId: 'dim-7.5', code: 'กลุ่ม 3', name: 'ตัววัดผลกระทบจากการดำเนินการในภารกิจหลักที่มีต่อด้านสังคม', isMandatory: false, rule: 'เลือกได้ไม่เกิน 2 ตัวชี้วัด' },
-    // 7.6
+    { id: 'grp-7.5-4', dimensionId: 'dim-7.5', code: 'กลุ่ม 4', name: 'ตัววัดผลกระทบจากการดำเนินการในภารกิจหลักที่มีต่อด้านสาธารณสุข', isMandatory: false, rule: 'เลือกได้ไม่เกิน 2 ตัวชี้วัด' },
+    { id: 'grp-7.5-5', dimensionId: 'dim-7.5', code: 'กลุ่ม 5', name: 'ตัววัดผลกระทบจากการดำเนินการในภารกิจหลักที่มีต่อด้านสิ่งแวดล้อม', isMandatory: false, rule: 'เลือกได้ไม่เกิน 2 ตัวชี้วัด' },
+    // 7.6 (4 กลุ่ม)
     { id: 'grp-7.6-1', dimensionId: 'dim-7.6', code: 'กลุ่ม 1', name: 'ต้นทุนที่ลดลงในภาพรวม', isMandatory: false, rule: 'เลือกได้ไม่เกิน 2 ตัวชี้วัด' },
+    { id: 'grp-7.6-2', dimensionId: 'dim-7.6', code: 'กลุ่ม 2', name: 'ประสิทธิผลการเตรียมพร้อมและการบรรเทาผลกระทบด้านภัยพิบัติต่าง ๆ', isMandatory: false, rule: 'เลือกได้ไม่เกิน 2 ตัวชี้วัด' },
     { id: 'grp-7.6-3', dimensionId: 'dim-7.6', code: 'กลุ่ม 3', name: 'นวัตกรรมการปรับปรุงกระบวนการ', isMandatory: true, rule: 'ไม่เกิน 2 ตัวชี้วัด (รวมตัววัดบังคับระดับความพร้อมรัฐบาลดิจิทัล)' },
     { id: 'grp-7.6-4', dimensionId: 'dim-7.6', code: 'กลุ่ม 4', name: 'ประสิทธิผลของกระบวนการ', isMandatory: true, rule: 'รวมตัววัดบังคับ Open Data และ Digitized' }
   ];
@@ -1061,7 +1068,7 @@ function createInitialDb() {
       id: 'log-1',
       action: 'SYSTEM_INIT',
       actor: 'system',
-      detail: 'เริ่มต้นฐานข้อมูลตัวชี้วัด หมวด 7 PMQA (6 มิติ, 20 กลุ่ม, 30 ตัวชี้วัด)',
+      detail: 'เริ่มต้นฐานข้อมูลตัวชี้วัด หมวด 7 PMQA (6 มิติ, 27 กลุ่ม, 30 ตัวชี้วัด)',
       createdAt: now
     }
   ];

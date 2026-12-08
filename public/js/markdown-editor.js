@@ -263,9 +263,17 @@ function refreshMarkdownSelectors() {
   const dimSel = document.getElementById('mdDimSelect');
   const prevDim = dimSel.value;
   dimSel.innerHTML = '<option value="__custom__">✨ กำหนดหัวข้อมิติเอง (ฟอร์มเปล่า)</option>' +
-    data.dimensions.map((d) => `<option value="${esc(d.id)}">มิติ ${esc(d.code)} ${esc(d.shortTitle || d.title)}</option>`).join('');
+    data.dimensions.map((d) => {
+      const cnt = data.groups.filter((g) => g.dimensionId === d.id).length;
+      return `<option value="${esc(d.id)}">มิติ ${esc(d.code)} ${esc(d.shortTitle || d.title)} (มี ${cnt} กลุ่ม)</option>`;
+    }).join('');
   if (prevDim && Array.from(dimSel.options).some((o) => o.value === prevDim)) {
     dimSel.value = prevDim;
+  }
+
+  const summaryHint = document.getElementById('mdDimGroupSummaryHint');
+  if (summaryHint) {
+    summaryHint.textContent = `โครงสร้างมาตรฐาน: ${data.dimensions.length} มิติ • ${data.groups.length} กลุ่ม`;
   }
 
   populateGroupSelector(dimSel.value);
@@ -282,12 +290,26 @@ function populateGroupSelector(dimId) {
   if (!data) return;
   const esc = window.PMQA.escapeHtml;
   const grpSel = document.getElementById('mdGrpSelect');
-  const filteredGroups = dimId && dimId !== '__custom__'
+  const isCustomDim = !dimId || dimId === '__custom__';
+  const filteredGroups = !isCustomDim
     ? data.groups.filter((g) => g.dimensionId === dimId)
     : data.groups;
 
   grpSel.innerHTML = '<option value="__custom__">✨ กำหนดหัวข้อกลุ่มเอง (ฟอร์มเปล่า)</option>' +
-    filteredGroups.map((g) => `<option value="${esc(g.id)}">${esc(g.code)} ${esc(g.name)}</option>`).join('');
+    filteredGroups.map((g) => {
+      const dimPrefix = isCustomDim ? `[${g.dimensionId.replace('dim-', '')}] ` : '';
+      return `<option value="${esc(g.id)}">${esc(dimPrefix)}${esc(g.code)} ${esc(g.name)}${g.isMandatory ? ' *' : ''}</option>`;
+    }).join('');
+
+  const grpHint = document.getElementById('mdGrpCountHint');
+  if (grpHint) {
+    if (!isCustomDim) {
+      const dim = data.dimensions.find((d) => d.id === dimId);
+      grpHint.textContent = `พบ ${filteredGroups.length} กลุ่มในมิติ ${dim ? dim.code : ''}`;
+    } else {
+      grpHint.textContent = `แสดงทั้งหมด ${filteredGroups.length} กลุ่ม (เลือกมิติเพื่อกรองเฉพาะมิติ)`;
+    }
+  }
 }
 
 function resetToBlankForm() {
@@ -598,6 +620,26 @@ document.addEventListener('DOMContentLoaded', () => {
     showToast('ดาวน์โหลดไฟล์ .md สำเร็จ', 'success');
   });
 
+  // Upload & Scan OCR
+  const ocrInput = document.getElementById('ocrFileUploadInput');
+  document.getElementById('ocrUploadBtn').addEventListener('click', () => {
+    ocrInput.value = '';
+    ocrInput.click();
+  });
+
+  document.getElementById('toggleOcrRawBtn').addEventListener('click', () => {
+    const pre = document.getElementById('ocrRawPreview');
+    const isHidden = pre.style.display === 'none';
+    pre.style.display = isHidden ? 'block' : 'none';
+    document.getElementById('toggleOcrRawBtn').textContent = isHidden ? 'ซ่อนข้อความที่สแกนได้' : 'ดูข้อความที่สแกนได้';
+  });
+
+  ocrInput.addEventListener('change', async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    await handleOcrFileUpload(file);
+  });
+
   // Save Markdown Doc to DB
   document.getElementById('saveMarkdownDocBtn').addEventListener('click', async () => {
     if (!window.PMQA.data?.user) {
@@ -737,3 +779,379 @@ document.addEventListener('DOMContentLoaded', () => {
   // Start with a blank form!
   resetToBlankForm();
 });
+
+// ========================
+// OCR & Document Auto-Fill Engine
+// ========================
+const loadedExternalScripts = new Set();
+
+function loadExternalScript(src) {
+  if (loadedExternalScripts.has(src)) return Promise.resolve();
+  return new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = src;
+    script.async = true;
+    script.onload = () => {
+      loadedExternalScripts.add(src);
+      resolve();
+    };
+    script.onerror = () => reject(new Error(`ไม่สามารถโหลดไลบรารี: ${src}`));
+    document.head.appendChild(script);
+  });
+}
+
+function setOcrBanner(title, detail, rawText = null) {
+  const banner = document.getElementById('ocrStatusBanner');
+  const titleEl = document.getElementById('ocrStatusTitle');
+  const detailEl = document.getElementById('ocrStatusDetail');
+  const toggleBtn = document.getElementById('toggleOcrRawBtn');
+  const rawPre = document.getElementById('ocrRawPreview');
+
+  banner.style.display = 'block';
+  titleEl.textContent = title;
+  detailEl.textContent = detail;
+
+  if (rawText !== null) {
+    rawPre.textContent = rawText;
+    toggleBtn.style.display = 'inline-flex';
+  } else {
+    toggleBtn.style.display = 'none';
+    rawPre.style.display = 'none';
+  }
+}
+
+async function runTesseractOcr(imageSource, pageLabel = '') {
+  await loadExternalScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');
+  const worker = await window.Tesseract.createWorker('tha+eng', 1, {
+    logger: (m) => {
+      if (m.status === 'recognizing text') {
+        const pct = Math.round((m.progress || 0) * 100);
+        setOcrBanner(
+          `🔍 กำลัง Scan OCR ภาษาไทย/อังกฤษ${pageLabel ? ` (${pageLabel})` : ''}...`,
+          `ความคืบหน้า: ${pct}%`
+        );
+      } else if (m.status) {
+        setOcrBanner(
+          `⏳ กำลังเตรียมระบบ OCR${pageLabel ? ` (${pageLabel})` : ''}...`,
+          m.status
+        );
+      }
+    }
+  });
+  try {
+    const { data } = await worker.recognize(imageSource);
+    return data.text || '';
+  } finally {
+    await worker.terminate();
+  }
+}
+
+async function extractTextFromPdf(file) {
+  await loadExternalScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');
+  const pdfjsLib = window.pdfjsLib;
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+  const buf = await file.arrayBuffer();
+  const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+  const maxPages = Math.min(pdf.numPages, 8);
+  let extracted = '';
+
+  for (let p = 1; p <= maxPages; p++) {
+    setOcrBanner(`📄 กำลังอ่านข้อความจาก PDF (หน้า ${p}/${maxPages})...`, file.name);
+    const page = await pdf.getPage(p);
+    const tc = await page.getTextContent();
+    const pageText = tc.items.map((item) => item.str + (item.hasEOL ? '\n' : ' ')).join('');
+    extracted += pageText + '\n';
+  }
+
+  // Fallback to Canvas + Tesseract OCR if scanned PDF
+  if (extracted.replace(/\s+/g, '').length < 40) {
+    let ocrText = '';
+    const ocrPages = Math.min(pdf.numPages, 5);
+    for (let p = 1; p <= ocrPages; p++) {
+      const page = await pdf.getPage(p);
+      const viewport = page.getViewport({ scale: 2.0 });
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = viewport.width;
+      canvas.height = viewport.height;
+      await page.render({ canvasContext: ctx, viewport }).promise;
+      ocrText += (await runTesseractOcr(canvas, `หน้า ${p}/${ocrPages}`)) + '\n';
+    }
+    return ocrText;
+  }
+
+  return extracted;
+}
+
+async function extractTextFromDocx(file) {
+  await loadExternalScript('https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js');
+  const buf = await file.arrayBuffer();
+  const res = await window.mammoth.extractRawText({ arrayBuffer: buf });
+  return res.value || '';
+}
+
+function cleanFieldValue(val) {
+  return String(val || '')
+    .replace(/\|/g, ' ')
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<td[^>]*\/?>/gi, '')
+    .replace(/^\s*[:\-–]\s*/, '')
+    .replace(/[ \t]{2,}/g, ' ')
+    .trim();
+}
+
+function extractFourYearsValues(blockText) {
+  const result = { '2566': '', '2567': '', '2568': '', '2569': '' };
+  if (!blockText) return result;
+  const lines = blockText.split('\n').map((l) => l.replace(/\|/g, ' ').trim()).filter(Boolean);
+
+  // Look for explicit year tokens and numbers following the header line
+  const joined = lines.join(' ');
+  const after2569 = joined.split(/2569/).slice(1).join(' ');
+  if (after2569) {
+    const nums = after2569.match(/(?:N\/A|[\d,]+(?:\.\d+)?)/g);
+    if (nums && nums.length > 0) {
+      if (nums[0]) result['2566'] = nums[0];
+      if (nums[1]) result['2567'] = nums[1];
+      if (nums[2]) result['2568'] = nums[2];
+      if (nums[3]) result['2569'] = nums[3];
+      return result;
+    }
+  }
+  return result;
+}
+
+function parseOcrTextToForm(rawText, fileName) {
+  const data = window.PMQA.data;
+  const normalized = String(rawText || '')
+    .replace(/\r\n/g, '\n')
+    .replace(/\*\*([^*]+)\*\*/g, '$1');
+
+  resetToBlankForm();
+  let filledCount = 0;
+
+  // 1. Detect Indicator Number
+  const numMatch = normalized.match(/ตัวชี้วัดที่\s*(\d+)/);
+  if (numMatch) {
+    document.getElementById('mdIndNum').value = numMatch[1];
+    filledCount++;
+  }
+
+  // 2. Detect Dimension (7.1 - 7.6)
+  const dimMatch = normalized.match(/(?:มิติที่|มิติ)\s*[:\-]?\s*(7\.[1-6])\s*([^\n|]*)/);
+  if (dimMatch && data) {
+    const code = dimMatch[1];
+    const dimObj = data.dimensions.find((d) => d.code === code);
+    if (dimObj) {
+      document.getElementById('mdDimSelect').value = dimObj.id;
+      populateGroupSelector(dimObj.id);
+      document.getElementById('mdDimCode').value = dimObj.code;
+      document.getElementById('mdDimTitle').value = dimObj.title;
+      document.getElementById('mdDimDesc').value = dimObj.description;
+      document.getElementById('mdDimCriteria').value = dimObj.criteria;
+    } else {
+      document.getElementById('mdDimCode').value = code;
+      document.getElementById('mdDimTitle').value = cleanFieldValue(dimMatch[2]);
+    }
+    filledCount++;
+  }
+
+  // 3. Detect Group
+  const grpLineMatch = normalized.match(/(?:^|\n|\|)\s*กลุ่ม(?:ตัววัด)?\s*[:\-]?\s*([^\n|]+)/);
+  if (grpLineMatch && data) {
+    const grpText = cleanFieldValue(grpLineMatch[1]);
+    const dimId = document.getElementById('mdDimSelect').value;
+    const pool = dimId && dimId !== '__custom__'
+      ? data.groups.filter((g) => g.dimensionId === dimId)
+      : data.groups;
+
+    const grpNumMatch = grpText.match(/กลุ่ม\s*(\d+)|^(\d+)\b/);
+    let matchedGrp = null;
+    if (grpNumMatch) {
+      const gNum = grpNumMatch[1] || grpNumMatch[2];
+      matchedGrp = pool.find((g) => g.code.includes(gNum));
+    }
+    if (!matchedGrp) {
+      matchedGrp = pool.find((g) => grpText.includes(g.name.slice(0, 12)) || g.name.includes(grpText.slice(0, 12)));
+    }
+
+    if (matchedGrp) {
+      document.getElementById('mdGrpSelect').value = matchedGrp.id;
+      document.getElementById('mdGrpCode').value = matchedGrp.code;
+      document.getElementById('mdGrpName').value = matchedGrp.name;
+      document.getElementById('mdGrpRule').value = matchedGrp.rule;
+      document.getElementById('mdGrpMandatory').checked = Boolean(matchedGrp.isMandatory);
+    } else {
+      document.getElementById('mdGrpName').value = grpText.replace(/\*+/g, '').trim();
+      document.getElementById('mdGrpMandatory').checked = grpText.includes('*');
+    }
+    filledCount++;
+  }
+
+  // 4. Section-based extraction for the 11 fields
+  const markers = [
+    { key: 'indName', re: /(?:^|\n|\|)\s*ชื่อตัวชี้วัด\s*[:|]/ },
+    { key: 'definition', re: /(?:^|\n|\|)\s*คำนิยาม\s*[:|]/ },
+    { key: 'objective', re: /(?:^|\n|\|)\s*วัตถุประสงค์\s*[:|]/ },
+    { key: 'collectionMethod', re: /(?:^|\n|\|)\s*วิธีการเก็บข้อมูล\s*[:|]/ },
+    { key: 'dataSource', re: /(?:^|\n|\|)\s*แหล่งข้อมูล\s*[:|]/ },
+    { key: 'coordinator', re: /(?:^|\n|\|)\s*ผู้ประสานงานตัวชี้วัด\s*[:|]/ },
+    { key: 'unit', re: /(?:^|\n|\|)\s*หน่วยวัด\s*[:|]/ },
+    { key: 'targets', re: /(?:^|\n|\|)\s*เกณฑ์เป้าหมายแต่ละปี\s*[:|]/ },
+    { key: 'formula', re: /(?:^|\n|\|)\s*สูตรการคำนวณ(?:ตัวชี้วัด)?\s*[:|]/ },
+    { key: 'performance', re: /(?:^|\n|\|)\s*ผลการดำเนินงาน\s*[:|]/ },
+    { key: 'score', re: /(?:^|\n|\|)\s*ผลคะแนน\s*PMQA[^:\n|]*[:|]/ }
+  ];
+
+  const foundPositions = [];
+  markers.forEach((m) => {
+    const match = m.re.exec(normalized);
+    if (match) {
+      foundPositions.push({
+        key: m.key,
+        start: match.index + match[0].length,
+        labelStart: match.index
+      });
+    }
+  });
+  foundPositions.sort((a, b) => a.labelStart - b.labelStart);
+
+  const sections = {};
+  for (let i = 0; i < foundPositions.length; i++) {
+    const cur = foundPositions[i];
+    const nextStart = i + 1 < foundPositions.length ? foundPositions[i + 1].labelStart : normalized.length;
+    sections[cur.key] = normalized.slice(cur.start, nextStart).trim();
+  }
+
+  if (sections.indName) {
+    const rawName = cleanFieldValue(sections.indName).split('\n')[0];
+    document.getElementById('mdIndName').value = rawName.replace(/\*+/g, '').trim();
+    if (sections.indName.includes('**')) {
+      document.getElementById('mdMandatoryLevel').value = 'system';
+    } else if (sections.indName.includes('*')) {
+      document.getElementById('mdMandatoryLevel').value = 'group';
+    }
+    filledCount++;
+  }
+
+  const simpleMap = [
+    ['definition', 'mdDefinition'],
+    ['objective', 'mdObjective'],
+    ['collectionMethod', 'mdCollectionMethod'],
+    ['dataSource', 'mdDataSource'],
+    ['unit', 'mdUnit'],
+    ['formula', 'mdFormula']
+  ];
+  simpleMap.forEach(([secKey, elId]) => {
+    if (sections[secKey]) {
+      const cleaned = cleanFieldValue(sections[secKey]);
+      if (cleaned) {
+        document.getElementById(elId).value = cleaned;
+        filledCount++;
+      }
+    }
+  });
+
+  if (sections.coordinator) {
+    const cText = cleanFieldValue(sections.coordinator);
+    const nameM = cText.match(/ชื่อ-นามสกุล\s*[:\-]?\s*([^\n]+?)(?=\s+หน่วยงาน|\n|$)/);
+    const agencyM = cText.match(/หน่วยงาน\s*[:\-]?\s*([^\n]+?)(?=\s+เบอร์โทร|\s+โทร|\n|$)/);
+    const phoneM = cText.match(/(?:เบอร์โทร|โทร)\s*[:\-]?\s*([^\n]+?)(?=\s+ตำแหน่ง|\n|$)/);
+    const posM = cText.match(/ตำแหน่ง\s*[:\-]?\s*([^\n]+)/);
+
+    mdState.coordinators = [{
+      name: nameM ? nameM[1].trim() : '',
+      agency: agencyM ? agencyM[1].trim() : cText,
+      phone: phoneM ? phoneM[1].trim() : '',
+      position: posM ? posM[1].trim() : ''
+    }];
+    renderCoordinatorRows();
+
+    const abbrMatch = cText.match(/\(([ก-ฮ]{2,5}\.)\)/);
+    if (abbrMatch) {
+      document.getElementById('mdAgencyCode').value = abbrMatch[1];
+    }
+    filledCount++;
+  }
+
+  if (sections.targets) {
+    const tVals = extractFourYearsValues(sections.targets);
+    document.getElementById('mdTarget2566').value = tVals['2566'];
+    document.getElementById('mdTarget2567').value = tVals['2567'];
+    document.getElementById('mdTarget2568').value = tVals['2568'];
+    document.getElementById('mdTarget2569').value = tVals['2569'];
+    if (Object.values(tVals).some(Boolean)) filledCount++;
+  }
+
+  if (sections.performance) {
+    const pVals = extractFourYearsValues(sections.performance);
+    document.getElementById('mdPerf2566').value = pVals['2566'];
+    document.getElementById('mdPerf2567').value = pVals['2567'];
+    document.getElementById('mdPerf2568').value = pVals['2568'];
+    document.getElementById('mdPerf2569').value = pVals['2569'];
+    if (Object.values(pVals).some(Boolean)) filledCount++;
+  }
+
+  if (sections.score) {
+    const scM = sections.score.match(/(\d{1,3})\s*คะแนน/);
+    if (scM) {
+      document.getElementById('mdScore69').value = scM[1];
+      updateScoreTierBadge();
+      filledCount++;
+    }
+  }
+
+  document.getElementById('mdDocTitle').value = fileName.replace(/\.[^.]+$/, '');
+  document.getElementById('mdFormModeBadge').textContent = `นำเข้าจาก OCR (${filledCount} ส่วน)`;
+  document.getElementById('mdFormModeBadge').className = 'badge badge-emerald';
+
+  // If file is Markdown and few form labels matched, keep raw markdown intact
+  if (fileName.toLowerCase().endsWith('.md') && filledCount < 2) {
+    mdState.rawDirty = true;
+    document.getElementById('mdRawInput').value = rawText;
+    document.getElementById('mdPreviewPane').innerHTML = renderMarkdownToHtml(rawText);
+  } else {
+    updateMarkdownOutput(true);
+  }
+
+  return filledCount;
+}
+
+async function handleOcrFileUpload(file) {
+  const ext = (file.name.split('.').pop() || '').toLowerCase();
+  try {
+    setOcrBanner(`⏳ กำลังประมวลผลไฟล์ "${file.name}"...`, 'กรุณารอสักครู่');
+    let text = '';
+
+    if (['md', 'txt', 'csv'].includes(ext)) {
+      text = await file.text();
+    } else if (ext === 'pdf') {
+      text = await extractTextFromPdf(file);
+    } else if (ext === 'docx') {
+      setOcrBanner('📄 กำลังอ่านเอกสาร Word (.docx)...', file.name);
+      text = await extractTextFromDocx(file);
+    } else if (['png', 'jpg', 'jpeg', 'webp', 'bmp'].includes(ext)) {
+      text = await runTesseractOcr(file, 'รูปภาพ');
+    } else {
+      throw new Error('รองรับเฉพาะไฟล์รูปภาพ (.png, .jpg, .webp), PDF, Word (.docx), .md และ .txt');
+    }
+
+    if (!text.trim()) {
+      setOcrBanner('⚠️ ไม่พบข้อความในไฟล์ที่อัปโหลด', 'กรุณาลองใช้ไฟล์ที่คมชัดขึ้น หรือไฟล์ PDF/Word/Markdown', '');
+      showToast('ไม่พบข้อความจากไฟล์นี้', 'warning');
+      return;
+    }
+
+    const filledCount = parseOcrTextToForm(text, file.name);
+    setOcrBanner(
+      `✅ Scan OCR และกรอกข้อมูลลงฟอร์มสำเร็จ (${filledCount} องค์ประกอบ)`,
+      `ไฟล์: ${file.name} • ตรวจสอบและแก้ไขรายละเอียดในฟอร์มด้านซ้ายหรือโค้ด Markdown ด้านขวาได้ทันที`,
+      text
+    );
+    showToast(`Scan OCR สำเร็จ! กรอกข้อมูลอัตโนมัติ ${filledCount} ส่วน`, 'success');
+  } catch (err) {
+    setOcrBanner('❌ เกิดข้อผิดพลาดในการสแกนไฟล์', err.message || 'ไม่สามารถอ่านไฟล์ได้');
+    showToast(err.message || 'Scan OCR ไม่สำเร็จ', 'error');
+  }
+}
