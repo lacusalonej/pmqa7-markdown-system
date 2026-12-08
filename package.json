@@ -1,0 +1,9 @@
+{
+  "name": "mof-pmqa-cat7-system",
+  "version": "1.0.0",
+  "description": "ระบบฐานข้อมูลตัวชี้วัดและตัวแก้ไข Markdown หมวด 7 ผลลัพธ์การดำเนินการ (PMQA) สำนักงานปลัดกระทรวงการคลัง",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  }
+}

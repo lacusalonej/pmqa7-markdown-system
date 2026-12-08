@@ -1,0 +1,428 @@
+let adminState = {
+  users: [],
+  logs: [],
+  currentPane: 'dims'
+};
+
+async function renderAdminView() {
+  const user = window.PMQA.data?.user;
+  const gate = document.getElementById('adminAccessGate');
+  const workspace = document.getElementById('adminWorkspace');
+
+  if (!user) {
+    workspace.style.display = 'none';
+    gate.innerHTML = `
+      <div class="card" style="max-width:560px;margin:40px auto;text-align:center;padding:36px;">
+        <div style="font-size:2.4rem;margin-bottom:10px;">🔐</div>
+        <h3 style="margin:0 0 10px;color:var(--navy-900);">กรุณาเข้าสู่ระบบเพื่อใช้งาน Admin หลังบ้าน</h3>
+        <p style="color:var(--text-muted);margin-bottom:20px;">
+          ระบบหลังบ้านสงวนสิทธิ์สำหรับผู้ดูแลระบบ (Admin) ในการจัดการหัวข้อมิติ กลุ่ม ตรวจประเมินตัวชี้วัด จัดการผู้ใช้ และส่งแจ้งเตือน
+        </p>
+        <button type="button" class="btn btn-primary" onclick="openModal('loginModal')">เข้าสู่ระบบ Admin</button>
+      </div>
+    `;
+    return;
+  }
+
+  if (user.role !== 'admin') {
+    workspace.style.display = 'none';
+    gate.innerHTML = `
+      <div class="card" style="max-width:560px;margin:40px auto;text-align:center;padding:36px;">
+        <div style="font-size:2.4rem;margin-bottom:10px;">⛔</div>
+        <h3 style="margin:0 0 10px;color:var(--rose-700);">สิทธิ์การใช้งานไม่เพียงพอ</h3>
+        <p style="color:var(--text-muted);margin-bottom:12px;">
+          ท่านเข้าสู่ระบบด้วยบัญชี <strong>${window.PMQA.escapeHtml(user.fullName)}</strong> (สิทธิ์: ${window.PMQA.escapeHtml(user.role)})
+        </p>
+        <p style="color:var(--text-muted);margin-bottom:20px;">
+          กรุณาเข้าสู่ระบบด้วยบัญชี <strong>admin / admin1234</strong> เพื่อจัดการระบบหลังบ้าน
+        </p>
+        <button type="button" class="btn btn-outline" onclick="openModal('loginModal')">สลับบัญชีผู้ใช้</button>
+      </div>
+    `;
+    return;
+  }
+
+  gate.innerHTML = '';
+  workspace.style.display = 'block';
+
+  try {
+    const [uRes, lRes] = await Promise.all([
+      window.PMQA.api('/api/admin/users'),
+      window.PMQA.api('/api/admin/audit-logs')
+    ]);
+    adminState.users = uRes.users || [];
+    adminState.logs = lRes.logs || [];
+  } catch (err) {
+    showToast(err.message, 'error');
+  }
+
+  renderAdminKpis();
+  renderAdminDimsPane();
+  renderAdminIndicatorsPane();
+  renderAdminNotificationsPane();
+  renderAdminUsersPane();
+  renderAdminLogsPane();
+}
+
+function renderAdminKpis() {
+  const { dimensions, groups, indicators, notifications } = window.PMQA.data;
+  const needsRev = indicators.filter((i) => i.score69 === 0 || i.status === 'needs_revision').length;
+  const avgScore = indicators.length
+    ? Math.round(indicators.reduce((sum, i) => sum + Number(i.score69 || 0), 0) / indicators.length)
+    : 0;
+
+  document.getElementById('adminKpiGrid').innerHTML = `
+    <div class="kpi-card">
+      <div class="kpi-val">${dimensions.length} / ${groups.length}</div>
+      <div class="kpi-lbl">จำนวน มิติ / กลุ่ม ในระบบ</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-val">${indicators.length}</div>
+      <div class="kpi-lbl">ตัวชี้วัดทั้งหมด</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-val">${avgScore}</div>
+      <div class="kpi-lbl">คะแนนเฉลี่ย PMQA ปี 69</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-val" style="color:var(--rose-700);">${needsRev}</div>
+      <div class="kpi-lbl">ตัวชี้วัดที่ต้องปรับปรุง / 0 คะแนน</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-val">${adminState.users.length}</div>
+      <div class="kpi-lbl">บัญชีผู้ใช้งาน</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-val">${notifications.length}</div>
+      <div class="kpi-lbl">ข้อความแจ้งเตือนทั้งหมด</div>
+    </div>
+  `;
+}
+
+function renderAdminDimsPane() {
+  const { dimensions, groups } = window.PMQA.data;
+  const esc = window.PMQA.escapeHtml;
+
+  const sel = document.getElementById('adminGrpDimSelect');
+  sel.innerHTML = dimensions.map((d) => `<option value="${esc(d.id)}">มิติ ${esc(d.code)} ${esc(d.title)}</option>`).join('');
+
+  document.getElementById('adminDimsList').innerHTML = dimensions.map((d) => {
+    const dGroups = groups.filter((g) => g.dimensionId === d.id);
+    return `
+      <div style="border:1px solid var(--border-color);border-radius:12px;padding:16px;margin-bottom:14px;background:#fafcff;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+          <div>
+            <span class="badge badge-navy">มิติ ${esc(d.code)}</span>
+            <strong style="margin-left:8px;color:var(--navy-900);">${esc(d.title)}</strong>
+          </div>
+          <button type="button" class="btn btn-sm btn-danger" onclick="adminDeleteDimension('${esc(d.id)}')">ลบมิติ</button>
+        </div>
+        <div style="font-size:0.88rem;color:var(--text-muted);margin:6px 0 10px;">เกณฑ์: ${esc(d.criteria)}</div>
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          ${dGroups.map((g) => `
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;background:#ffffff;border:1px solid #e2e8f0;padding:8px 12px;border-radius:8px;">
+              <div>
+                <strong>${esc(g.code)} ${esc(g.name)}</strong>
+                ${g.isMandatory ? '<span class="badge badge-amber" style="margin-left:6px;">* กลุ่มบังคับ</span>' : ''}
+                <span style="font-size:0.84rem;color:var(--text-muted);margin-left:8px;">(${esc(g.rule)})</span>
+              </div>
+              <button type="button" class="btn btn-sm btn-danger" onclick="adminDeleteGroup('${esc(g.id)}')">ลบกลุ่ม</button>
+            </div>
+          `).join('') || '<div style="font-size:0.88rem;color:var(--text-muted);">ยังไม่มีกลุ่มในมิตินี้</div>'}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderAdminIndicatorsPane() {
+  const { indicators } = window.PMQA.data;
+  const esc = window.PMQA.escapeHtml;
+  document.getElementById('adminIndicatorsBody').innerHTML = indicators.map((ind) => {
+    const tier = window.PMQA.getScoreTier(ind.score69);
+    return `
+      <tr>
+        <td><strong>${esc(ind.number)}</strong></td>
+        <td>
+          <div style="font-weight:700;color:var(--navy-900);">${esc(ind.name)}</div>
+          <div style="font-size:0.85rem;color:var(--text-muted);">หน่วยงาน: ${esc(ind.agencyCode)}</div>
+        </td>
+        <td><span class="badge ${tier.cls}">${tier.label}</span></td>
+        <td>${window.PMQA.getStatusBadge(ind.status)}</td>
+        <td>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm btn-primary" onclick="openAdminReviewModal('${esc(ind.id)}')">ประเมิน/ให้คะแนน</button>
+            <button type="button" class="btn btn-sm btn-outline" onclick="loadIndicatorToMarkdown('${esc(ind.id)}')">แก้ Markdown</button>
+            <button type="button" class="btn btn-sm btn-danger" onclick="adminDeleteIndicator('${esc(ind.id)}')">ลบ</button>
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function renderAdminNotificationsPane() {
+  const notifs = window.PMQA.data?.notifications || [];
+  const esc = window.PMQA.escapeHtml;
+  document.getElementById('adminNotifList').innerHTML = notifs.map((n) => `
+    <div class="notif-item type-${esc(n.type || 'info')}">
+      <div class="notif-item-head">
+        <div class="notif-item-title">${esc(n.title)}</div>
+        <button type="button" class="btn btn-sm btn-danger" onclick="adminDeleteNotification('${esc(n.id)}')">ลบ</button>
+      </div>
+      <div class="notif-item-msg">${esc(n.message)}</div>
+      <div class="notif-item-meta">
+        <span>ผู้รับ: ${esc(n.targetRole)} • โดย ${esc(n.createdBy)}</span>
+        <span>${window.PMQA.formatDate(n.createdAt)}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderAdminUsersPane() {
+  const esc = window.PMQA.escapeHtml;
+  const currentUserId = window.PMQA.data?.user?.id;
+  document.getElementById('adminUsersList').innerHTML = adminState.users.map((u) => `
+    <div style="border:1px solid var(--border-color);border-radius:10px;padding:14px;background:#fafcff;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+        <div>
+          <strong style="color:var(--navy-900);">${esc(u.fullName)}</strong>
+          <span class="badge badge-navy" style="margin-left:6px;">${esc(u.role)}</span>
+          ${u.active ? '<span class="badge badge-emerald" style="margin-left:4px;">ใช้งานอยู่</span>' : '<span class="badge badge-rose" style="margin-left:4px;">ระงับ</span>'}
+          <div style="font-size:0.86rem;color:var(--text-muted);margin-top:4px;">
+            Username: <code>${esc(u.username)}</code> • ${esc(u.agency)} • ${esc(u.position)}
+          </div>
+        </div>
+        ${u.id !== currentUserId ? `
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn btn-sm btn-outline" onclick="adminToggleUser('${esc(u.id)}', ${!u.active})">
+              ${u.active ? 'ระงับสิทธิ์' : 'เปิดใช้งาน'}
+            </button>
+            <button type="button" class="btn btn-sm btn-danger" onclick="adminDeleteUser('${esc(u.id)}')">ลบ</button>
+          </div>
+        ` : '<span class="badge badge-gray">บัญชีปัจจุบัน</span>'}
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderAdminLogsPane() {
+  const esc = window.PMQA.escapeHtml;
+  document.getElementById('adminLogsBody').innerHTML = adminState.logs.map((l) => `
+    <tr>
+      <td style="white-space:nowrap;">${window.PMQA.formatDate(l.createdAt)}</td>
+      <td><code>${esc(l.actor)}</code></td>
+      <td><span class="badge badge-navy">${esc(l.action)}</span></td>
+      <td>${esc(l.detail)}</td>
+    </tr>
+  `).join('');
+}
+
+function openAdminReviewModal(indId) {
+  const ind = window.PMQA.data?.indicators.find((i) => i.id === indId);
+  if (!ind) return;
+  document.getElementById('revIndId').value = ind.id;
+  document.getElementById('revIndName').textContent = `${ind.number}. ${ind.name}`;
+  document.getElementById('revScore').value = ind.score69 ?? 0;
+  document.getElementById('revStatus').value = ind.status || 'approved';
+  document.getElementById('revInspectorComment').value = ind.inspectorComment || '';
+  document.getElementById('revSecretaryNote').value = ind.secretaryNote || '';
+  openModal('adminReviewModal');
+}
+
+async function adminDeleteDimension(id) {
+  if (!confirm('ยืนยันการลบมิตินี้และกลุ่มภายในมิติ?')) return;
+  try {
+    await window.PMQA.api(`/api/dimensions/${encodeURIComponent(id)}`, { method: 'DELETE' });
+    showToast('ลบมิติเรียบร้อยแล้ว', 'success');
+    await refreshBootstrap();
+  } catch (err) {
+    showToast(err.message, 'error');
+  }
+}
+
+async function adminDeleteGroup(id) {
+  if (!confirm('ยืนยันการลบกลุ่มนี้?')) return;
+  try {
+    await window.PMQA.api(`/api/groups/${encodeURIComponent(id)}`, { method: 'DELETE' });
+    showToast('ลบกลุ่มเรียบร้อยแล้ว', 'success');
+    await refreshBootstrap();
+  } catch (err) {
+    showToast(err.message, 'error');
+  }
+}
+
+async function adminDeleteIndicator(id) {
+  if (!confirm('ยืนยันการลบตัวชี้วัดนี้?')) return;
+  try {
+    await window.PMQA.api(`/api/indicators/${encodeURIComponent(id)}`, { method: 'DELETE' });
+    showToast('ลบตัวชี้วัดเรียบร้อยแล้ว', 'success');
+    await refreshBootstrap();
+  } catch (err) {
+    showToast(err.message, 'error');
+  }
+}
+
+async function adminDeleteNotification(id) {
+  try {
+    await window.PMQA.api(`/api/notifications/${encodeURIComponent(id)}`, { method: 'DELETE' });
+    showToast('ลบแจ้งเตือนเรียบร้อยแล้ว', 'success');
+    await refreshBootstrap();
+  } catch (err) {
+    showToast(err.message, 'error');
+  }
+}
+
+async function adminToggleUser(id, active) {
+  try {
+    await window.PMQA.api(`/api/admin/users/${encodeURIComponent(id)}`, {
+      method: 'PUT',
+      body: JSON.stringify({ active })
+    });
+    showToast(active ? 'เปิดใช้งานบัญชีแล้ว' : 'ระงับสิทธิ์บัญชีแล้ว', 'info');
+    await renderAdminView();
+  } catch (err) {
+    showToast(err.message, 'error');
+  }
+}
+
+async function adminDeleteUser(id) {
+  if (!confirm('ยืนยันการลบบัญชีผู้ใช้นี้?')) return;
+  try {
+    await window.PMQA.api(`/api/admin/users/${encodeURIComponent(id)}`, { method: 'DELETE' });
+    showToast('ลบบัญชีผู้ใช้แล้ว', 'success');
+    await renderAdminView();
+  } catch (err) {
+    showToast(err.message, 'error');
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  // Admin subnav switching
+  document.querySelectorAll('[data-admin-pane]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.adminPane;
+      adminState.currentPane = target;
+      document.querySelectorAll('[data-admin-pane]').forEach((b) => {
+        b.className = b === btn ? 'btn btn-primary' : 'btn btn-outline';
+      });
+      document.querySelectorAll('.admin-pane').forEach((p) => {
+        p.classList.toggle('active', p.id === `admin-pane-${target}`);
+      });
+    });
+  });
+
+  // Add dimension
+  document.getElementById('adminAddDimForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    try {
+      await window.PMQA.api('/api/dimensions', {
+        method: 'POST',
+        body: JSON.stringify({
+          code: fd.get('code'),
+          title: fd.get('title'),
+          description: fd.get('description'),
+          criteria: fd.get('criteria'),
+          requiredTotal: Number(fd.get('requiredTotal') || 5)
+        })
+      });
+      e.target.reset();
+      showToast('เพิ่มหัวข้อมิติใหม่และส่งแจ้งเตือนแล้ว', 'success');
+      await refreshBootstrap();
+    } catch (err) {
+      showToast(err.message, 'error');
+    }
+  });
+
+  // Add group
+  document.getElementById('adminAddGrpForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    try {
+      await window.PMQA.api('/api/groups', {
+        method: 'POST',
+        body: JSON.stringify({
+          dimensionId: fd.get('dimensionId'),
+          code: fd.get('code'),
+          name: fd.get('name'),
+          rule: fd.get('rule'),
+          isMandatory: Boolean(fd.get('isMandatory'))
+        })
+      });
+      e.target.reset();
+      showToast('เพิ่มกลุ่มตัวชี้วัดใหม่เรียบร้อยแล้ว', 'success');
+      await refreshBootstrap();
+    } catch (err) {
+      showToast(err.message, 'error');
+    }
+  });
+
+  // Review indicator submit
+  document.getElementById('adminReviewForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const id = document.getElementById('revIndId').value;
+    try {
+      await window.PMQA.api(`/api/indicators/${encodeURIComponent(id)}`, {
+        method: 'PUT',
+        body: JSON.stringify({
+          score69: Number(document.getElementById('revScore').value),
+          status: document.getElementById('revStatus').value,
+          inspectorComment: document.getElementById('revInspectorComment').value,
+          secretaryNote: document.getElementById('revSecretaryNote').value
+        })
+      });
+      closeModal('adminReviewModal');
+      showToast('บันทึกผลการตรวจประเมินและส่งแจ้งเตือนเรียบร้อยแล้ว', 'success');
+      await refreshBootstrap();
+    } catch (err) {
+      showToast(err.message, 'error');
+    }
+  });
+
+  // Send notification
+  document.getElementById('adminSendNotifForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    try {
+      await window.PMQA.api('/api/notifications', {
+        method: 'POST',
+        body: JSON.stringify({
+          title: fd.get('title'),
+          type: fd.get('type'),
+          targetRole: fd.get('targetRole'),
+          message: fd.get('message')
+        })
+      });
+      e.target.reset();
+      showToast('ส่งข้อความแจ้งเตือนเข้าสู่ระบบแล้ว', 'success');
+      await refreshBootstrap();
+    } catch (err) {
+      showToast(err.message, 'error');
+    }
+  });
+
+  // Add user
+  document.getElementById('adminAddUserForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    try {
+      await window.PMQA.api('/api/admin/users', {
+        method: 'POST',
+        body: JSON.stringify({
+          username: fd.get('username'),
+          password: fd.get('password'),
+          fullName: fd.get('fullName'),
+          role: fd.get('role'),
+          agency: fd.get('agency'),
+          position: fd.get('position')
+        })
+      });
+      e.target.reset();
+      showToast('สร้างบัญชีผู้ใช้ใหม่เรียบร้อยแล้ว', 'success');
+      await renderAdminView();
+    } catch (err) {
+      showToast(err.message, 'error');
+    }
+  });
+});
