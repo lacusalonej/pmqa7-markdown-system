@@ -1,0 +1,8 @@
+# PMQA7 Risk AI - file exclusion rules
+# Add one file name, relative path from C:\PMQA7, absolute path, or wildcard per line.
+# Excluded workbooks are skipped BEFORE the XLSX file is opened or its contents are read.
+# Examples:
+# *confidential*.xlsx
+
+# Explicitly excluded by project owner:
+แบบฟอร์ม 2-4 กตน.xlsx

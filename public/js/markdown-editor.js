@@ -536,6 +536,10 @@ document.addEventListener('DOMContentLoaded', () => {
       document.querySelectorAll('[data-md-tab]').forEach((b) => b.classList.toggle('active', b === btn));
       document.getElementById('mdRawPane').style.display = tab === 'edit' ? 'block' : 'none';
       document.getElementById('mdPreviewPane').style.display = tab === 'preview' ? 'block' : 'none';
+      const mdActions = document.getElementById('mdActionsToolbar');
+      if (mdActions) mdActions.style.display = tab === 'preview' ? 'flex' : 'none';
+      const mdTitleField = document.getElementById('mdDocTitleField');
+      if (mdTitleField) mdTitleField.style.display = tab === 'preview' ? 'block' : 'none';
       if (tab === 'preview') {
         document.getElementById('mdPreviewPane').innerHTML = renderMarkdownToHtml(document.getElementById('mdRawInput').value);
       }
@@ -755,6 +759,7 @@ document.addEventListener('DOMContentLoaded', () => {
         },
         score69: document.getElementById('mdScore69').value !== '' ? Number(document.getElementById('mdScore69').value) : 0
       };
+      if (window.PMQA.data?.user?.role === 'editor') payload.status = 'pending_review';
 
       if (mdState.editingIndicatorId) {
         await window.PMQA.api(`/api/indicators/${encodeURIComponent(mdState.editingIndicatorId)}`, {

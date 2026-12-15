@@ -982,11 +982,17 @@ function createInitialDb() {
     }
   ];
 
+  const adminPassword = process.env.PMQA_ADMIN_PASSWORD || '';
+  const editorPassword = process.env.PMQA_EDITOR_PASSWORD || '';
+  if (adminPassword.length < 12 || editorPassword.length < 12) {
+    throw new Error('Set PMQA_ADMIN_PASSWORD and PMQA_EDITOR_PASSWORD to unique passwords of at least 12 characters before first production startup.');
+  }
+
   const users = [
     {
       id: 'usr-admin',
       username: 'admin',
-      passwordHash: hashPassword('admin1234'),
+      passwordHash: hashPassword(adminPassword),
       fullName: 'นางพธูทิพย์ ศรีคำภา (ผู้ดูแลระบบ)',
       role: 'admin',
       agency: 'กลุ่มพัฒนาระบบบริหาร (กพร.)',
@@ -997,22 +1003,11 @@ function createInitialDb() {
     {
       id: 'usr-editor',
       username: 'editor',
-      passwordHash: hashPassword('editor1234'),
+      passwordHash: hashPassword(editorPassword),
       fullName: 'เจ้าหน้าที่ประสานงาน สป.กค.',
       role: 'editor',
       agency: 'ศูนย์เทคโนโลยีสารสนเทศและการสื่อสาร (ศทส.)',
       position: 'ผู้ประสานงานตัวชี้วัด',
-      active: true,
-      createdAt: now
-    },
-    {
-      id: 'usr-reviewer',
-      username: 'reviewer',
-      passwordHash: hashPassword('reviewer1234'),
-      fullName: 'คณะกรรมการตรวจประเมิน PMQA',
-      role: 'reviewer',
-      agency: 'ฝ่ายเลขานุการ PMQA',
-      position: 'ผู้ตรวจประเมิน',
       active: true,
       createdAt: now
     }

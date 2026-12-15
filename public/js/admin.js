@@ -1,7 +1,7 @@
 let adminState = {
   users: [],
   logs: [],
-  currentPane: 'dims'
+  currentPane: 'dashboard'
 };
 
 async function renderAdminView() {
@@ -34,7 +34,7 @@ async function renderAdminView() {
           ท่านเข้าสู่ระบบด้วยบัญชี <strong>${window.PMQA.escapeHtml(user.fullName)}</strong> (สิทธิ์: ${window.PMQA.escapeHtml(user.role)})
         </p>
         <p style="color:var(--text-muted);margin-bottom:20px;">
-          กรุณาเข้าสู่ระบบด้วยบัญชี <strong>admin / admin1234</strong> เพื่อจัดการระบบหลังบ้าน
+          กรุณาเข้าสู่ระบบด้วยบัญชี <strong>บัญชีผู้ดูแลระบบที่ได้รับมอบหมาย</strong> เพื่อจัดการระบบหลังบ้าน
         </p>
         <button type="button" class="btn btn-outline" onclick="openModal('loginModal')">สลับบัญชีผู้ใช้</button>
       </div>
@@ -57,11 +57,45 @@ async function renderAdminView() {
   }
 
   renderAdminKpis();
+  renderAdminWorkflowDashboard();
   renderAdminDimsPane();
   renderAdminIndicatorsPane();
   renderAdminNotificationsPane();
   renderAdminUsersPane();
   renderAdminLogsPane();
+}
+
+function getProcessLabel(status) {
+  return ({
+    pending_review: 'รอ Admin ตรวจสอบ',
+    needs_revision: 'รอ Editor ปรับปรุง',
+    approved: 'เสร็จสิ้น / อนุมัติแล้ว'
+  })[status] || 'ยังไม่ระบุขั้นตอน';
+}
+
+function renderAdminWorkflowDashboard() {
+  const { indicators } = window.PMQA.data;
+  const esc = window.PMQA.escapeHtml;
+  const usersById = new Map(adminState.users.map((u) => [u.id, u]));
+  const counts = {
+    pending_review: indicators.filter((i) => i.status === 'pending_review').length,
+    needs_revision: indicators.filter((i) => i.status === 'needs_revision').length,
+    approved: indicators.filter((i) => i.status === 'approved').length
+  };
+  document.getElementById('adminWorkflowSummary').innerHTML = `
+    <div class="kpi-card"><div class="kpi-val">${counts.pending_review}</div><div class="kpi-lbl">รอ Admin ตรวจสอบ</div></div>
+    <div class="kpi-card"><div class="kpi-val" style="color:var(--rose-700);">${counts.needs_revision}</div><div class="kpi-lbl">รอ Editor ปรับปรุง</div></div>
+    <div class="kpi-card"><div class="kpi-val">${counts.approved}</div><div class="kpi-lbl">อนุมัติแล้ว</div></div>
+  `;
+  document.getElementById('adminWorkflowBody').innerHTML = indicators.map((ind) => {
+    const assignee = usersById.get(ind.assignedToUserId);
+    return `<tr>
+      <td><strong>${esc(ind.number)}.</strong> ${esc(ind.name)}</td>
+      <td>${esc(getProcessLabel(ind.status))}</td>
+      <td>${esc(assignee ? `${assignee.fullName} (${assignee.role === 'admin' ? 'Admin' : 'Editor'})` : ind.status === 'approved' ? '—' : 'ยังไม่มอบหมาย')}</td>
+      <td style="white-space:nowrap;">${window.PMQA.formatDate(ind.updatedAt)}</td>
+    </tr>`;
+  }).join('');
 }
 
 function renderAdminKpis() {
@@ -182,6 +216,11 @@ function renderAdminNotificationsPane() {
 function renderAdminUsersPane() {
   const esc = window.PMQA.escapeHtml;
   const currentUserId = window.PMQA.data?.user?.id;
+  const agencySelect = document.getElementById('adminUserAgency');
+  const currentAgency = agencySelect.value;
+  agencySelect.innerHTML = '<option value="">เลือกหน่วยงาน</option>' +
+    (window.PMQA.data.agencyOptions || []).map((agency) => `<option value="${esc(agency)}">${esc(agency)}</option>`).join('');
+  if ((window.PMQA.data.agencyOptions || []).includes(currentAgency)) agencySelect.value = currentAgency;
   document.getElementById('adminUsersList').innerHTML = adminState.users.map((u) => `
     <div style="border:1px solid var(--border-color);border-radius:10px;padding:14px;background:#fafcff;">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
@@ -211,9 +250,9 @@ function renderAdminLogsPane() {
   document.getElementById('adminLogsBody').innerHTML = adminState.logs.map((l) => `
     <tr>
       <td style="white-space:nowrap;">${window.PMQA.formatDate(l.createdAt)}</td>
-      <td><code>${esc(l.actor)}</code></td>
+      <td><strong>${esc(l.actorName || l.actor)}</strong><br><code>${esc(l.actor)}</code></td>
       <td><span class="badge badge-navy">${esc(l.action)}</span></td>
-      <td>${esc(l.detail)}</td>
+      <td>${esc(l.detail)}${l.changes && Object.keys(l.changes).length ? `<details style="margin-top:6px;"><summary style="cursor:pointer;color:var(--navy-800);">ดูค่าเดิมและค่าที่แก้ไข</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere;max-width:620px;">${esc(JSON.stringify(l.changes, null, 2))}</pre></details>` : ''}</td>
     </tr>
   `).join('');
 }
@@ -227,6 +266,15 @@ function openAdminReviewModal(indId) {
   document.getElementById('revStatus').value = ind.status || 'approved';
   document.getElementById('revInspectorComment').value = ind.inspectorComment || '';
   document.getElementById('revSecretaryNote').value = ind.secretaryNote || '';
+  const assignee = document.getElementById('revAssignee');
+  const status = document.getElementById('revStatus').value;
+  assignee.innerHTML = '<option value="">ไม่มอบหมาย / ปิดงาน</option>' + adminState.users
+    .filter((u) => u.active && ['admin', 'editor'].includes(u.role))
+    .map((u) => `<option value="${window.PMQA.escapeHtml(u.id)}">${window.PMQA.escapeHtml(u.fullName)} (${u.role === 'admin' ? 'Admin' : 'Editor'})</option>`).join('');
+  const defaultAssignee = status === 'approved' ? '' : status === 'needs_revision'
+    ? (adminState.users.find((u) => u.id === ind.createdByUserId && u.role === 'editor' && u.active)?.id || adminState.users.find((u) => u.role === 'editor' && u.active)?.id || '')
+    : (adminState.users.find((u) => u.id === ind.assignedToUserId && u.active)?.id || adminState.users.find((u) => u.role === 'admin' && u.active)?.id || '');
+  assignee.value = defaultAssignee;
   openModal('adminReviewModal');
 }
 
@@ -298,6 +346,16 @@ async function adminDeleteUser(id) {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('revStatus').addEventListener('change', (e) => {
+    const assignee = document.getElementById('revAssignee');
+    if (e.target.value === 'approved') {
+      assignee.value = '';
+    } else if (e.target.value === 'pending_review') {
+      assignee.value = adminState.users.find((u) => u.role === 'admin' && u.active)?.id || '';
+    } else {
+      assignee.value = adminState.users.find((u) => u.role === 'editor' && u.active)?.id || '';
+    }
+  });
   // Admin subnav switching
   document.querySelectorAll('[data-admin-pane]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -369,7 +427,8 @@ document.addEventListener('DOMContentLoaded', () => {
           score69: Number(document.getElementById('revScore').value),
           status: document.getElementById('revStatus').value,
           inspectorComment: document.getElementById('revInspectorComment').value,
-          secretaryNote: document.getElementById('revSecretaryNote').value
+          secretaryNote: document.getElementById('revSecretaryNote').value,
+          assignedToUserId: document.getElementById('revAssignee').value
         })
       });
       closeModal('adminReviewModal');

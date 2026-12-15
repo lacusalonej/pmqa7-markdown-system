@@ -95,6 +95,9 @@ function switchView(viewName) {
   if (viewName === 'admin' && typeof renderAdminView === 'function') {
     renderAdminView();
   }
+  if (viewName === 'markdown' && typeof renderRiskAiView === 'function') {
+    renderRiskAiView();
+  }
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -111,6 +114,7 @@ async function refreshBootstrap() {
   const data = await window.PMQA.api('/api/bootstrap');
   window.PMQA.data = data;
   renderAll();
+  if (!data.user) openModal('loginModal');
 }
 
 function renderAll() {
@@ -123,6 +127,9 @@ function renderAll() {
   }
   if (typeof renderAdminView === 'function' && window.PMQA.currentView === 'admin') {
     renderAdminView();
+  }
+  if (typeof renderRiskAiView === 'function' && window.PMQA.currentView === 'markdown') {
+    renderRiskAiView();
   }
 }
 
@@ -143,8 +150,7 @@ function renderAuthHeader() {
 
   const roleLabels = {
     admin: 'ผู้ดูแลระบบ (Admin)',
-    editor: 'ผู้ประสานงาน (Editor)',
-    reviewer: 'ผู้ตรวจประเมิน (Reviewer)'
+    editor: 'ผู้ประสานงาน (Editor)'
   };
   slot.innerHTML = `
     <div style="display:flex;align-items:center;gap:10px;background:rgba(255,255,255,0.12);padding:6px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.2);">
@@ -818,14 +824,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     await window.PMQA.api('/api/notifications/read-all', { method: 'POST' });
     showToast('ทำเครื่องหมายอ่านทั้งหมดแล้ว', 'success');
     await refreshBootstrap();
-  });
-
-  // Quick login buttons
-  document.querySelectorAll('.quick-login-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      document.getElementById('loginUsername').value = btn.dataset.u;
-      document.getElementById('loginPassword').value = btn.dataset.p;
-    });
   });
 
   // Login submit

@@ -1,0 +1,19 @@
+PMQA7 Risk AI — Third-party model notice
+
+Chat model
+- Model: Llama 3.2 3B Instruct (Ollama tag: llama3.2:3b)
+- Copyright and license: Meta Llama 3.2 Community License.
+- Acceptable Use Policy: Meta Llama Acceptable Use Policy.
+- Model weights are installed locally in the Ollama user model directory; they are not bundled with this project.
+- The applicable license and policy govern use. When a product or service using Llama is made available, include the required "Built with Llama" attribution in accordance with the license.
+- Review the current license text and policy before deployment, distribution or changes in use:
+  https://www.llama.com/llama3_2/license/
+  https://www.llama.com/llama3_2/use-policy/
+
+Embedding model
+- Model: Qwen3 Embedding 0.6B (Ollama tag: qwen3-embedding:0.6b)
+- License: Apache License 2.0.
+- Model weights are installed locally in the Ollama user model directory; they are not bundled with this project.
+- License text: https://www.apache.org/licenses/LICENSE-2.0
+
+These notices identify model components used by the local configuration. They do not replace the full license texts or legal review.

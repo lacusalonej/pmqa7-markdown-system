@@ -1360,3 +1360,234 @@ body {
     padding: 20px 14px 48px;
   }
 }
+
+
+/* Embedded Risk AI workspace inside the blank Markdown form */
+.md-workspace {
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+}
+
+.risk-ai-host-panel {
+  position: static;
+  min-width: 0;
+}
+
+.risk-ai-embedded {
+  display: block;
+  min-width: 0;
+}
+
+.risk-ai-embedded .section-header {
+  margin-bottom: 16px;
+}
+
+.risk-ai-embedded .section-header h3 {
+  margin-bottom: 6px;
+}
+
+.risk-ai-embedded #riskAiStatusCard {
+  padding: 16px;
+}
+
+.risk-ai-embedded #riskAiStatusText .admin-kpi-grid {
+  margin-bottom: 8px;
+}
+
+.risk-ai-embedded #riskAiWorkspace > .card {
+  margin-bottom: 14px;
+}
+
+.risk-ai-upload-box {
+  border: 1px solid #cbd9e9;
+  border-radius: 12px;
+  background: #f8fafc;
+  padding: 14px;
+  margin: 14px 0 8px;
+}
+
+.risk-ai-step-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 12px;
+  color: var(--navy-900);
+}
+
+.risk-ai-step-heading > span {
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--navy-800);
+  color: #ffffff;
+  font-size: 0.86rem;
+  font-weight: 800;
+}
+
+.risk-ai-step-heading strong {
+  display: block;
+  padding-top: 3px;
+}
+
+.risk-ai-step-heading .form-hint {
+  margin-top: 2px;
+  line-height: 1.5;
+}
+
+.risk-ai-upload-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.risk-ai-upload-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.risk-ai-upload-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  background: #ffffff;
+  border: 1px solid var(--border-color);
+  border-radius: 9px;
+  padding: 9px 11px;
+  min-width: 0;
+}
+
+.risk-ai-upload-item > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.risk-ai-embedded #riskAiAnswer .card {
+  line-height: 1.7;
+}
+
+.risk-ai-embedded #riskAiSources .card {
+  overflow-wrap: anywhere;
+}
+
+.risk-ai-admin-details {
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  padding: 12px;
+  background: #fbfcfe;
+}
+
+.risk-ai-admin-details > summary {
+  color: var(--navy-900);
+  font-weight: 700;
+  cursor: pointer;
+  padding: 4px 2px;
+}
+
+.risk-ai-admin-details[open] > summary {
+  margin-bottom: 12px;
+}
+
+/* Clearer indicator assessment dialog */
+.review-modal {
+  width: min(760px, 100%);
+}
+
+.review-modal .modal-header {
+  align-items: flex-start;
+}
+
+.review-modal-subtitle {
+  color: #dbeafe;
+  font-size: 0.82rem;
+  margin-top: 4px;
+  line-height: 1.4;
+}
+
+.review-modal-body {
+  padding: 20px 24px 24px;
+}
+
+.review-step {
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  background: #ffffff;
+  padding: 16px;
+  margin-bottom: 14px;
+}
+
+.review-step-heading {
+  display: flex;
+  gap: 11px;
+  align-items: flex-start;
+  margin-bottom: 13px;
+}
+
+.review-step-heading > span {
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--navy-800);
+  color: #ffffff;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  font-weight: 800;
+}
+
+.review-step-heading strong {
+  color: var(--navy-900);
+  display: block;
+  padding-top: 3px;
+}
+
+.review-step-heading p {
+  color: var(--text-muted);
+  font-size: 0.84rem;
+  line-height: 1.45;
+  margin: 3px 0 0;
+}
+
+.review-indicator-name {
+  font-weight: 700;
+  color: var(--navy-900);
+  background: #f1f5f9;
+  border: 1px solid #dbe4f0;
+  padding: 12px 14px;
+  border-radius: 9px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.review-submit-area {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 4px;
+}
+
+.review-submit-area .form-hint {
+  line-height: 1.5;
+}
+
+@media (max-width: 720px) {
+  .risk-ai-upload-item {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .review-modal-body {
+    padding: 14px;
+  }
+
+  .review-step {
+    padding: 13px;
+  }
+}

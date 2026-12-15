@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: pmqa7-system
+    runtime: docker
+    plan: 0.5c-512mb
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    disk:
+      name: pmqa7-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PMQA_DATA_DIR
+        value: /var/data
+      - key: PMQA_RISK_DB_PATH
+        value: /var/data/risk_vectors.sqlite3
+      - key: PMQA_PYTHON
+        value: python3
+      - key: PMQA_SECRET
+        generateValue: true
+      - key: PMQA_ADMIN_PASSWORD
+        sync: false
+      - key: PMQA_EDITOR_PASSWORD
+        sync: false

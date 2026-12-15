@@ -1,0 +1,10 @@
+node_modules/
+.git/
+.env
+.env.*
+*.log
+backups/
+data/db.json
+risk-ai/data/*
+risk-ai/__pycache__/
+ภาคผนวก ก แบบวิเคราะห์งาน 1-4/

@@ -3,12 +3,17 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const { createInitialDb, hashPassword } = require('./data/seed');
+const riskAiRoutes = require('./risk-ai/routes');
 
 const PORT = Number(process.env.PORT || 3000);
-const DATA_DIR = path.join(__dirname, 'data');
+const DATA_DIR = path.resolve(process.env.PMQA_DATA_DIR || path.join(__dirname, 'data'));
 const DB_PATH = path.join(DATA_DIR, 'db.json');
 const PUBLIC_DIR = path.join(__dirname, 'public');
-const SESSION_SECRET = process.env.PMQA_SECRET || 'mof-pmqa-cat7-secret-2569-key';
+const IS_PRODUCTION = process.env.NODE_ENV === 'production';
+const SESSION_SECRET = process.env.PMQA_SECRET || (IS_PRODUCTION ? '' : crypto.randomBytes(32).toString('hex'));
+if (IS_PRODUCTION && SESSION_SECRET.length < 32) {
+  throw new Error('PMQA_SECRET must be set to a random secret of at least 32 characters in production.');
+}
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -36,7 +41,44 @@ function ensureDb() {
 
 function readDb() {
   ensureDb();
-  return JSON.parse(fs.readFileSync(DB_PATH, 'utf8'));
+  const db = JSON.parse(fs.readFileSync(DB_PATH, 'utf8'));
+  let migrated = false;
+  db.users = db.users || [];
+  db.indicators = db.indicators || [];
+  db.auditLogs = db.auditLogs || [];
+  // Retire legacy Reviewer accounts so they cannot log in with the old role.
+  const retiredReviewerIds = [];
+  db.users.forEach((u) => {
+    if (u.role === 'reviewer') {
+      retiredReviewerIds.push(u.id);
+      addAuditLog(db, 'system', 'RETIRE_REVIEWER_ACCOUNT', `ยกเลิกบัญชี Reviewer เดิม ${u.username}`, {
+        entityType: 'user', entityId: u.id,
+        changes: { record: { before: sanitizeUser(u), after: null } }
+      });
+      migrated = true;
+    }
+  });
+  if (retiredReviewerIds.length) db.users = db.users.filter((u) => !retiredReviewerIds.includes(u.id));
+  (db.notifications || []).forEach((n) => {
+    if (n.targetRole === 'reviewer') { n.targetRole = 'editor'; migrated = true; }
+  });
+  const admin = db.users.find((u) => u.role === 'admin' && u.active !== false);
+  const editors = db.users.filter((u) => u.role === 'editor' && u.active !== false);
+  db.indicators.forEach((ind) => {
+    if (ind.createdByUserId === undefined) { ind.createdByUserId = editors[0]?.id || ''; migrated = true; }
+    if (retiredReviewerIds.includes(ind.assignedToUserId)) {
+      ind.assignedToUserId = ind.status === 'approved' ? '' : ind.status === 'pending_review'
+        ? (admin?.id || '') : (editors[0]?.id || '');
+      migrated = true;
+    }
+    if (ind.assignedToUserId === undefined) {
+      ind.assignedToUserId = ind.status === 'approved' ? '' : ind.status === 'pending_review'
+        ? (admin?.id || '') : (editors.find((u) => u.agency === ind.agencyCode)?.id || editors[0]?.id || '');
+      migrated = true;
+    }
+  });
+  if (migrated) fs.writeFileSync(DB_PATH, JSON.stringify(db, null, 2), 'utf8');
+  return db;
 }
 
 function writeDb(db) {
@@ -144,17 +186,37 @@ function parseBody(req) {
   });
 }
 
-function addAuditLog(db, actor, action, detail) {
+function addAuditLog(db, actor, action, detail, metadata = {}) {
+  const actorUser = db.users.find((u) => u.username === actor);
   db.auditLogs.unshift({
     id: `log-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
     actor: actor || 'system',
+    actorName: actorUser?.fullName || actor || 'ระบบ',
     action,
     detail,
+    ...metadata,
     createdAt: new Date().toISOString()
   });
-  if (db.auditLogs.length > 200) {
-    db.auditLogs = db.auditLogs.slice(0, 200);
+  if (db.auditLogs.length > 5000) {
+    db.auditLogs = db.auditLogs.slice(0, 5000);
   }
+}
+
+function changedFields(before, after, fields) {
+  const changes = {};
+  fields.forEach((field) => {
+    if (JSON.stringify(before?.[field]) !== JSON.stringify(after?.[field])) {
+      changes[field] = { before: before?.[field] ?? null, after: after?.[field] ?? null };
+    }
+  });
+  return changes;
+}
+
+function getAgencyOptions(db) {
+  return [...new Set([
+    ...(db.users || []).map((u) => u.agency),
+    ...(db.indicators || []).flatMap((i) => (i.coordinators || []).map((c) => c.agency))
+  ].map((a) => String(a || '').trim()).filter((a) => a && !/ระบบส่วนกลาง|ตัวชี้วัดบังคับในระบบ/.test(a)))].sort((a, b) => a.localeCompare(b, 'th'));
 }
 
 function pushNotification(db, { title, message, type = 'info', targetRole = 'all', createdBy = 'ระบบ PMQA' }) {
@@ -176,11 +238,7 @@ function pushNotification(db, { title, message, type = 'info', targetRole = 'all
 }
 
 function filterNotificationsForUser(db, user) {
-  if (!user) {
-    return db.notifications
-      .filter((n) => n.targetRole === 'all')
-      .map((n) => ({ ...n, isRead: false }));
-  }
+  if (!user) return [];
   return db.notifications
     .filter((n) => n.targetRole === 'all' || n.targetRole === user.role || n.targetRole === user.username)
     .map((n) => ({
@@ -193,6 +251,15 @@ async function handleApi(req, res, pathname) {
   const method = req.method.toUpperCase();
   const db = readDb();
   const user = getAuthUser(req, db);
+
+  if (pathname.startsWith('/api/risk-ai/')) {
+    const handled = await riskAiRoutes.handle({
+      req, res, pathname, method, user, db, sendJson, parseBody,
+      addAuditLog: (...args) => addAuditLog(db, ...args),
+      writeDb: () => writeDb(db)
+    });
+    if (handled) return;
+  }
 
   // Auth routes
   if (pathname === '/api/auth/login' && method === 'POST') {
@@ -213,7 +280,7 @@ async function handleApi(req, res, pathname) {
       res,
       200,
       { user: sanitizeUser(found) },
-      { 'Set-Cookie': `pmqa_session=${encodeURIComponent(token)}; HttpOnly; Path=/; SameSite=Lax; Max-Age=604800` }
+      { 'Set-Cookie': 'pmqa_session=' + encodeURIComponent(token) + '; HttpOnly; Path=/; SameSite=Lax' + (IS_PRODUCTION ? '; Secure' : '') + '; Max-Age=604800' }
     );
   }
 
@@ -226,7 +293,7 @@ async function handleApi(req, res, pathname) {
       res,
       200,
       { ok: true },
-      { 'Set-Cookie': 'pmqa_session=; HttpOnly; Path=/; SameSite=Lax; Max-Age=0' }
+      { 'Set-Cookie': 'pmqa_session=; HttpOnly; Path=/; SameSite=Lax' + (IS_PRODUCTION ? '; Secure' : '') + '; Max-Age=0' }
     );
   }
 
@@ -242,10 +309,11 @@ async function handleApi(req, res, pathname) {
       scoringLevels: db.scoringLevels,
       dimensions: db.dimensions,
       groups: db.groups,
-      indicators: db.indicators,
-      markdownDocs: db.markdownDocs,
+      indicators: user ? db.indicators : [],
+      markdownDocs: user ? db.markdownDocs : [],
+      agencyOptions: user ? getAgencyOptions(db) : [],
       user: sanitizeUser(user),
-      notifications: filterNotificationsForUser(db, user)
+      notifications: user ? filterNotificationsForUser(db, user) : []
     });
   }
 
@@ -255,8 +323,8 @@ async function handleApi(req, res, pathname) {
   }
 
   if (pathname === '/api/notifications' && method === 'POST') {
-    if (!user || (user.role !== 'admin' && user.role !== 'reviewer')) {
-      return sendJson(res, 403, { error: 'เฉพาะ Admin หรือผู้ตรวจประเมินเท่านั้นที่สามารถส่งแจ้งเตือนได้' });
+    if (!user || user.role !== 'admin') {
+      return sendJson(res, 403, { error: 'เฉพาะ Admin เท่านั้นที่สามารถส่งแจ้งเตือนได้' });
     }
     const body = await parseBody(req);
     const title = String(body.title || '').trim();
@@ -268,10 +336,13 @@ async function handleApi(req, res, pathname) {
       title,
       message,
       type: ['info', 'warning', 'success', 'danger'].includes(body.type) ? body.type : 'info',
-      targetRole: String(body.targetRole || 'all'),
+      targetRole: ['all', 'admin', 'editor'].includes(body.targetRole) ? body.targetRole : 'all',
       createdBy: user.fullName
     });
-    addAuditLog(db, user.username, 'SEND_NOTIFICATION', `ส่งแจ้งเตือน: ${title}`);
+    addAuditLog(db, user.username, 'SEND_NOTIFICATION', `ส่งแจ้งเตือน: ${title}`, {
+      entityType: 'notification', entityId: notif.id,
+      changes: { record: { before: null, after: notif } }
+    });
     writeDb(db);
     return sendJson(res, 201, { notification: notif });
   }
@@ -302,7 +373,11 @@ async function handleApi(req, res, pathname) {
   if (notifDelMatch && method === 'DELETE') {
     if (!user || user.role !== 'admin') return sendJson(res, 403, { error: 'เฉพาะ Admin เท่านั้น' });
     const id = decodeURIComponent(notifDelMatch[1]);
+    const deletedNotif = db.notifications.find((n) => n.id === id);
     db.notifications = db.notifications.filter((n) => n.id !== id);
+    addAuditLog(db, user.username, 'DELETE_NOTIFICATION', `ลบการแจ้งเตือน ${deletedNotif?.title || id}`, {
+      entityType: 'notification', entityId: id, changes: { record: { before: deletedNotif || null, after: null } }
+    });
     writeDb(db);
     return sendJson(res, 200, { ok: true });
   }
@@ -325,7 +400,9 @@ async function handleApi(req, res, pathname) {
       mandatoryNote: String(body.mandatoryNote || '').trim()
     };
     db.dimensions.push(dim);
-    addAuditLog(db, user.username, 'CREATE_DIMENSION', `เพิ่มมิติ ${code}: ${title}`);
+    addAuditLog(db, user.username, 'CREATE_DIMENSION', `เพิ่มมิติ ${code}: ${title}`, {
+      entityType: 'dimension', entityId: dim.id, changes: { record: { before: null, after: dim } }
+    });
     pushNotification(db, {
       title: `เพิ่มหัวข้อมิติใหม่: มิติ ${code}`,
       message: `${user.fullName} ได้เพิ่มมิติ "${title}" เข้าสู่ระบบแล้ว`,
@@ -342,6 +419,7 @@ async function handleApi(req, res, pathname) {
     const id = decodeURIComponent(dimMatch[1]);
     const dim = db.dimensions.find((d) => d.id === id);
     if (!dim) return sendJson(res, 404, { error: 'ไม่พบมิติที่ระบุ' });
+    const beforeDim = JSON.parse(JSON.stringify(dim));
     const body = await parseBody(req);
     if (body.code !== undefined) dim.code = String(body.code).trim();
     if (body.title !== undefined) dim.title = String(body.title).trim();
@@ -350,7 +428,10 @@ async function handleApi(req, res, pathname) {
     if (body.criteria !== undefined) dim.criteria = String(body.criteria).trim();
     if (body.requiredTotal !== undefined) dim.requiredTotal = Number(body.requiredTotal || 5);
     if (body.mandatoryNote !== undefined) dim.mandatoryNote = String(body.mandatoryNote).trim();
-    addAuditLog(db, user.username, 'UPDATE_DIMENSION', `แก้ไขมิติ ${dim.code}`);
+    addAuditLog(db, user.username, 'UPDATE_DIMENSION', `แก้ไขมิติ ${dim.code}`, {
+      entityType: 'dimension', entityId: id,
+      changes: changedFields(beforeDim, dim, ['code', 'title', 'shortTitle', 'description', 'criteria', 'requiredTotal', 'mandatoryNote'])
+    });
     writeDb(db);
     return sendJson(res, 200, { dimension: dim });
   }
@@ -358,9 +439,14 @@ async function handleApi(req, res, pathname) {
   if (dimMatch && method === 'DELETE') {
     if (!user || user.role !== 'admin') return sendJson(res, 403, { error: 'เฉพาะ Admin เท่านั้น' });
     const id = decodeURIComponent(dimMatch[1]);
+    const dim = db.dimensions.find((d) => d.id === id);
+    const deletedGroups = db.groups.filter((g) => g.dimensionId === id);
     db.dimensions = db.dimensions.filter((d) => d.id !== id);
     db.groups = db.groups.filter((g) => g.dimensionId !== id);
-    addAuditLog(db, user.username, 'DELETE_DIMENSION', `ลบมิติ ${id}`);
+    addAuditLog(db, user.username, 'DELETE_DIMENSION', `ลบมิติ ${id}`, {
+      entityType: 'dimension', entityId: id,
+      changes: { dimension: { before: dim || null, after: null }, groups: { before: deletedGroups, after: [] } }
+    });
     writeDb(db);
     return sendJson(res, 200, { ok: true });
   }
@@ -374,7 +460,7 @@ async function handleApi(req, res, pathname) {
     const dimensionId = String(body.dimensionId || '').trim();
     const code = String(body.code || '').trim();
     const name = String(body.name || '').trim();
-    if (!dimensionId || !name) return sendJson(res, 400, { error: 'กรุณาเลือกมิติและระบุชื่อกลุ่ม' });
+    if (!dimensionId || !name || !db.dimensions.some((d) => d.id === dimensionId)) return sendJson(res, 400, { error: 'กรุณาเลือกมิติที่มีอยู่และระบุชื่อกลุ่ม' });
     const group = {
       id: `grp-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
       dimensionId,
@@ -384,7 +470,9 @@ async function handleApi(req, res, pathname) {
       rule: String(body.rule || 'ไม่เกิน 2 ตัวชี้วัด').trim()
     };
     db.groups.push(group);
-    addAuditLog(db, user.username, 'CREATE_GROUP', `เพิ่มกลุ่ม ${group.code} ${group.name}`);
+    addAuditLog(db, user.username, 'CREATE_GROUP', `เพิ่มกลุ่ม ${group.code} ${group.name}`, {
+      entityType: 'group', entityId: group.id, changes: { record: { before: null, after: group } }
+    });
     writeDb(db);
     return sendJson(res, 201, { group });
   }
@@ -396,12 +484,16 @@ async function handleApi(req, res, pathname) {
     const grp = db.groups.find((g) => g.id === id);
     if (!grp) return sendJson(res, 404, { error: 'ไม่พบกลุ่มที่ระบุ' });
     const body = await parseBody(req);
+    const beforeGroup = JSON.parse(JSON.stringify(grp));
     if (body.dimensionId !== undefined) grp.dimensionId = String(body.dimensionId);
     if (body.code !== undefined) grp.code = String(body.code).trim();
     if (body.name !== undefined) grp.name = String(body.name).trim();
     if (body.isMandatory !== undefined) grp.isMandatory = Boolean(body.isMandatory);
     if (body.rule !== undefined) grp.rule = String(body.rule).trim();
-    addAuditLog(db, user.username, 'UPDATE_GROUP', `แก้ไขกลุ่ม ${grp.code} ${grp.name}`);
+    addAuditLog(db, user.username, 'UPDATE_GROUP', `แก้ไขกลุ่ม ${grp.code} ${grp.name}`, {
+      entityType: 'group', entityId: id,
+      changes: changedFields(beforeGroup, grp, ['dimensionId', 'code', 'name', 'isMandatory', 'rule'])
+    });
     writeDb(db);
     return sendJson(res, 200, { group: grp });
   }
@@ -409,8 +501,11 @@ async function handleApi(req, res, pathname) {
   if (grpMatch && method === 'DELETE') {
     if (!user || user.role !== 'admin') return sendJson(res, 403, { error: 'เฉพาะ Admin เท่านั้นที่ลบกลุ่มได้' });
     const id = decodeURIComponent(grpMatch[1]);
+    const deletedGroup = db.groups.find((g) => g.id === id);
     db.groups = db.groups.filter((g) => g.id !== id);
-    addAuditLog(db, user.username, 'DELETE_GROUP', `ลบกลุ่ม ${id}`);
+    addAuditLog(db, user.username, 'DELETE_GROUP', `ลบกลุ่ม ${id}`, {
+      entityType: 'group', entityId: id, changes: { record: { before: deletedGroup || null, after: null } }
+    });
     writeDb(db);
     return sendJson(res, 200, { ok: true });
   }
@@ -449,12 +544,18 @@ async function handleApi(req, res, pathname) {
       inspectorComment: String(body.inspectorComment || ''),
       score69: Number(body.score69 || 0),
       secretaryNote: String(body.secretaryNote || ''),
-      status: user.role === 'admin' ? (body.status || 'approved') : 'pending_review',
+      status: user.role === 'admin' ? (['approved', 'pending_review', 'needs_revision'].includes(body.status) ? body.status : 'approved') : 'pending_review',
+      createdByUserId: user.id,
+      assignedToUserId: user.role === 'admin' && body.status === 'approved'
+        ? '' : (db.users.find((u) => u.role === 'admin' && u.active !== false)?.id || ''),
       isExampleFeatured: Boolean(body.isExampleFeatured),
       updatedAt: new Date().toISOString()
     };
     db.indicators.push(ind);
-    addAuditLog(db, user.username, 'CREATE_INDICATOR', `เพิ่มตัวชี้วัดที่ ${ind.number}: ${ind.name}`);
+    addAuditLog(db, user.username, 'CREATE_INDICATOR', `เพิ่มตัวชี้วัดที่ ${ind.number}: ${ind.name}`, {
+      entityType: 'indicator', entityId: ind.id,
+      changes: { record: { before: null, after: ind } }
+    });
     pushNotification(db, {
       title: `มีตัวชี้วัดใหม่รอตรวจสอบ (ตัวชี้วัดที่ ${ind.number})`,
       message: `${user.fullName} ได้บันทึกตัวชี้วัด "${ind.name}" เข้าสู่ระบบ`,
@@ -473,6 +574,7 @@ async function handleApi(req, res, pathname) {
     const ind = db.indicators.find((i) => i.id === id);
     if (!ind) return sendJson(res, 404, { error: 'ไม่พบตัวชี้วัด' });
     const body = await parseBody(req);
+    const beforeIndicator = JSON.parse(JSON.stringify(ind));
     const prevStatus = ind.status;
     const prevScore = ind.score69;
 
@@ -486,17 +588,30 @@ async function handleApi(req, res, pathname) {
         if (body[f] !== undefined) ind[f] = body[f];
       });
     }
-    if (user.role === 'admin' || user.role === 'reviewer') {
+    if (user.role === 'admin') {
       if (body.inspectorComment !== undefined) ind.inspectorComment = String(body.inspectorComment);
       if (body.score69 !== undefined) ind.score69 = Number(body.score69);
       if (body.secretaryNote !== undefined) ind.secretaryNote = String(body.secretaryNote);
-      if (body.status !== undefined) ind.status = String(body.status);
+      if (body.status !== undefined && ['approved', 'pending_review', 'needs_revision'].includes(body.status)) ind.status = String(body.status);
+      if (body.assignedToUserId !== undefined) {
+        const assignee = db.users.find((u) => u.id === String(body.assignedToUserId) && u.active !== false && ['admin', 'editor'].includes(u.role));
+        if (!assignee && body.assignedToUserId) return sendJson(res, 400, { error: 'ไม่พบผู้รับผิดชอบที่เลือก' });
+        ind.assignedToUserId = assignee?.id || '';
+      } else if (ind.status !== prevStatus) {
+        ind.assignedToUserId = ind.status === 'approved' ? '' : ind.status === 'pending_review'
+          ? user.id : (db.users.find((u) => u.id === ind.createdByUserId && u.role === 'editor' && u.active !== false)?.id || db.users.find((u) => u.role === 'editor' && u.active !== false)?.id || '');
+      }
     } else if (user.role === 'editor' && body.status === 'pending_review') {
       ind.status = 'pending_review';
+      ind.assignedToUserId = db.users.find((u) => u.role === 'admin' && u.active !== false)?.id || '';
     }
+    if (ind.status === 'approved') ind.assignedToUserId = '';
     ind.updatedAt = new Date().toISOString();
 
-    addAuditLog(db, user.username, 'UPDATE_INDICATOR', `แก้ไขตัวชี้วัดที่ ${ind.number} (${ind.status})`);
+    addAuditLog(db, user.username, 'UPDATE_INDICATOR', `แก้ไขตัวชี้วัดที่ ${ind.number} (${ind.status})`, {
+      entityType: 'indicator', entityId: id,
+      changes: changedFields(beforeIndicator, ind, [...editableFields, 'inspectorComment', 'score69', 'secretaryNote', 'status', 'assignedToUserId', 'updatedAt'])
+    });
 
     if (ind.status === 'needs_revision' && prevStatus !== 'needs_revision') {
       pushNotification(db, {
@@ -531,8 +646,12 @@ async function handleApi(req, res, pathname) {
   if (indMatch && method === 'DELETE') {
     if (!user || user.role !== 'admin') return sendJson(res, 403, { error: 'เฉพาะ Admin เท่านั้นที่ลบตัวชี้วัดได้' });
     const id = decodeURIComponent(indMatch[1]);
+    const deletedIndicator = db.indicators.find((i) => i.id === id);
     db.indicators = db.indicators.filter((i) => i.id !== id);
-    addAuditLog(db, user.username, 'DELETE_INDICATOR', `ลบตัวชี้วัด ${id}`);
+    addAuditLog(db, user.username, 'DELETE_INDICATOR', `ลบตัวชี้วัด ${id}`, {
+      entityType: 'indicator', entityId: id,
+      changes: { record: { before: deletedIndicator || null, after: null } }
+    });
     writeDb(db);
     return sendJson(res, 200, { ok: true });
   }
@@ -548,12 +667,19 @@ async function handleApi(req, res, pathname) {
     if (body.id) {
       const existing = db.markdownDocs.find((d) => d.id === body.id);
       if (existing) {
+        if (user.role !== 'admin' && existing.author !== user.username) {
+          return sendJson(res, 403, { error: 'ไม่มีสิทธิ์แก้ไขเอกสารนี้' });
+        }
+        const beforeDoc = { title: existing.title, dimensionCode: existing.dimensionCode, groupName: existing.groupName, content: existing.content };
         existing.title = title;
         existing.dimensionCode = String(body.dimensionCode || '');
         existing.groupName = String(body.groupName || '');
         existing.content = content;
         existing.updatedAt = new Date().toISOString();
-        addAuditLog(db, user.username, 'UPDATE_MARKDOWN', `แก้ไขเอกสาร Markdown: ${title}`);
+        addAuditLog(db, user.username, 'UPDATE_MARKDOWN', `แก้ไขเอกสาร Markdown: ${title}`, {
+          entityType: 'markdown', entityId: existing.id,
+          changes: changedFields(beforeDoc, existing, ['title', 'dimensionCode', 'groupName', 'content'])
+        });
         writeDb(db);
         return sendJson(res, 200, { doc: existing });
       }
@@ -569,7 +695,10 @@ async function handleApi(req, res, pathname) {
       updatedAt: new Date().toISOString()
     };
     db.markdownDocs.unshift(doc);
-    addAuditLog(db, user.username, 'SAVE_MARKDOWN', `บันทึกเอกสาร Markdown: ${title}`);
+    addAuditLog(db, user.username, 'SAVE_MARKDOWN', `บันทึกเอกสาร Markdown: ${title}`, {
+      entityType: 'markdown', entityId: doc.id,
+      changes: { record: { before: null, after: doc } }
+    });
     writeDb(db);
     return sendJson(res, 201, { doc });
   }
@@ -584,7 +713,9 @@ async function handleApi(req, res, pathname) {
       return sendJson(res, 403, { error: 'ไม่มีสิทธิ์ลบเอกสารนี้' });
     }
     db.markdownDocs = db.markdownDocs.filter((d) => d.id !== id);
-    addAuditLog(db, user.username, 'DELETE_MARKDOWN', `ลบเอกสาร Markdown: ${doc.title}`);
+    addAuditLog(db, user.username, 'DELETE_MARKDOWN', `ลบเอกสาร Markdown: ${doc.title}`, {
+      entityType: 'markdown', entityId: id, changes: { record: { before: doc, after: null } }
+    });
     writeDb(db);
     return sendJson(res, 200, { ok: true });
   }
@@ -604,22 +735,30 @@ async function handleApi(req, res, pathname) {
     if (!username || !password || !fullName) {
       return sendJson(res, 400, { error: 'กรุณากรอกชื่อผู้ใช้ รหัสผ่าน และชื่อ-นามสกุลให้ครบ' });
     }
+    if (body.role !== undefined && !['admin', 'editor'].includes(body.role)) {
+      return sendJson(res, 400, { error: 'รองรับเฉพาะสิทธิ์ Admin และ Editor' });
+    }
     if (db.users.some((u) => u.username === username)) {
       return sendJson(res, 409, { error: 'ชื่อผู้ใช้นี้มีอยู่ในระบบแล้ว' });
     }
+    const agency = String(body.agency || '').trim();
+    if (!getAgencyOptions(db).includes(agency)) return sendJson(res, 400, { error: 'กรุณาเลือกหน่วยงานจากรายการ' });
     const newUser = {
       id: `usr-${Date.now()}`,
       username,
       passwordHash: hashPassword(password),
       fullName,
-      role: ['admin', 'editor', 'reviewer'].includes(body.role) ? body.role : 'editor',
-      agency: String(body.agency || 'สำนักงานปลัดกระทรวงการคลัง'),
+      role: ['admin', 'editor'].includes(body.role) ? body.role : 'editor',
+      agency,
       position: String(body.position || 'ผู้ประสานงาน'),
       active: true,
       createdAt: new Date().toISOString()
     };
     db.users.push(newUser);
-    addAuditLog(db, user.username, 'CREATE_USER', `สร้างผู้ใช้ใหม่ ${username} (${newUser.role})`);
+    addAuditLog(db, user.username, 'CREATE_USER', `สร้างผู้ใช้ใหม่ ${username} (${newUser.role})`, {
+      entityType: 'user', entityId: newUser.id,
+      changes: { record: { before: null, after: sanitizeUser(newUser) } }
+    });
     pushNotification(db, {
       title: `สร้างบัญชีผู้ใช้ใหม่: ${fullName}`,
       message: `Admin ได้เพิ่มบัญชี "${username}" สิทธิ์ ${newUser.role} สังกัด ${newUser.agency}`,
@@ -638,15 +777,27 @@ async function handleApi(req, res, pathname) {
     const target = db.users.find((u) => u.id === id);
     if (!target) return sendJson(res, 404, { error: 'ไม่พบผู้ใช้' });
     const body = await parseBody(req);
+    const beforeUser = { ...sanitizeUser(target) };
+    if (body.role !== undefined && !['admin', 'editor'].includes(body.role)) return sendJson(res, 400, { error: 'สิทธิ์ที่เลือกไม่ถูกต้อง รองรับเฉพาะ Admin และ Editor' });
     if (body.fullName !== undefined) target.fullName = String(body.fullName).trim();
-    if (body.role !== undefined && ['admin', 'editor', 'reviewer'].includes(body.role)) target.role = body.role;
-    if (body.agency !== undefined) target.agency = String(body.agency).trim();
+    if (body.role !== undefined && ['admin', 'editor'].includes(body.role)) target.role = body.role;
+    if (body.agency !== undefined) {
+      const agency = String(body.agency).trim();
+      if (!getAgencyOptions(db).includes(agency)) return sendJson(res, 400, { error: 'กรุณาเลือกหน่วยงานจากรายการ' });
+      target.agency = agency;
+    }
     if (body.position !== undefined) target.position = String(body.position).trim();
     if (body.active !== undefined) target.active = Boolean(body.active);
-    if (body.password && String(body.password).length >= 4) {
+    const passwordChanged = Boolean(body.password && String(body.password).length >= 4);
+    if (passwordChanged) {
       target.passwordHash = hashPassword(String(body.password));
     }
-    addAuditLog(db, user.username, 'UPDATE_USER', `อัปเดตบัญชี ${target.username}`);
+    const userChanges = changedFields(beforeUser, sanitizeUser(target), ['fullName', 'role', 'agency', 'position', 'active']);
+    if (passwordChanged) userChanges.password = { before: '(ซ่อนรหัสผ่าน)', after: '(เปลี่ยนรหัสผ่านแล้ว)' };
+    addAuditLog(db, user.username, 'UPDATE_USER', `อัปเดตบัญชี ${target.username}`, {
+      entityType: 'user', entityId: id,
+      changes: userChanges
+    });
     writeDb(db);
     return sendJson(res, 200, { user: sanitizeUser(target) });
   }
@@ -655,8 +806,11 @@ async function handleApi(req, res, pathname) {
     if (!user || user.role !== 'admin') return sendJson(res, 403, { error: 'เฉพาะ Admin เท่านั้น' });
     const id = decodeURIComponent(usrMatch[1]);
     if (id === user.id) return sendJson(res, 400, { error: 'ไม่สามารถลบบัญชีที่กำลังใช้งานอยู่ได้' });
+    const deletedUser = db.users.find((u) => u.id === id);
     db.users = db.users.filter((u) => u.id !== id);
-    addAuditLog(db, user.username, 'DELETE_USER', `ลบบัญชี ${id}`);
+    addAuditLog(db, user.username, 'DELETE_USER', `ลบบัญชี ${id}`, {
+      entityType: 'user', entityId: id, changes: { record: { before: sanitizeUser(deletedUser), after: null } }
+    });
     writeDb(db);
     return sendJson(res, 200, { ok: true });
   }
@@ -705,6 +859,11 @@ const server = http.createServer(async (req, res) => {
   try {
     const parsedUrl = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
     const pathname = parsedUrl.pathname;
+    if (req.method === 'GET' && pathname === '/health') {
+      res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' });
+      res.end('ok');
+      return;
+    }
     if (pathname.startsWith('/api/')) {
       await handleApi(req, res, pathname);
     } else {
