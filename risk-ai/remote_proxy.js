@@ -18,41 +18,6 @@ function isPinggyTunnel(target) {
     target.hostname.endsWith('.free.pinggy.net');
 }
 
-async function getPinggyAccessCookie(target) {
-  // Free Pinggy tunnels show a one-time warning page to new visitors.
-  // The documented XHR handshake obtains the access cookie before API calls.
-  const gateResponse = await fetch(target.toString(), {
-    method: 'GET',
-    headers: { 'X-Pinggy-No-Screen-Cookie': 'true' },
-    signal: AbortSignal.timeout(20000)
-  });
-
-  let setCookies = [];
-  if (typeof gateResponse.headers.getSetCookie === 'function') {
-    setCookies = gateResponse.headers.getSetCookie();
-  } else {
-    const singleCookie = gateResponse.headers.get('set-cookie');
-    if (singleCookie) setCookies = [singleCookie];
-  }
-
-  const cookieHeader = setCookies
-    .map((value) => value.split(';', 1)[0].trim())
-    .filter(Boolean)
-    .join('; ');
-
-  if (!cookieHeader) {
-    const contentType = String(gateResponse.headers.get('content-type') || '').toLowerCase();
-    if (contentType.includes('text/html')) {
-      const body = await gateResponse.text().catch(() => '');
-      if (/caution|pinggy\.web\.debugger|pinggyidentifier/i.test(body)) {
-        throw new Error('Pinggy warning page did not issue an access cookie');
-      }
-    }
-  }
-
-  return cookieHeader;
-}
-
 async function handleRemoteAi(context) {
   const { req, res, pathname, method, user, sendJson, parseBody, addAuditLog, writeDb } = context;
   const allowedMethods = REMOTE_AI_ROUTES.get(pathname);
@@ -93,22 +58,21 @@ async function handleRemoteAi(context) {
     const timeoutMs = pathname === '/api/risk-ai/import' ? 650000
       : pathname === '/api/risk-ai/analyze-form' ? 210000 : 150000;
 
-    const requestHeaders = {
+    const headers = {
       'Content-Type': 'application/json',
       Authorization: 'Bearer ' + token
     };
 
-    // Pinggy's free HTTPS endpoint has a first-visit warning interstitial.
-    // Complete its access handshake from Render, then forward only the
-    // provider-issued cookie with the authenticated AI request.
+    // Pinggy free tunnels show a visitor warning page unless API requests
+    // include their documented XHR bypass header. Send it on the actual
+    // authenticated POST request so the bridge receives JSON directly.
     if (isPinggyTunnel(target)) {
-      const pinggyCookie = await getPinggyAccessCookie(target);
-      if (pinggyCookie) requestHeaders.Cookie = pinggyCookie;
+      headers['X-Pinggy-No-Screen-Cookie'] = 'true';
     }
 
     const remoteResponse = await fetch(target.toString(), {
       method: 'POST',
-      headers: requestHeaders,
+      headers,
       body: JSON.stringify({
         pathname,
         method,
