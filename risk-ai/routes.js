@@ -98,10 +98,26 @@ function riskAnalysisSchema(sourceCount) {
 }
 
 function formatRiskAnalysis(raw, sourceCount) {
-  let data;
-  try {
-    data = JSON.parse(String(raw || ''));
-  } catch {
+  let data = null;
+  const rawText = String(raw || '').trim();
+  const candidates = [rawText];
+  const firstBrace = rawText.indexOf('{');
+  const lastBrace = rawText.lastIndexOf('}');
+  if (firstBrace >= 0 && lastBrace > firstBrace) {
+    candidates.push(rawText.slice(firstBrace, lastBrace + 1));
+  }
+  for (const candidate of candidates) {
+    try {
+      const parsed = JSON.parse(candidate);
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+        data = parsed;
+        break;
+      }
+    } catch {
+      // Some local models wrap valid JSON in a short preamble or code fence.
+    }
+  }
+  if (!data) {
     throw new Error('โมเดลไม่ได้ส่งผลวิเคราะห์ในรูปแบบที่มีรายการอ้างอิง กรุณาทดลองอีกครั้ง');
   }
 
@@ -161,7 +177,8 @@ async function generateRiskAnalysis(question, sources) {
   if (!config) return { configured: false, answer: null, provider: null, model: null };
 
   const evidence = sources.map((source, index) => {
-    return '[' + (index + 1) + '] ประเภท: ' + (source.uploaded ? 'ไฟล์แนบชั่วคราว' : 'ฐานความรู้') + ' | ไฟล์: ' + source.sourceFile + ' | ชีต/ส่วน: ' + source.sheetName
+    const sourceTypeLabel = source.sourceType === 'form' ? 'ข้อมูลจากฟอร์มที่ผู้ใช้กรอก' : source.uploaded ? 'ไฟล์แนบชั่วคราว' : 'ฐานความรู้';
+    return '[' + (index + 1) + '] ประเภท: ' + sourceTypeLabel + ' | ไฟล์: ' + source.sourceFile + ' | ชีต/ส่วน: ' + source.sheetName
       + ' (ลำดับ ' + source.sheetIndex + ') | แถว/ส่วน: ' + source.rowStart + '\n' + String(source.content || '').slice(0, 1400);
   }).join('\n\n');
 
@@ -199,7 +216,7 @@ async function generateRiskAnalysis(question, sources) {
           { role: 'system', content: systemPrompt },
           { role: 'user', content: userPrompt }
         ],
-        options: { temperature: 0.2, num_ctx: 6144, num_predict: 1000 }
+        options: { temperature: 0.2, num_ctx: 6144, num_predict: 1600 }
       }),
       signal: AbortSignal.timeout(90000)
     });
@@ -467,6 +484,90 @@ async function handle(context) {
     const uploadedSources = await rankAdditionalSources(question, body.additionalSources, 4);
     const mergedResults = mergeRiskSources(result.results || [], uploadedSources, Math.min(12, topK + 4));
     sendJson(res, 200, { ...result, results: mergedResults, uploadedSourceCount: uploadedSources.length });
+    return true;
+  }
+
+  if (pathname === '/api/risk-ai/analyze-form' && method === 'POST') {
+    if (!requireUser(user, sendJson, res)) return true;
+    const body = await parseBody(req);
+    const formContent = String(body.formContent || '').replace(/\0/g, '').trim();
+    const indicatorName = String(body.indicatorName || '').trim().slice(0, 240);
+    const dimensionCode = String(body.dimensionCode || '').trim().slice(0, 80);
+    const groupName = String(body.groupName || '').trim().slice(0, 240);
+
+    if (formContent.length < 40) {
+      sendJson(res, 400, { error: 'กรุณากรอกข้อมูลในฟอร์มอย่างน้อยบางส่วนก่อนให้ AI วิเคราะห์' });
+      return true;
+    }
+    if (formContent.length > 5600) {
+      sendJson(res, 400, { error: 'ข้อมูลในฟอร์มยาวเกินขีดจำกัด 5,600 ตัวอักษร กรุณาย่อรายละเอียดบางส่วนแล้วลองอีกครั้ง' });
+      return true;
+    }
+
+    const analysisQuestion = [
+      'วิเคราะห์คุณภาพและผลการดำเนินงานของแบบฟอร์มตัวชี้วัด PMQA หมวด 7 ที่ผู้ใช้กรอก โดยใช้ข้อมูลจากแบบฟอร์มและหลักฐานในฐานความรู้ที่เกี่ยวข้อง',
+      'ชื่อตัวชี้วัด: ' + (indicatorName || 'ยังไม่ได้ระบุ'),
+      'มิติ: ' + (dimensionCode || 'ยังไม่ได้ระบุ'),
+      'กลุ่ม: ' + (groupName || 'ยังไม่ได้ระบุ'),
+      'ให้ตรวจอย่างน้อย 6 ประเด็น:',
+      '1) ความครบถ้วนขององค์ประกอบตัวชี้วัด 11 รายการ และระบุช่องที่ยังไม่ได้กรอก',
+      '2) ความชัดเจนและความสอดคล้องระหว่างชื่อ คำนิยาม วัตถุประสงค์ วิธีเก็บข้อมูล แหล่งข้อมูล และสูตรคำนวณ',
+      '3) ความเหมาะสมและความท้าทายของเป้าหมาย โดยเปรียบเทียบค่าเฉลี่ยผลปี 2567 และ 2568 กับเป้าหมายปี 2569 เฉพาะเมื่อมีตัวเลขเพียงพอ และห้ามสมมติว่าค่าที่สูงกว่าดีกว่าเสมอ',
+      '4) แนวโน้มผลการดำเนินงานรายปี เทียบกับเป้าหมายและหน่วยวัด โดยแยกข้อเท็จจริงจากข้อสังเกต',
+      '5) ความเสี่ยงหรือข้อจำกัดของการวัดผล การเก็บข้อมูล การตรวจสอบย้อนกลับ และมาตรการควบคุมที่มีหลักฐานรองรับ',
+      '6) ข้อเสนอแนะที่แก้ไขได้จริง และคำถามที่ต้องถามหน่วยงานเพิ่มเติม',
+      'ห้ามสร้างตัวเลข ข้อเท็จจริง หรือมาตรการควบคุมที่ไม่มีหลักฐาน หากข้อมูลไม่พอให้ระบุว่ายังประเมินไม่ได้',
+      'ให้จัดคำตอบเป็นข้อเท็จจริงจากฟอร์ม/ฐานความรู้, จุดที่ทำได้ดี, ประเด็นที่ควรปรับปรุง, ผลการวิเคราะห์เป้าหมายและผลดำเนินงาน, ความเสี่ยงและช่องว่าง, ข้อเสนอแนะ และข้อมูลที่ต้องถามเพิ่ม'
+    ].join('\n');
+
+    const searchQuery = [indicatorName, dimensionCode, groupName, 'PMQA หมวด 7 ตัวชี้วัด เป้าหมาย ผลการดำเนินงาน'].filter(Boolean).join(' ').slice(0, 1800);
+    let knowledgeSources = [];
+    let knowledgeSearchWarning = '';
+    if (!(process.env.NODE_ENV === 'production' && !process.env.OLLAMA_BASE_URL)) {
+      try {
+        const retrieved = await runPython(['search', '--query', searchQuery || analysisQuestion, '--top-k', '2'], 60000);
+        knowledgeSources = (retrieved.results || []).slice(0, 2);
+      } catch (error) {
+        knowledgeSearchWarning = 'ไม่สามารถค้นฐานความรู้ประกอบได้ในครั้งนี้ จึงวิเคราะห์จากข้อมูลในฟอร์มเป็นหลัก';
+        console.warn('Form analysis knowledge retrieval failed:', error?.name || 'Error');
+      }
+    } else {
+      knowledgeSearchWarning = 'ยังไม่ได้เชื่อม Embedding เพื่อค้นฐานความรู้ การวิเคราะห์จะใช้ข้อมูลจากฟอร์มเป็นหลัก';
+    }
+
+    const formSources = [];
+    for (let offset = 0, index = 1; offset < formContent.length; offset += 1400, index++) {
+      formSources.push({
+        sourceFile: 'ข้อมูลจากฟอร์มที่ผู้ใช้กรอก',
+        sheetName: 'แบบฟอร์มเปล่า PMQA หมวด 7',
+        sheetIndex: 1,
+        rowStart: index,
+        rowEnd: index,
+        content: formContent.slice(offset, offset + 1400),
+        score: 1,
+        sourceType: 'form'
+      });
+    }
+    const sources = [...knowledgeSources, ...formSources];
+    const generated = await generateRiskAnalysis(analysisQuestion, sources);
+    if (!generated.configured) {
+      sendJson(res, 200, {
+        modelConfigured: false,
+        answer: null,
+        message: 'ยังไม่ได้เชื่อมต่อโมเดล AI สำหรับสร้างผลวิเคราะห์',
+        sources: sources.map(({ sourceFile, sheetName, sheetIndex, rowStart, rowEnd, score, sourceType }) => ({ sourceFile, sheetName, sheetIndex, rowStart, rowEnd, score, sourceType })),
+        knowledgeSearchWarning
+      });
+      return true;
+    }
+    sendJson(res, 200, {
+      modelConfigured: true,
+      provider: generated.provider,
+      model: generated.model,
+      answer: generated.answer,
+      sources: sources.map(({ sourceFile, sheetName, sheetIndex, rowStart, rowEnd, score, sourceType }) => ({ sourceFile, sheetName, sheetIndex, rowStart, rowEnd, score, sourceType })),
+      knowledgeSearchWarning
+    });
     return true;
   }
 

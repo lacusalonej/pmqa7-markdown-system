@@ -4,7 +4,8 @@ const REMOTE_AI_ROUTES = new Map([
   ['/api/risk-ai/preview', 'POST'],
   ['/api/risk-ai/import', 'POST'],
   ['/api/risk-ai/search', 'POST'],
-  ['/api/risk-ai/analyze', 'POST']
+  ['/api/risk-ai/analyze', 'POST'],
+  ['/api/risk-ai/analyze-form', 'POST']
 ]);
 const ADMIN_ONLY = new Set([
   '/api/risk-ai/exclusions',
@@ -49,7 +50,8 @@ async function handleRemoteAi(context) {
 
   try {
     const payload = method === 'GET' ? {} : await parseBody(req);
-    const timeoutMs = pathname === '/api/risk-ai/import' ? 650000 : 150000;
+    const timeoutMs = pathname === '/api/risk-ai/import' ? 650000
+      : pathname === '/api/risk-ai/analyze-form' ? 210000 : 150000;
     const remoteResponse = await fetch(target.toString(), {
       method: 'POST',
       headers: {

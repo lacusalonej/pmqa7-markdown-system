@@ -16,7 +16,8 @@ const ALLOWED = new Map([
   ['/api/risk-ai/preview', ['POST']],
   ['/api/risk-ai/import', ['POST']],
   ['/api/risk-ai/search', ['POST']],
-  ['/api/risk-ai/analyze', ['POST']]
+  ['/api/risk-ai/analyze', ['POST']],
+  ['/api/risk-ai/analyze-form', ['POST']]
 ]);
 const ADMIN_ONLY = new Set([
   '/api/risk-ai/exclusions',

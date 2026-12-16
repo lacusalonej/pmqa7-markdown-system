@@ -384,6 +384,14 @@
                 📑 บันทึกเป็นเอกสาร Markdown
               </button>
             </div>
+            <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border-color);">
+              <button type="button" class="btn btn-gold" id="mdFormAnalyzeBtn" style="width:100%;">
+                🧠 ให้ AI วิเคราะห์ผลจากฟอร์มนี้
+              </button>
+              <div id="mdFormAnalyzeStatus" class="form-hint" aria-live="polite" style="margin-top:8px;">
+                AI จะตรวจความครบถ้วน ความสอดคล้องของตัวชี้วัด เป้าหมาย ผลการดำเนินงาน และข้อเสนอแนะ โดยใช้ฐานความรู้ PMQA ประกอบ
+              </div>
+            </div>
           </div>
         </div>
 
@@ -440,6 +448,16 @@
         <div id="riskAiStatusCard" class="card" style="margin-bottom:18px;">
           <h4 style="margin-top:0;color:var(--navy-900);">สถานะฐานความรู้</h4>
           <div id="riskAiStatusText">กำลังตรวจสอบฐานข้อมูล...</div>
+        </div>
+
+        <div id="mdFormAnalysisCard" class="card" style="display:none;margin-bottom:18px;border-left:4px solid var(--navy-700);">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+            <h4 style="margin:0;color:var(--navy-900);">📊 ผล AI วิเคราะห์จากฟอร์มฝั่งซ้าย</h4>
+            <span id="mdFormAnalysisMeta" class="badge badge-gray">ยังไม่มีผลวิเคราะห์</span>
+          </div>
+          <div id="mdFormAnalysisProgress" class="form-hint" aria-live="polite" style="margin-top:10px;"></div>
+          <div id="mdFormAnalysisAnswer" class="md-preview-box" style="margin-top:14px;line-height:1.75;"></div>
+          <div id="mdFormAnalysisSources" style="margin-top:14px;"></div>
         </div>
 
         <div class="card" style="margin-bottom:18px;">
@@ -958,7 +976,7 @@
 
   <script src="/js/app.js?v=20261215-embed-ai-3"></script>
   <script src="/js/risk-ai.js?v=20261215-embed-ai-3"></script>
-  <script src="/js/markdown-editor.js?v=20261215-embed-ai-3"></script>
+  <script src="/js/markdown-editor.js?v=20261216-form-ai-1"></script>
   <script src="/js/admin.js"></script>
 </body>
 </html>

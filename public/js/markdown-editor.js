@@ -4,6 +4,7 @@ let mdState = {
   rawDirty: false,
   coordinators: [{ name: '', agency: '', phone: '', position: '' }]
 };
+let mdFormAnalysisBusy = false;
 
 function renderMarkdownToHtml(md) {
   const esc = window.PMQA.escapeHtml;
@@ -461,7 +462,165 @@ async function deleteSavedDoc(docId) {
   }
 }
 
+
+function mdBuildFormAnalysisContent() {
+  const value = (id) => document.getElementById(id)?.value?.trim() || '';
+  const checked = (id) => Boolean(document.getElementById(id)?.checked);
+  const fields = [
+    ['รหัสมิติ', value('mdDimCode')],
+    ['ชื่อหัวข้อมิติ', value('mdDimTitle')],
+    ['คำอธิบายมิติ', value('mdDimDesc')],
+    ['เกณฑ์ตัวชี้วัดในมิติ', value('mdDimCriteria')],
+    ['รหัสกลุ่ม', value('mdGrpCode')],
+    ['ชื่อกลุ่มตัวชี้วัด', value('mdGrpName')],
+    ['เกณฑ์ของกลุ่ม', value('mdGrpRule')],
+    ['กลุ่มบังคับ', checked('mdGrpMandatory') ? 'ใช่' : 'ไม่ใช่'],
+    ['ลำดับตัวชี้วัด', value('mdIndNum')],
+    ['ประเภทการบังคับ', document.getElementById('mdMandatoryLevel')?.selectedOptions?.[0]?.textContent?.trim() || 'ยังไม่ได้ระบุ'],
+    ['ชื่อตัวชี้วัด', value('mdIndName')],
+    ['คำนิยาม', value('mdDefinition')],
+    ['วัตถุประสงค์', value('mdObjective')],
+    ['วิธีการเก็บข้อมูล', value('mdCollectionMethod')],
+    ['แหล่งข้อมูล', value('mdDataSource')],
+    ['หน่วยวัด', value('mdUnit')],
+    ['หน่วยงานรับผิดชอบ', value('mdAgencyCode')],
+    ['สูตรการคำนวณ', value('mdFormula')],
+    ['ผลคะแนน PMQA ปี 2569', value('mdScore69')]
+  ];
+  const years = ['2566', '2567', '2568', '2569'];
+  const targets = years.map((year) => 'ปี ' + year + ': ' + (value('mdTarget' + year) || 'ยังไม่ได้กรอก')).join(' | ');
+  const performance = years.map((year) => 'ปี ' + year + ': ' + (value('mdPerf' + year) || 'ยังไม่ได้กรอก')).join(' | ');
+  const coordinators = (mdState.coordinators || [])
+    .filter((person) => person.name || person.agency || person.phone || person.position)
+    .map((person, index) => [
+      'ผู้ประสานงาน ' + (index + 1),
+      person.name || '',
+      person.agency || '',
+      person.position || '',
+      person.phone || ''
+    ].filter(Boolean).join(' | '));
+  const meaningful = fields.some(([label, fieldValue]) =>
+    !['กลุ่มบังคับ', 'ประเภทการบังคับ'].includes(label) && Boolean(fieldValue)
+  ) || coordinators.length > 0;
+  if (!meaningful) return '';
+
+  return [
+    '# ข้อมูลจากฟอร์มตัวชี้วัด PMQA หมวด 7',
+    ...fields.map(([label, fieldValue]) => label + ': ' + (fieldValue || 'ยังไม่ได้กรอก')),
+    'เกณฑ์เป้าหมายรายปี: ' + targets,
+    'ผลการดำเนินงานรายปี: ' + performance,
+    'ผู้ประสานงาน: ' + (coordinators.join('\n') || 'ยังไม่ได้ระบุ')
+  ].join('\n');
+}
+
+function mdRenderFormAnalysisSources(sources) {
+  const target = document.getElementById('mdFormAnalysisSources');
+  if (!target) return;
+  const esc = window.PMQA.escapeHtml;
+  if (!Array.isArray(sources) || !sources.length) {
+    target.innerHTML = '<div class="form-hint">ไม่มีแหล่งอ้างอิงเพิ่มเติมจากฐานความรู้</div>';
+    return;
+  }
+  const items = sources.map((source, index) => {
+    const isForm = source.sourceType === 'form';
+    const label = isForm ? 'ข้อมูลจากฟอร์มที่กรอก' : 'ฐานความรู้ PMQA';
+    const detail = isForm
+      ? 'ส่วนข้อมูลที่ ' + Number(source.rowStart || index + 1)
+      : 'ชีต/ส่วน ' + (source.sheetName || '-') + ' • แถว/ส่วน ' + (source.rowStart || '-');
+    return '<div style="padding:9px 11px;border:1px solid var(--border-color);border-radius:8px;background:#fff;">' +
+      '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">' +
+      '<strong>[' + (index + 1) + '] ' + esc(source.sourceFile || label) + '</strong>' +
+      '<span class="badge ' + (isForm ? 'badge-blue' : 'badge-gray') + '">' + label + '</span></div>' +
+      '<div class="form-hint" style="margin-top:4px;">' + esc(detail) + '</div></div>';
+  });
+  target.innerHTML = '<h5 style="margin:0 0 8px;color:var(--navy-900);">แหล่งข้อมูลที่ AI ใช้ประกอบการวิเคราะห์</h5>' +
+    '<div style="display:flex;flex-direction:column;gap:8px;">' + items.join('') + '</div>';
+}
+
+async function mdAnalyzeCurrentForm() {
+  const user = window.PMQA?.data?.user;
+  if (!user) {
+    openModal('loginModal');
+    showToast('กรุณาเข้าสู่ระบบก่อนให้ AI วิเคราะห์ฟอร์ม', 'warning');
+    return;
+  }
+  const aiResultTab = document.querySelector('[data-md-tab="edit"]');
+  if (aiResultTab && !aiResultTab.classList.contains('active')) aiResultTab.click();
+  if (mdFormAnalysisBusy) return;
+
+  const formContent = mdBuildFormAnalysisContent();
+  if (!formContent) {
+    showToast('กรุณากรอกข้อมูลในฟอร์มอย่างน้อยบางส่วนก่อนวิเคราะห์', 'warning');
+    return;
+  }
+  if (formContent.length > 5600) {
+    showToast('ข้อมูลในฟอร์มยาวเกิน 5,600 ตัวอักษร กรุณาย่อรายละเอียดบางส่วนก่อนวิเคราะห์', 'warning');
+    return;
+  }
+
+  mdFormAnalysisBusy = true;
+  const button = document.getElementById('mdFormAnalyzeBtn');
+  const leftStatus = document.getElementById('mdFormAnalyzeStatus');
+  const card = document.getElementById('mdFormAnalysisCard');
+  const progress = document.getElementById('mdFormAnalysisProgress');
+  const answer = document.getElementById('mdFormAnalysisAnswer');
+  const meta = document.getElementById('mdFormAnalysisMeta');
+  if (button) {
+    button.disabled = true;
+    button.textContent = '⏳ AI กำลังวิเคราะห์...';
+  }
+  if (leftStatus) leftStatus.textContent = 'กำลังส่งข้อมูลจากฟอร์มไปวิเคราะห์ด้วย AI...';
+  if (card) card.style.display = 'block';
+  if (progress) progress.textContent = 'กำลังตรวจข้อมูลในฟอร์มและค้นหลักฐานที่เกี่ยวข้องจากฐานความรู้ PMQA...';
+  if (answer) answer.innerHTML = '<div class="form-hint">กำลังประมวลผล กรุณารอสักครู่...</div>';
+  if (meta) meta.textContent = 'กำลังวิเคราะห์';
+  const sourcesTarget = document.getElementById('mdFormAnalysisSources');
+  if (sourcesTarget) sourcesTarget.innerHTML = '';
+  try {
+    const result = await window.PMQA.api('/api/risk-ai/analyze-form', {
+      method: 'POST',
+      body: JSON.stringify({
+        formContent,
+        indicatorName: document.getElementById('mdIndName')?.value?.trim() || '',
+        dimensionCode: document.getElementById('mdDimCode')?.value?.trim() || '',
+        groupName: document.getElementById('mdGrpName')?.value?.trim() || ''
+      })
+    });
+    if (!result.modelConfigured || !result.answer) {
+      if (answer) answer.textContent = result.message || 'ยังไม่สามารถสร้างผลวิเคราะห์ได้';
+      if (meta) meta.textContent = 'ยังไม่พร้อม';
+      if (leftStatus) leftStatus.textContent = 'ยังไม่สามารถสร้างผลวิเคราะห์ได้';
+    } else {
+      if (answer) answer.innerHTML = renderMarkdownToHtml(result.answer);
+      if (meta) meta.textContent = (result.provider || 'AI') + ' / ' + (result.model || 'model');
+      if (leftStatus) leftStatus.textContent = 'วิเคราะห์เสร็จแล้ว — ดูผลได้ที่แผงด้านขวา';
+      if (progress) {
+        progress.textContent = result.knowledgeSearchWarning ||
+          'ตรวจสอบข้อมูลจากฟอร์มและหลักฐานที่ค้นคืนได้แล้ว โปรดพิจารณาข้อเสนอแนะร่วมกับเจ้าของข้อมูลก่อนนำไปใช้';
+      }
+      mdRenderFormAnalysisSources(result.sources || []);
+      showToast('AI วิเคราะห์ข้อมูลจากฟอร์มเรียบร้อยแล้ว', 'success');
+    }
+    if (card) card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  } catch (error) {
+    if (answer) answer.textContent = error.message || 'ไม่สามารถวิเคราะห์ข้อมูลจากฟอร์มได้';
+    if (meta) meta.textContent = 'เกิดข้อผิดพลาด';
+    if (progress) progress.textContent = 'ตรวจสอบการเชื่อมต่อ AI แล้วลองอีกครั้ง';
+    if (leftStatus) leftStatus.textContent = 'เกิดข้อผิดพลาดในการวิเคราะห์: ' + error.message;
+    showToast(error.message, 'error');
+  } finally {
+    mdFormAnalysisBusy = false;
+    if (button) {
+      button.disabled = false;
+      button.textContent = '🧠 ให้ AI วิเคราะห์ผลจากฟอร์มนี้';
+    }
+  }
+}
+
 document.addEventListener('DOMContentLoaded', () => {
+  const formAnalyzeButton = document.getElementById('mdFormAnalyzeBtn');
+  if (formAnalyzeButton) formAnalyzeButton.addEventListener('click', mdAnalyzeCurrentForm);
+
   // Bind live form inputs
   const formInputs = [
     'mdDimCode', 'mdDimTitle', 'mdDimDesc', 'mdDimCriteria',
