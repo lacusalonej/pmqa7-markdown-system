@@ -853,7 +853,22 @@
           <button type="submit" class="btn btn-primary" style="width:100%;">เข้าสู่ระบบ</button>
         </form>
 
-        <p class="form-hint">บัญชีผู้ใช้งานและรหัสผ่านจะได้รับจากผู้ดูแลระบบของหน่วยงาน</p>
+        <div class="demo-accounts">
+          <div style="font-weight:700;color:var(--navy-900);margin-bottom:8px;font-size:0.92rem;">
+            บัญชีทดสอบด่วน (คลิกเพื่อกรอกอัตโนมัติ)
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <button type="button" class="btn btn-sm btn-outline quick-login-btn" data-u="admin" data-p="Pmqa7admin26!">
+              🛡️ Admin: admin / Pmqa7admin26!
+            </button>
+            <button type="button" class="btn btn-sm btn-outline quick-login-btn" data-u="editor" data-p="Pmqa7editor26!">
+              ✏️ Editor: editor / Pmqa7editor26!
+            </button>
+          </div>
+          <p class="form-hint" style="margin:10px 0 0;">
+            บัญชีและรหัสผ่านนี้เปิดให้ผู้เข้าชมใช้ร่วมกันเพื่อทดลองระบบ Staging เท่านั้น ห้ามใช้กับข้อมูลหรือเอกสารจริง
+          </p>
+        </div>
       </div>
     </div>
   </div>

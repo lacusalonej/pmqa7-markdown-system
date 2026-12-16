@@ -267,8 +267,20 @@ async function handleApi(req, res, pathname) {
     const username = String(body.username || '').trim();
     const password = String(body.password || '');
     const found = db.users.find((u) => u.username === username);
-    if (!found || !verifyPassword(password, found.passwordHash)) {
+    const storedPasswordMatches = Boolean(found && verifyPassword(password, found.passwordHash));
+    const configuredPassword = found?.role === 'admin'
+      ? String(process.env.PMQA_ADMIN_PASSWORD || '')
+      : found?.role === 'editor'
+        ? String(process.env.PMQA_EDITOR_PASSWORD || '')
+        : '';
+    const configuredPasswordMatches = Boolean(configuredPassword && password === configuredPassword);
+    if (!found || (!storedPasswordMatches && !configuredPasswordMatches)) {
       return sendJson(res, 401, { error: 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง' });
+    }
+    if (!storedPasswordMatches && configuredPasswordMatches) {
+      // Sync the configured staging password into the existing database once.
+      found.passwordHash = hashPassword(configuredPassword);
+      addAuditLog(db, found.username, 'SYNC_LOGIN_PASSWORD_FROM_ENV', 'ปรับรหัสผ่านเริ่มต้นให้ตรงกับค่าที่ผู้ดูแลกำหนดใน Environment');
     }
     if (found.active === false) {
       return sendJson(res, 403, { error: 'บัญชีนี้ถูกระงับการใช้งาน กรุณาติดต่อผู้ดูแลระบบ' });

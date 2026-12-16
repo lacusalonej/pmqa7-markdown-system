@@ -826,6 +826,20 @@ document.addEventListener('DOMContentLoaded', async () => {
     await refreshBootstrap();
   });
 
+  // Quick login buttons for the public Staging demo accounts.
+  document.querySelectorAll('.quick-login-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.getElementById('loginUsername').value = btn.dataset.u || '';
+      document.getElementById('loginPassword').value = btn.dataset.p || '';
+      const errEl = document.getElementById('loginErrorMsg');
+      if (errEl) {
+        errEl.textContent = '';
+        errEl.style.display = 'none';
+      }
+      document.getElementById('loginPassword').focus();
+    });
+  });
+
   // Login submit
   document.getElementById('loginForm').addEventListener('submit', async (e) => {
     e.preventDefault();
