@@ -368,6 +368,19 @@ async function handleApi(req, res, pathname) {
       scoringLevels: db.scoringLevels,
       dimensions: db.dimensions,
       groups: db.groups,
+      // Public homepage receives only fields required by its summary cards.
+      // Full indicator records remain available only to authenticated users.
+      homeIndicators: db.indicators.map((indicator) => ({
+        id: indicator.id,
+        number: indicator.number,
+        dimensionId: indicator.dimensionId,
+        groupId: indicator.groupId,
+        name: indicator.name,
+        agencyCode: indicator.agencyCode,
+        score69: indicator.score69,
+        targets: { "2569": indicator.targets?.["2569"] ?? "" },
+        performance: { "2569": indicator.performance?.["2569"] ?? "" }
+      })),
       indicators: user ? db.indicators : [],
       markdownDocs: user ? db.markdownDocs : [],
       agencyOptions: user ? getAgencyOptions(db) : [],

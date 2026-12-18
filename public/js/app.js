@@ -90,7 +90,8 @@ function closeModal(id) {
 
 function switchView(viewName) {
   const currentUser = window.PMQA.data?.user;
-  if (currentUser?.role === 'editor' && ['markdown', 'admin'].includes(viewName)) {
+  if (['markdown', 'admin'].includes(viewName) && currentUser?.role !== 'admin') {
+    if (!currentUser) { openModal('loginModal'); return; }
     showToast('บัญชี Editor สามารถใช้งานได้เฉพาะหน้า 1 และหน้า 2', 'warning');
     return;
   }
@@ -125,7 +126,7 @@ async function refreshBootstrap() {
   if (data.user) connectLiveEvents();
   else disconnectLiveEvents();
   renderAll();
-  if (!data.user) openModal('loginModal');
+
 }
 
 function connectLiveEvents() {
@@ -173,19 +174,19 @@ function renderAll() {
 
 function applyRoleNavigation() {
   const user = window.PMQA.data?.user;
-  const isEditor = user?.role === 'editor';
+  const canAccessAdminViews = user?.role === 'admin';
 
   document.querySelectorAll('.nav-tab[data-view="markdown"], .nav-tab[data-view="admin"]').forEach((tab) => {
-    tab.hidden = isEditor;
+    tab.hidden = !canAccessAdminViews;
   });
 
   // Hide the homepage shortcut that opens the Markdown editor for Editor accounts.
   document.querySelectorAll('button[onclick]').forEach((button) => {
     const action = button.getAttribute('onclick') || '';
-    if (action.includes("switchView('markdown')")) button.hidden = isEditor;
+    if (action.includes("switchView('markdown')")) button.hidden = !canAccessAdminViews;
   });
 
-  if (isEditor && !['home', 'examples'].includes(window.PMQA.currentView)) {
+  if (!canAccessAdminViews && ['markdown', 'admin'].includes(window.PMQA.currentView)) {
     switchView('home');
   }
 }
@@ -396,7 +397,9 @@ function buildExampleSheetHtml(ind, dim, grp) {
 }
 
 function renderHomeView() {
-  const { fieldDefinitions, dimensions, groups, indicators } = window.PMQA.data;
+  const { fieldDefinitions, dimensions, groups } = window.PMQA.data;
+  const indicators = window.PMQA.data.homeIndicators || window.PMQA.data.indicators || [];
+  const authorizedIndicators = window.PMQA.data.indicators || [];
   const esc = window.PMQA.escapeHtml;
   const sortedIndicators = [...indicators].sort((a, b) => Number(a.number) - Number(b.number));
   const agencyCount = new Set(
@@ -529,7 +532,7 @@ function renderHomeView() {
   }
 
   // Page 2: Keep the featured example on its original page.
-  const ex7 = indicators.find((i) => i.isExampleFeatured) || indicators.find((i) => i.number === 7) || sortedIndicators[0];
+  const ex7 = authorizedIndicators.find((i) => i.isExampleFeatured) || authorizedIndicators.find((i) => i.number === 7) || authorizedIndicators[0];
   const featuredExamplePage2Container = document.getElementById('featuredExamplePage3');
   if (ex7 && featuredExamplePage2Container) {
     const dim = dimensions.find((d) => d.id === ex7.dimensionId);
