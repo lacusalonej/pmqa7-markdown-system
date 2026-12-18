@@ -29,6 +29,26 @@ OLLAMA_BASE_URL = os.environ.get("OLLAMA_BASE_URL", "http://127.0.0.1:11434").rs
 OLLAMA_EMBED_MODEL = (os.environ.get("OLLAMA_EMBED_MODEL") or "qwen3-embedding:0.6b").strip()
 EMBEDDING_MODEL = OLLAMA_EMBED_MODEL or "pmqa-thai-hash-ngram-v1"
 VECTOR_DIM = 384
+KTN_WORKBOOK_NAME = "แบบฟอร์ม 2-4 กตน.xlsx"
+KTN_SHEET_RULES = (
+    (3, "กตน. 3"),
+    (7, "กตน. 3 (2 ปี)"),
+    (10, "กตน. 3 (5 ปี)"),
+)
+KTN_SHEET_INDEXES = {index for index, _name in KTN_SHEET_RULES}
+KTN_SHEET_NAMES = {3: "กตน. 3", 7: "กตน. 3 (2 ปี)", 10: "กตน. 3 (5 ปี)"}
+
+def normalize_sheet_name(value):
+    return " ".join(str(value or "").strip().split()).casefold()
+
+def sheet_plan_for_file(file_path):
+    if Path(file_path).name.casefold() == KTN_WORKBOOK_NAME.casefold():
+        return [
+            {"sheetIndex": index, "sheetName": name}
+            for index, name in KTN_SHEET_RULES
+        ]
+    return [{"sheetIndex": 2, "sheetName": "Worksheet ลำดับที่ 2"}]
+
 NS_MAIN = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
 NS_REL_DOC = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
 NS_REL_PKG = "http://schemas.openxmlformats.org/package/2006/relationships"
@@ -90,11 +110,18 @@ def preview():
     rows = []
     for full, rel in discover_xlsx():
         excluded = is_excluded(full, rel, entries)
+        selected_sheets = [] if excluded else sheet_plan_for_file(full)
         rows.append({
             "file": full.name,
             "relativePath": rel,
             "status": "excluded" if excluded else "eligible",
-            "willRead": not excluded
+            "willRead": not excluded,
+            "selectedSheets": selected_sheets,
+            "selectionNote": (
+                "อ่านเฉพาะ 3 ชีตที่กำหนดสำหรับ กตน.; ชีตอื่นทั้งหมดไม่ถูกอ่าน"
+                if full.name.casefold() == KTN_WORKBOOK_NAME.casefold()
+                else "อ่านเฉพาะ Worksheet ลำดับที่ 2"
+            )
         })
     return {
         "sourceRoot": str(SOURCE_ROOT),
@@ -103,7 +130,7 @@ def preview():
         "excludedFiles": sum(1 for x in rows if x["status"] == "excluded"),
         "files": rows,
         "exclusions": entries,
-        "note": "Preview reads directory entries and exclusion rules only; workbook contents are not opened."
+        "note": "Preview reads directory entries and exclusion rules only; workbook contents are not opened. For แบบฟอร์ม 2-4 กตน.xlsx, only worksheets 3, 7, and 10 are selected; all other worksheets are ignored."
     }
 
 def _read_text_nodes(parent, tag):
@@ -115,13 +142,14 @@ def load_shared_strings(zf):
     root = ET.fromstring(zf.read("xl/sharedStrings.xml"))
     return [_read_text_nodes(si, f"{{{NS_MAIN}}}t") for si in root.findall(f"{{{NS_MAIN}}}si")]
 
-def resolve_second_sheet(zf):
+def resolve_sheet(zf, sheet_index=2):
     workbook = ET.fromstring(zf.read("xl/workbook.xml"))
     sheet_nodes = workbook.find(f"{{{NS_MAIN}}}sheets")
-    if sheet_nodes is None or len(sheet_nodes) < 2:
-        return None, None, len(sheet_nodes or [])
-    sheet_node = list(sheet_nodes)[1]
-    sheet_name = sheet_node.attrib.get("name", "Sheet2")
+    sheet_count = len(sheet_nodes) if sheet_nodes is not None else 0
+    if sheet_index < 1 or sheet_index > sheet_count:
+        return None, None, sheet_count
+    sheet_node = list(sheet_nodes)[sheet_index - 1]
+    sheet_name = sheet_node.attrib.get("name", f"Sheet{sheet_index}")
     rel_id = sheet_node.attrib.get(f"{{{NS_REL_DOC}}}id")
     rels = ET.fromstring(zf.read("xl/_rels/workbook.xml.rels"))
     target = None
@@ -130,12 +158,12 @@ def resolve_second_sheet(zf):
             target = rel.attrib.get("Target")
             break
     if not target:
-        return sheet_name, None, len(sheet_nodes)
+        return sheet_name, None, sheet_count
     if target.startswith("/"):
         sheet_path = target.lstrip("/")
     else:
         sheet_path = posixpath.normpath(posixpath.join("xl", target))
-    return sheet_name, sheet_path, len(sheet_nodes)
+    return sheet_name, sheet_path, sheet_count
 
 def cell_value(cell, shared):
     cell_type = cell.attrib.get("t", "")
@@ -155,10 +183,10 @@ def cell_value(cell, shared):
         return "TRUE" if raw == "1" else "FALSE"
     return raw
 
-def read_second_sheet_rows(file_path):
+def read_sheet_rows(file_path, sheet_index=2):
     with zipfile.ZipFile(file_path, "r") as zf:
-        sheet_name, sheet_path, sheet_count = resolve_second_sheet(zf)
-        if sheet_count < 2 or not sheet_path or sheet_path not in zf.namelist():
+        sheet_name, sheet_path, sheet_count = resolve_sheet(zf, sheet_index)
+        if sheet_index < 1 or sheet_index > sheet_count or not sheet_path or sheet_path not in zf.namelist():
             return sheet_name, sheet_count, []
         shared = load_shared_strings(zf)
         root = ET.fromstring(zf.read(sheet_path))
@@ -182,7 +210,7 @@ def read_second_sheet_rows(file_path):
 def row_text(values):
     return " | ".join(v for v in values if v.strip())
 
-def make_doc(source_rel, filename, sheet_name, row_number, kind, unit, job, task, outcome, detail):
+def make_doc(source_rel, filename, sheet_name, row_number, kind, unit, job, task, outcome, detail, sheet_index=2):
     context = []
     if unit:
         context.append("หน่วยงาน: " + unit)
@@ -197,14 +225,14 @@ def make_doc(source_rel, filename, sheet_name, row_number, kind, unit, job, task
     text = "\n".join(context).strip()
     if not text:
         return None
-    key = f"{source_rel}|2|{row_number}|{kind}|{text}"
+    key = f"{source_rel}|{sheet_index}|{row_number}|{kind}|{text}"
     doc_id = hashlib.sha256(key.encode("utf-8")).hexdigest()
     return {
         "id": doc_id,
         "source_path": source_rel,
         "source_file": filename,
-        "sheet_name": sheet_name or "Sheet 2",
-        "sheet_index": 2,
+        "sheet_name": sheet_name or f"Sheet {sheet_index}",
+        "sheet_index": sheet_index,
         "row_start": row_number,
         "row_end": row_number,
         "unit": unit,
@@ -218,10 +246,10 @@ def make_doc(source_rel, filename, sheet_name, row_number, kind, unit, job, task
         "content_hash": hashlib.sha256(text.encode("utf-8")).hexdigest()
     }
 
-def extract_documents(file_path, source_rel):
-    sheet_name, sheet_count, rows = read_second_sheet_rows(file_path)
-    if sheet_count < 2:
-        return sheet_name, sheet_count, [], "Workbook has no second worksheet"
+def extract_documents(file_path, source_rel, sheet_index=2):
+    sheet_name, sheet_count, rows = read_sheet_rows(file_path, sheet_index)
+    if sheet_index < 1 or sheet_index > sheet_count:
+        return sheet_name, sheet_count, [], f"Workbook has no worksheet at position {sheet_index}"
     unit = file_path.parent.name.rstrip("_ ")
     job = ""
     task = ""
@@ -276,14 +304,14 @@ def extract_documents(file_path, source_rel):
             else:
                 outcome = value
                 kind = "outcome"
-            doc = make_doc(source_rel, file_path.name, sheet_name, row_number, kind, unit, job, task, outcome, value)
+            doc = make_doc(source_rel, file_path.name, sheet_name, row_number, kind, unit, job, task, outcome, value, sheet_index)
             if doc:
                 docs.append(doc)
             pending = None
             continue
 
         kind = "activity" if activity_mode else "row"
-        doc = make_doc(source_rel, file_path.name, sheet_name, row_number, kind, unit, job, task, outcome, text)
+        doc = make_doc(source_rel, file_path.name, sheet_name, row_number, kind, unit, job, task, outcome, text, sheet_index)
         if doc:
             docs.append(doc)
 
@@ -291,10 +319,37 @@ def extract_documents(file_path, source_rel):
         for item in rows:
             text = row_text(item["values"])
             if text:
-                doc = make_doc(source_rel, file_path.name, sheet_name, item["row"], "row", unit, "", "", "", text)
+                doc = make_doc(source_rel, file_path.name, sheet_name, item["row"], "row", unit, "", "", "", text, sheet_index)
                 if doc:
                     docs.append(doc)
     return sheet_name, sheet_count, docs, None
+
+def extract_import_documents(file_path, source_rel):
+    plan = sheet_plan_for_file(file_path)
+    is_ktn = Path(file_path).name.casefold() == KTN_WORKBOOK_NAME.casefold()
+    combined_docs = []
+    summaries = []
+    for selection in plan:
+        sheet_index = int(selection["sheetIndex"])
+        expected_name = str(selection["sheetName"])
+        sheet_name, sheet_count, docs, error = extract_documents(file_path, source_rel, sheet_index)
+        if error:
+            return summaries, [], error
+        if is_ktn and normalize_sheet_name(sheet_name) != normalize_sheet_name(expected_name):
+            return summaries, [], (
+                f"กตน. worksheet position {sheet_index} changed: expected "
+                f"'{expected_name}', found '{sheet_name}'. Import was stopped to protect the sheet scope."
+            )
+        if is_ktn and not docs:
+            return summaries, [], f"กตน. worksheet '{expected_name}' has no extractable rows; import was stopped."
+        combined_docs.extend(docs)
+        summaries.append({
+            "sheetName": sheet_name,
+            "sheetIndex": sheet_index,
+            "documents": len(docs),
+            "sourceRows": len({doc["row_start"] for doc in docs})
+        })
+    return summaries, combined_docs, None
 
 def vectorize(text):
     # Dense signed feature hashing over word tokens and Thai character n-grams.
@@ -457,7 +512,7 @@ def run_ingest(only_path=None):
     try:
         for full, rel in selected:
             try:
-                sheet_name, sheet_count, docs, error = extract_documents(full, rel)
+                sheet_summaries, docs, error = extract_import_documents(full, rel)
                 if error:
                     skipped.append({"file": full.name, "relativePath": rel, "reason": error})
                     continue
@@ -486,9 +541,10 @@ def run_ingest(only_path=None):
                 imported.append({
                     "file": full.name,
                     "relativePath": rel,
-                    "sheetName": sheet_name,
-                    "sheetIndex": 2,
-                    "sourceRows": len({d["row_start"] for d in docs}),
+                    "sheetName": sheet_summaries[0]["sheetName"] if len(sheet_summaries) == 1 else [x["sheetName"] for x in sheet_summaries],
+                    "sheetIndex": sheet_summaries[0]["sheetIndex"] if len(sheet_summaries) == 1 else [x["sheetIndex"] for x in sheet_summaries],
+                    "sheets": sheet_summaries,
+                    "sourceRows": sum(x["sourceRows"] for x in sheet_summaries),
                     "documents": len(docs)
                 })
             except Exception as exc:
@@ -554,6 +610,16 @@ def search(query, top_k=8):
     conn = open_db()
     try:
         rows = conn.execute("SELECT * FROM documents").fetchall()
+        # Enforce the KTN workbook sheet allowlist at retrieval time as well as import time.
+        # Any legacy or unexpected KTN sheet records are ignored by AI search.
+        rows = [
+            row for row in rows
+            if row["source_file"].casefold() != KTN_WORKBOOK_NAME.casefold()
+            or (
+                int(row["sheet_index"]) in KTN_SHEET_NAMES
+                and normalize_sheet_name(row["sheet_name"]) == normalize_sheet_name(KTN_SHEET_NAMES[int(row["sheet_index"])])
+            )
+        ]
         database_models = {row["embedding_model"] for row in rows}
         if len(database_models) > 1 or (database_models and EMBEDDING_MODEL not in database_models):
             raise RuntimeError(

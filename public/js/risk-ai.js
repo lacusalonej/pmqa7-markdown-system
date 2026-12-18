@@ -1,5 +1,6 @@
 let riskAiPreviewData = null;
 let riskAiExclusionsSaved = false;
+let riskAiExclusionsVersion = null;
 let riskAiBusy = false;
 let riskAiUploadBusy = false;
 let riskAiUploadedSources = [];
@@ -73,6 +74,7 @@ async function riskAiLoadExclusions() {
   try {
     const result = await window.PMQA.api('/api/risk-ai/exclusions');
     box.value = result.text || '';
+    riskAiExclusionsVersion = result.version || null;
     riskAiExclusionsSaved = true;
   } catch (error) {
     box.value = '# ไม่สามารถอ่านรายการยกเว้น: ' + error.message;
@@ -390,11 +392,17 @@ async function riskAiPreview() {
       const badge = file.status === 'excluded'
         ? '<span class="badge badge-rose">ยกเว้น</span>'
         : '<span class="badge badge-emerald">พร้อมนำเข้า</span>';
+      const selectedSheets = Array.isArray(file.selectedSheets) && file.selectedSheets.length
+        ? file.selectedSheets.map((sheet) =>
+            'ชีต ' + Number(sheet.sheetIndex) + ': ' + riskAiEscape(sheet.sheetName)
+          ).join('<br>')
+        : (file.status === 'eligible' ? 'ชีตลำดับที่ 2' : '—');
       return '<tr><td>' + riskAiEscape(file.file) + '</td>' +
         '<td style="font-size:0.82rem;word-break:break-all;">' + riskAiEscape(file.relativePath) + '</td>' +
+        '<td style="font-size:0.82rem;min-width:180px;">' + selectedSheets + '</td>' +
         '<td>' + badge + '</td><td>' + action + '</td></tr>';
     });
-    list.innerHTML = '<table class="summary-table"><thead><tr><th>ไฟล์</th><th>เส้นทางสัมพัทธ์</th><th>สถานะ</th><th>ดำเนินการ</th></tr></thead>' +
+    list.innerHTML = '<table class="summary-table"><thead><tr><th>ไฟล์</th><th>เส้นทางสัมพัทธ์</th><th>ชีตที่จะอ่าน</th><th>สถานะ</th><th>ดำเนินการ</th></tr></thead>' +
       '<tbody>' + rows.join('') + '</tbody></table>';
     summary.innerHTML += '<div class="form-hint" style="margin-top:8px;">รายการข้างต้นเป็นเพียงชื่อและเส้นทางไฟล์จากระบบแฟ้ม ยังไม่ได้เปิดไฟล์เพื่ออ่านเนื้อหา</div>';
     const confirm = document.getElementById('riskAiConfirmBulk');
@@ -414,8 +422,9 @@ async function riskAiSaveExclusions() {
   try {
     const result = await window.PMQA.api('/api/risk-ai/exclusions', {
       method: 'PUT',
-      body: JSON.stringify({ entries: entries })
+      body: JSON.stringify({ entries: entries, expectedVersion: riskAiExclusionsVersion })
     });
+    riskAiExclusionsVersion = result.version || null;
     riskAiExclusionsSaved = true;
     riskAiPreviewData = null;
     document.getElementById('riskAiPreviewSummary').innerHTML =
@@ -435,7 +444,7 @@ async function riskAiImportBulk() {
     showToast('กรุณาบันทึกรายการยกเว้น กด Preview และยืนยันรายการก่อน', 'warning');
     return;
   }
-  if (!confirm('ยืนยันนำเข้าไฟล์ XLSX ที่ไม่ถูกยกเว้นทั้งหมด โดยอ่านเฉพาะชีตลำดับที่ 2 ใช่หรือไม่?')) return;
+  if (!confirm('ยืนยันนำเข้าไฟล์ XLSX ที่ไม่ถูกยกเว้นทั้งหมด? ไฟล์ทั่วไปจะอ่านเฉพาะชีตลำดับที่ 2 ส่วนไฟล์ แบบฟอร์ม 2-4 กตน.xlsx จะอ่านเฉพาะ 3 ชีตที่กำหนด (ลำดับ 3, 7 และ 10) เท่านั้น')) return;
   riskAiSetBusy(true);
   const target = document.getElementById('riskAiImportResult');
   target.innerHTML = '<div class="form-hint">กำลังนำเข้าข้อมูลจากไฟล์ที่ผ่านการตรวจรายการยกเว้น...</div>';

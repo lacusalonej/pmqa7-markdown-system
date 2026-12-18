@@ -1,7 +1,11 @@
 let mdState = {
   editingIndicatorId: null,
+  editingIndicatorUpdatedAt: null,
   editingDocId: null,
+  editingDocUpdatedAt: null,
   rawDirty: false,
+  autoCalculatedTarget2569: false,
+  autoCalculatedHistoricalTargets: { '2566': false, '2567': false, '2568': false },
   coordinators: [{ name: '', agency: '', phone: '', position: '' }]
 };
 let mdFormAnalysisBusy = false;
@@ -222,6 +226,71 @@ function updateScoreTierBadge() {
   box.innerHTML = `<span class="badge ${tier.cls}">${tier.label}</span>`;
 }
 
+function updateHistoricalTargetFromPerformance(year, force = false) {
+  if (!['2566', '2567', '2568'].includes(year)) return;
+  const performanceValue = document.getElementById(`mdPerf${year}`).value.trim();
+  const targetInput = document.getElementById(`mdTarget${year}`);
+
+  if (performanceValue || force) {
+    targetInput.value = performanceValue;
+    mdState.autoCalculatedHistoricalTargets[year] = Boolean(performanceValue);
+  } else if (mdState.autoCalculatedHistoricalTargets[year]) {
+    targetInput.value = '';
+    mdState.autoCalculatedHistoricalTargets[year] = false;
+  }
+}
+
+function syncHistoricalTargetsFromPerformance(force = false) {
+  ['2566', '2567', '2568'].forEach((year) => {
+    updateHistoricalTargetFromPerformance(year, force);
+  });
+}
+
+function updateChallengeTargetFromPerformance() {
+  // ปี 2569 ยังไม่มีผลประเมิน: ใช้เฉพาะผลย้อนหลัง 2 ปี คือ 2567 และ 2568
+  const v67Raw = document.getElementById('mdPerf2567').value.trim();
+  const v68Raw = document.getElementById('mdPerf2568').value.trim();
+  const hint = document.getElementById('calcChallengeHint');
+  const target2569 = document.getElementById('mdTarget2569');
+
+  const clearAutoTarget = () => {
+    if (mdState.autoCalculatedTarget2569) {
+      target2569.value = '';
+      mdState.autoCalculatedTarget2569 = false;
+    }
+  };
+
+  if (!v67Raw || !v68Raw) {
+    clearAutoTarget();
+    hint.textContent = 'เกณฑ์ปี 2566–2568 ใช้ผลการดำเนินงานของปีเดียวกัน • กรุณากรอกผลปี 2567 และ 2568 ให้ครบเพื่อคำนวณค่าเป้าหมายปี 2569';
+    hint.style.color = 'var(--text-muted)';
+    return false;
+  }
+
+  const parseNumericValue = (value) => {
+    const normalized = value.replace(/,/g, '').replace(/\s/g, '');
+    return /^-?\d+(?:\.\d+)?$/.test(normalized) ? Number(normalized) : NaN;
+  };
+  const v67 = parseNumericValue(v67Raw);
+  const v68 = parseNumericValue(v68Raw);
+
+  if (!Number.isFinite(v67) || !Number.isFinite(v68)) {
+    clearAutoTarget();
+    hint.textContent = 'กรุณากรอกผลการดำเนินงานปี 2567 และ 2568 เป็นตัวเลขที่ถูกต้อง';
+    hint.style.color = 'var(--rose-700)';
+    return false;
+  }
+
+  const average = (v67 + v68) / 2;
+  const averageText = average.toFixed(2);
+  target2569.value = averageText;
+  mdState.autoCalculatedTarget2569 = true;
+
+  hint.textContent = `เกณฑ์ปี 2566–2568 ดึงจากผลการดำเนินงานปีเดียวกัน • เกณฑ์เป้าหมายปี 2569 = ค่าเฉลี่ยย้อนหลัง 2 ปี (2567 + 2568) / 2 = ${averageText} • ยังไม่ใช้ผลปี 2569`;
+  hint.style.color = 'var(--emerald-700)';
+  return true;
+}
+
 function renderCoordinatorRows() {
   const esc = window.PMQA.escapeHtml;
   const container = document.getElementById('coordinatorsContainer');
@@ -315,8 +384,12 @@ function populateGroupSelector(dimId) {
 
 function resetToBlankForm() {
   mdState.editingIndicatorId = null;
+  mdState.editingIndicatorUpdatedAt = null;
   mdState.editingDocId = null;
+  mdState.editingDocUpdatedAt = null;
   mdState.rawDirty = false;
+  mdState.autoCalculatedTarget2569 = false;
+  mdState.autoCalculatedHistoricalTargets = { '2566': false, '2567': false, '2568': false };
   mdState.coordinators = [{ name: '', agency: '', phone: '', position: '' }];
 
   document.getElementById('mdDimSelect').value = '__custom__';
@@ -357,7 +430,10 @@ function loadIndicatorToMarkdown(indId) {
   const grp = data.groups.find((g) => g.id === ind.groupId);
 
   mdState.editingIndicatorId = ind.id;
+  mdState.editingIndicatorUpdatedAt = ind.updatedAt || null;
   mdState.rawDirty = false;
+  mdState.autoCalculatedTarget2569 = false;
+  mdState.autoCalculatedHistoricalTargets = { '2566': false, '2567': false, '2568': false };
 
   document.getElementById('mdDimSelect').value = dim ? dim.id : '__custom__';
   populateGroupSelector(dim ? dim.id : '__custom__');
@@ -394,6 +470,9 @@ function loadIndicatorToMarkdown(indId) {
   document.getElementById('mdPerf2567').value = ind.performance?.['2567'] || '';
   document.getElementById('mdPerf2568').value = ind.performance?.['2568'] || '';
   document.getElementById('mdPerf2569').value = ind.performance?.['2569'] || '';
+  // เมื่อโหลดตัวชี้วัด ให้เกณฑ์ย้อนหลัง 2566–2568 อ้างอิงผลจริงรายปี
+  syncHistoricalTargetsFromPerformance(true);
+  updateChallengeTargetFromPerformance();
 
   document.getElementById('mdScore69').value = ind.score69 ?? '';
   document.getElementById('mdDocTitle').value = `ตัวชี้วัดที่ ${ind.number} — ${ind.name.slice(0, 60)}`;
@@ -441,6 +520,7 @@ function loadSavedDoc(docId) {
   const doc = window.PMQA.data?.markdownDocs.find((d) => d.id === docId);
   if (!doc) return;
   mdState.editingDocId = doc.id;
+  mdState.editingDocUpdatedAt = doc.updatedAt || null;
   mdState.rawDirty = true;
   document.getElementById('mdDocTitle').value = doc.title;
   document.getElementById('mdRawInput').value = doc.content;
@@ -453,15 +533,19 @@ async function deleteSavedDoc(docId) {
     openModal('loginModal');
     return showToast('กรุณาเข้าสู่ระบบก่อนลบเอกสาร', 'warning');
   }
+  const doc = window.PMQA.data?.markdownDocs.find((item) => item.id === docId);
+  if (!doc) return showToast('ไม่พบเอกสาร กรุณาโหลดข้อมูลล่าสุด', 'warning');
   try {
-    await window.PMQA.api(`/api/markdown/docs/${encodeURIComponent(docId)}`, { method: 'DELETE' });
+    await window.PMQA.api(`/api/markdown/docs/${encodeURIComponent(docId)}`, {
+      method: 'DELETE',
+      body: JSON.stringify({ expectedUpdatedAt: doc.updatedAt })
+    });
     showToast('ลบเอกสาร Markdown แล้ว', 'success');
     await refreshBootstrap();
   } catch (err) {
     showToast(err.message, 'error');
   }
 }
-
 
 function mdBuildFormAnalysisContent() {
   const value = (id) => document.getElementById(id)?.value?.trim() || '';
@@ -637,6 +721,15 @@ document.addEventListener('DOMContentLoaded', () => {
     const evt = el.tagName === 'SELECT' || el.type === 'checkbox' ? 'change' : 'input';
     el.addEventListener(evt, () => {
       if (id === 'mdScore69') updateScoreTierBadge();
+      if (id === 'mdTarget2569') mdState.autoCalculatedTarget2569 = false;
+      if (id === 'mdTarget2566' || id === 'mdTarget2567' || id === 'mdTarget2568') {
+        mdState.autoCalculatedHistoricalTargets[id.slice('mdTarget'.length)] = false;
+      }
+      if (id === 'mdPerf2566' || id === 'mdPerf2567' || id === 'mdPerf2568') {
+        const year = id.slice('mdPerf'.length);
+        updateHistoricalTargetFromPerformance(year);
+        if (year === '2567' || year === '2568') updateChallengeTargetFromPerformance();
+      }
       updateMarkdownOutput();
     });
   });
@@ -726,17 +819,8 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   document.getElementById('calcChallengeTargetBtn').addEventListener('click', () => {
-    const v67 = parseFloat(String(document.getElementById('mdPerf2567').value).replace(/,/g, ''));
-    const v68 = parseFloat(String(document.getElementById('mdPerf2568').value).replace(/,/g, ''));
-    const hint = document.getElementById('calcChallengeHint');
-    if (Number.isNaN(v67) || Number.isNaN(v68)) {
-      hint.textContent = 'กรุณากรอกผลการดำเนินงานปี 2567 และปี 2568 เป็นตัวเลขเพื่อคำนวณค่าเฉลี่ย A';
-      hint.style.color = 'var(--rose-700)';
-      return;
-    }
-    const avg = ((v67 + v68) / 2).toFixed(2);
-    hint.textContent = `ค่าเฉลี่ย 2 ปีหลัง (2567+2568)/2 = A = ${avg} → ค่าเป้าหมายปี 2569 ที่ท้าทายควรดีกว่า ${avg}`;
-    hint.style.color = 'var(--emerald-700)';
+    updateChallengeTargetFromPerformance();
+    updateMarkdownOutput();
   });
 
   document.getElementById('resetBlankFormBtn').addEventListener('click', () => {
@@ -813,16 +897,19 @@ document.addEventListener('DOMContentLoaded', () => {
       `มิติ ${document.getElementById('mdDimCode').value.trim() || '7.X'} — ${document.getElementById('mdGrpName').value.trim() || 'เอกสารใหม่'}`;
     const content = document.getElementById('mdRawInput').value;
     try {
-      await window.PMQA.api('/api/markdown/docs', {
+      const savedDoc = await window.PMQA.api('/api/markdown/docs', {
         method: 'POST',
         body: JSON.stringify({
           id: mdState.editingDocId,
+          expectedUpdatedAt: mdState.editingDocId ? mdState.editingDocUpdatedAt : undefined,
           title,
           dimensionCode: document.getElementById('mdDimCode').value.trim(),
           groupName: document.getElementById('mdGrpName').value.trim(),
           content
         })
       });
+      mdState.editingDocId = savedDoc.doc.id;
+      mdState.editingDocUpdatedAt = savedDoc.doc.updatedAt || null;
       showToast('บันทึกเอกสาร Markdown เข้าระบบเรียบร้อยแล้ว', 'success');
       await refreshBootstrap();
     } catch (err) {
@@ -921,10 +1008,12 @@ document.addEventListener('DOMContentLoaded', () => {
       if (window.PMQA.data?.user?.role === 'editor') payload.status = 'pending_review';
 
       if (mdState.editingIndicatorId) {
-        await window.PMQA.api(`/api/indicators/${encodeURIComponent(mdState.editingIndicatorId)}`, {
+        payload.expectedUpdatedAt = mdState.editingIndicatorUpdatedAt;
+        const savedIndicator = await window.PMQA.api(`/api/indicators/${encodeURIComponent(mdState.editingIndicatorId)}`, {
           method: 'PUT',
           body: JSON.stringify(payload)
         });
+        mdState.editingIndicatorUpdatedAt = savedIndicator.indicator?.updatedAt || mdState.editingIndicatorUpdatedAt;
         showToast('อัปเดตข้อมูลตัวชี้วัดในฐานข้อมูลแล้ว', 'success');
       } else {
         const res = await window.PMQA.api('/api/indicators', {
@@ -932,6 +1021,7 @@ document.addEventListener('DOMContentLoaded', () => {
           body: JSON.stringify(payload)
         });
         mdState.editingIndicatorId = res.indicator.id;
+        mdState.editingIndicatorUpdatedAt = res.indicator.updatedAt || null;
         showToast(`บันทึกตัวชี้วัดใหม่ (ที่ ${res.indicator.number}) เข้าระบบและส่งแจ้งเตือนแล้ว`, 'success');
       }
       await refreshBootstrap();
@@ -1254,6 +1344,8 @@ function parseOcrTextToForm(rawText, fileName) {
     document.getElementById('mdPerf2567').value = pVals['2567'];
     document.getElementById('mdPerf2568').value = pVals['2568'];
     document.getElementById('mdPerf2569').value = pVals['2569'];
+    syncHistoricalTargetsFromPerformance(true);
+    updateChallengeTargetFromPerformance();
     if (Object.values(pVals).some(Boolean)) filledCount++;
   }
 

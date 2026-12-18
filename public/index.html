@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/css/styles.css?v=20261215-embed-ai-3" />
+  <link rel="stylesheet" href="/css/styles.css?v=20261217-home-summary-1" />
 </head>
 <body>
   <!-- Top Bar -->
@@ -48,14 +48,14 @@
     <nav class="main-nav" aria-label="เมนูหลัก">
       <div class="main-nav-inner">
         <button type="button" class="nav-tab active" data-view="home">
-          <span>🏠 หน้าแรก: คู่มือ &amp; ภาพรวม (หน้า 1–2)</span>
+          <span>🏠 หน้าแรก: คู่มือ &amp; ภาพรวม (หน้า 1)</span>
+        </button>
+        <button type="button" class="nav-tab" data-view="examples">
+          <span>📊 ตัวอย่างการใช้งาน (หน้า 2)</span>
+          <span class="nav-badge" id="navIndicatorCount">30</span>
         </button>
         <button type="button" class="nav-tab" data-view="markdown">
           <span>📝 ฟอร์มเปล่าแก้ไข Markdown (มิติ &amp; กลุ่ม)</span>
-        </button>
-        <button type="button" class="nav-tab" data-view="examples">
-          <span>📊 ตัวอย่างการใช้งาน (หน้า 3) &amp; 30 ตัวชี้วัด</span>
-          <span class="nav-badge" id="navIndicatorCount">30</span>
         </button>
 <button type="button" class="nav-tab" data-view="admin" id="adminNavTab">
           <span>🛡️ ระบบ Admin หลังบ้าน</span>
@@ -82,43 +82,29 @@
 
   <!-- Main Content -->
   <main class="container">
-    <!-- VIEW 1: HOME (PAGE 1-2 + OVERVIEW) -->
+    <!-- VIEW 1: PAGE 1 HOME SUMMARY -->
     <section id="view-home" class="view-section active">
       <div class="hero-card">
         <div class="hero-grid">
           <div>
             <span class="hero-eyebrow">คู่มือฐานข้อมูลและแบบฟอร์มมาตรฐาน PMQA หมวด 7</span>
-            <h2>แบบฟอร์มฐานข้อมูล และคำอธิบายองค์ประกอบฐานข้อมูลรายละเอียดตัวชี้วัด</h2>
+            <h2>ภาพรวมฐานข้อมูลตัวชี้วัด PMQA หมวด 7 ปีงบประมาณ 2569</h2>
             <p>
-              รวบรวมคำอธิบายองค์ประกอบทั้ง 11 รายการ เกณฑ์การประเมินคะแนน PMQA 500 คะแนนเต็ม
-              ตัวอย่างการกรอกข้อมูลจริงของสำนักงานปลัดกระทรวงการคลัง ประจำปีงบประมาณ 2569
-              พร้อมเครื่องมือสร้างและแก้ไข Markdown สำหรับหัวข้อ <strong>มิติ</strong> และ <strong>กลุ่ม</strong>
+              สรุปตัวชี้วัดทั้ง 30 รายการ ครอบคลุม 6 มิติ และ 27 กลุ่ม
+              พร้อมภาพรวมผลคะแนนปี 2569 รายชื่อตัวชี้วัด และหน่วยงานผู้รับผิดชอบ
             </p>
             <div class="hero-actions">
               <button type="button" class="btn btn-gold" onclick="switchView('markdown')">
                 📝 เปิดฟอร์มเปล่าสร้าง Markdown
               </button>
               <button type="button" class="btn btn-ghost-light" onclick="switchView('examples')">
-                📊 ดูตัวอย่างหน้า 3 &amp; สรุป 30 ตัวชี้วัด
+                📊 ดูตัวอย่างหน้า 2 &amp; สรุป 30 ตัวชี้วัด
               </button>
             </div>
           </div>
           <div class="hero-stats" id="heroStatsGrid"></div>
         </div>
       </div>
-
-      <!-- Page 1 Section -->
-      <div class="section-header">
-        <div>
-          <h3>
-            <span>📘 ส่วนที่ 1: คำอธิบายองค์ประกอบของฐานข้อมูลรายละเอียดตัวชี้วัด</span>
-            <span class="page-pill">เนื้อหาหน้า 1</span>
-          </h3>
-          <p>คำอธิบายมาตรฐาน 11 องค์ประกอบ สำหรับใช้กรอกและจัดทำเอกสารฐานข้อมูลตัวชี้วัด หมวด 7 ผลลัพธ์การดำเนินการ</p>
-        </div>
-      </div>
-
-      <div id="fieldDefinitionsContainer" class="fields-grid"></div>
 
       <!-- Formula Callout -->
       <div class="formula-callout">
@@ -130,39 +116,18 @@
         </p>
       </div>
 
-      <!-- PMQA Scoring Tiers -->
+      <!-- Page 1: Summary by actual 2569 scores -->
       <div class="section-header">
         <div>
           <h3>
-            <span>🏆 เกณฑ์ระดับคะแนน PMQA หมวด 7 (คะแนนเต็ม 500 คะแนน)</span>
-            <span class="page-pill">เนื้อหาหน้า 1–2</span>
+            <span>🏆 สรุปจำนวนตัวชี้วัดแยกตามกลุ่มคะแนน ปี 2569</span>
+            <span class="page-pill">คะแนนเต็ม 500 คะแนน</span>
           </h3>
-          <p>แบ่งระดับผลการประเมินออกเป็น 3 ระดับมาตรฐานตามคุณภาพและผลลัพธ์การดำเนินการ</p>
+          <p>แสดงจำนวนและรายชื่อตัวชี้วัดตามคะแนนที่บันทึกไว้ แบ่งเป็น 0 คะแนน, 100–400 คะแนน และ 500 คะแนน</p>
         </div>
       </div>
 
-      <div id="scoringLevelsContainer" class="scoring-grid"></div>
-
-      <!-- Page 2 Section: Featured Example -->
-      <div class="section-header">
-        <div>
-          <h3>
-            <span>📄 ส่วนที่ 2: ตัวอย่างการกรอกข้อมูลรายละเอียดตัวชี้วัดลงในฐานข้อมูล</span>
-            <span class="page-pill">เนื้อหาหน้า 2 (สป.กค. ปีงบประมาณ 2569)</span>
-          </h3>
-          <p>ตัวอย่างการกรอกข้อมูลครบทุกองค์ประกอบของตัวชี้วัดที่ 7 (มิติ 7.2 กลุ่มความพึงพอใจของกลุ่มลูกค้าหลัก)</p>
-        </div>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;">
-          <button type="button" class="btn btn-primary" id="loadExample7ToFormBtn">
-            ✏️ นำตัวอย่างนี้เข้าฟอร์มแก้ไข Markdown
-          </button>
-          <button type="button" class="btn btn-outline" onclick="switchView('examples')">
-            ดูสรุป 30 ตัวชี้วัด (หน้า 3) →
-          </button>
-        </div>
-      </div>
-
-      <div id="featuredExampleHomeContainer" class="example-sheet"></div>
+      <div id="homeScoreBandsContainer" class="home-score-bands"></div>
 
       <!-- Dimensions Overview -->
       <div class="section-header">
@@ -333,13 +298,19 @@
             </div>
 
             <div class="form-field">
-              <label>เกณฑ์เป้าหมายแต่ละปี (2566 – 2569)</label>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:6px;">
+                <label style="margin:0;">เกณฑ์เป้าหมายแต่ละปี (2566 – 2569)</label>
+                <button type="button" class="btn btn-sm btn-outline" id="calcChallengeTargetBtn">
+                  🧮 คำนวณค่าเฉลี่ย 2 ปีหลัง (2567+2568)/2
+                </button>
+              </div>
               <div class="form-grid-4">
                 <input type="text" id="mdTarget2566" class="input" placeholder="ปี 2566" />
                 <input type="text" id="mdTarget2567" class="input" placeholder="ปี 2567" />
                 <input type="text" id="mdTarget2568" class="input" placeholder="ปี 2568" />
                 <input type="text" id="mdTarget2569" class="input" placeholder="ปี 2569" />
               </div>
+              <div id="calcChallengeHint" class="form-hint"></div>
             </div>
 
             <div class="form-field">
@@ -348,19 +319,13 @@
             </div>
 
             <div class="form-field">
-              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:6px;">
-                <label style="margin:0;">ผลการดำเนินงาน (2566 – 2569)</label>
-                <button type="button" class="btn btn-sm btn-outline" id="calcChallengeTargetBtn">
-                  🧮 คำนวณค่าเฉลี่ย 2 ปีหลัง (2567+2568)/2
-                </button>
-              </div>
+              <label>ผลการดำเนินงาน (2566 – 2569)</label>
               <div class="form-grid-4">
                 <input type="text" id="mdPerf2566" class="input" placeholder="ผลปี 2566" />
                 <input type="text" id="mdPerf2567" class="input" placeholder="ผลปี 2567" />
                 <input type="text" id="mdPerf2568" class="input" placeholder="ผลปี 2568" />
                 <input type="text" id="mdPerf2569" class="input" placeholder="ผลปี 2569" />
               </div>
-              <div id="calcChallengeHint" class="form-hint"></div>
             </div>
 
             <div class="form-grid-2">
@@ -494,7 +459,7 @@
             <summary>จัดการไฟล์ฐานความรู้และรายการยกเว้น (Admin)</summary>
           <div class="card" style="margin-bottom:18px;">
             <h4 style="margin-top:0;color:var(--navy-900);">จัดการไฟล์ Excel แบบชุด (Admin)</h4>
-            <p class="form-hint">ระบบค้นหาไฟล์ .xlsx ในโฟลเดอร์ภาคผนวกแบบวิเคราะห์งาน อ่านเฉพาะ Worksheet ลำดับที่ 2 โดยไม่สนชื่อชีต ไฟล์ที่อยู่ในรายการยกเว้นจะถูกข้ามก่อนเปิดอ่านเนื้อหา</p>
+            <p class="form-hint">ไฟล์ Excel ทั่วไปจะอ่านเฉพาะ Worksheet ลำดับที่ 2 ส่วนไฟล์ แบบฟอร์ม 2-4 กตน.xlsx จะอ่านเฉพาะชีตลำดับที่ 3 (กตน. 3), 7 (กตน. 3 (2 ปี)) และ 10 (กตน. 3 (5 ปี)) เท่านั้น ชีตอื่นในไฟล์ กตน. จะไม่ถูกอ่าน ส่วนไฟล์ที่อยู่ในรายการยกเว้นจะถูกข้ามก่อนเปิดอ่านเนื้อหา</p>
             <div class="form-field">
               <label for="riskAiExclusions">รายการไฟล์ที่ห้ามนำเข้า — หนึ่งรายการต่อหนึ่งบรรทัด</label>
               <textarea id="riskAiExclusions" class="textarea" rows="6" spellcheck="false" placeholder="ตัวอย่าง:&#10;แบบฟอร์ม 2-4 กกม.xlsx&#10;*confidential*.xlsx"></textarea>
@@ -509,7 +474,7 @@
             <div style="margin-top:14px;padding:12px;border:1px solid var(--border-color);border-radius:10px;">
               <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;">
                 <input type="checkbox" id="riskAiConfirmBulk" style="width:18px;height:18px;margin-top:3px;" />
-                <span>ฉันตรวจสอบรายการ Preview และบันทึกรายการไฟล์ที่ห้ามนำเข้าเรียบร้อยแล้ว อนุญาตให้นำเข้าไฟล์ .xlsx ที่เหลือทั้งหมดโดยอ่านเฉพาะชีตลำดับที่ 2</span>
+                <span>ฉันตรวจสอบรายการ Preview และบันทึกรายการไฟล์ที่ห้ามนำเข้าเรียบร้อยแล้ว อนุญาตให้นำเข้าไฟล์ .xlsx ที่เหลือตามขอบเขตชีตที่แสดงใน Preview (ไฟล์ กตน. อ่านเฉพาะชีตลำดับ 3, 7 และ 10)</span>
               </label>
               <button type="button" class="btn btn-gold" id="riskAiImportBtn" disabled style="margin-top:12px;">2. ยืนยันนำเข้าไฟล์ที่ไม่ถูกยกเว้นทั้งหมด</button>
               <div id="riskAiImportResult" style="margin-top:12px;"></div>
@@ -534,11 +499,24 @@
       </div>
     </section>
 
-    <!-- VIEW 3: PAGE 3 EXAMPLES & 30 INDICATORS DATABASE -->
+    <!-- VIEW: PAGE 2 EXAMPLES & 30 INDICATORS DATABASE -->
     <section id="view-examples" class="view-section">
+      <!-- Page 2 Section: 11 Field Definitions -->
       <div class="section-header">
         <div>
-          <h3>📊 ตัวอย่างการใช้งาน (หน้า 3) และฐานข้อมูล 30 ตัวชี้วัด</h3>
+          <h3>
+            <span>📘 ส่วนที่ 1: คำอธิบายองค์ประกอบของฐานข้อมูลรายละเอียดตัวชี้วัด</span>
+            <span class="page-pill">เนื้อหาหน้า 2</span>
+          </h3>
+          <p>คำอธิบายมาตรฐาน 11 องค์ประกอบ สำหรับใช้กรอกและจัดทำเอกสารฐานข้อมูลตัวชี้วัด หมวด 7 ผลลัพธ์การดำเนินการ</p>
+        </div>
+      </div>
+
+      <div id="fieldDefinitionsContainer" class="fields-grid"></div>
+
+      <div class="section-header">
+        <div>
+          <h3>📊 ตัวอย่างการใช้งาน (หน้า 2) และฐานข้อมูล 30 ตัวชี้วัด</h3>
           <p>ตัวอย่างการกรอกรายละเอียดตัวชี้วัด ตารางแบบฟอร์ม Bookmark ครบทุกมิติ (หน้า 5–12) และตารางสรุปผลลัพธ์การดำเนินการปีที่ผ่านมา</p>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -548,7 +526,7 @@
         </div>
       </div>
 
-      <!-- Featured Example on Page 3 Tab -->
+      <!-- Featured Example on Page 2 Tab -->
       <div id="featuredExamplePage3" class="example-sheet" style="margin-bottom:28px;"></div>
 
       <!-- Bookmark Tables Section (Pages 5 - 12) -->
@@ -629,6 +607,7 @@
           <button type="button" class="btn btn-outline" data-admin-pane="indicators">📋 ตรวจประเมินตัวชี้วัด (30)</button>
           <button type="button" class="btn btn-outline" data-admin-pane="notifications">🔔 ส่ง &amp; จัดการแจ้งเตือน</button>
           <button type="button" class="btn btn-outline" data-admin-pane="users">👥 จัดการผู้ใช้งาน</button>
+          <button type="button" class="btn btn-outline" data-admin-pane="backups">🗄️ สำรอง / กู้คืนข้อมูล</button>
           <button type="button" class="btn btn-outline" data-admin-pane="logs">📜 ประวัติการใช้งาน</button>
         </div>
 
@@ -827,6 +806,25 @@
           </div>
         </div>
 
+        <div id="admin-pane-backups" class="admin-pane">
+          <div class="card">
+            <h4 style="margin-top:0;color:var(--navy-900);">🗄️ สำรองและกู้คืนฐานข้อมูล</h4>
+            <p style="color:var(--text-muted);">
+              ระบบสำรองฐานข้อมูลอัตโนมัติเมื่อมีการบันทึกข้อมูล โดยเว้นระยะอย่างน้อย 10 นาที และเก็บไฟล์ล่าสุดไม่เกิน 48 ชุด
+              คุณสามารถสร้างไฟล์สำรองก่อนเริ่มงานสำคัญ และกู้คืนได้เฉพาะ Admin
+            </p>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin:14px 0;">
+              <button id="adminCreateSnapshotBtn" type="button" class="btn btn-primary" onclick="adminCreateSnapshot()">＋ สำรองข้อมูลตอนนี้</button>
+              <button type="button" class="btn btn-outline" onclick="adminReloadSnapshots()">↻ โหลดรายการใหม่</button>
+            </div>
+            <div id="adminBackupsList"></div>
+            <div style="margin-top:14px;padding:12px;border-radius:8px;background:#fff8e7;color:#854d0e;font-size:0.9rem;">
+              ข้อควรระวัง: การกู้คืนจะย้อนข้อมูลทั้งหมดไปตามวันที่ของไฟล์สำรอง รวมถึงผู้ใช้และเอกสารที่สร้างหลังวันนั้น
+              ทุกครั้งระบบจะเก็บฐานข้อมูลก่อนกู้คืนเป็นไฟล์ฉุกเฉินไว้ก่อน
+            </div>
+          </div>
+        </div>
+
         <!-- Admin Pane 5: Audit Logs -->
         <div id="admin-pane-logs" class="admin-pane">
           <div class="card">
@@ -879,8 +877,8 @@
             <button type="button" class="btn btn-sm btn-outline quick-login-btn" data-u="admin" data-p="Pmqa7admin26!">
               🛡️ Admin: admin / Pmqa7admin26!
             </button>
-            <button type="button" class="btn btn-sm btn-outline quick-login-btn" data-u="editor" data-p="Pmqa7editor26!">
-              ✏️ Editor: editor / Pmqa7editor26!
+            <button type="button" class="btn btn-sm btn-outline quick-login-btn" data-u="editor" data-p="Editor@PMQA2569">
+              ✏️ Editor: editor / Editor@PMQA2569
             </button>
           </div>
           <p class="form-hint" style="margin:10px 0 0;">
@@ -974,9 +972,10 @@
   <!-- Toast Container -->
   <div id="toastContainer" class="toast-container"></div>
 
-  <script src="/js/app.js?v=20261215-embed-ai-3"></script>
-  <script src="/js/risk-ai.js?v=20261215-embed-ai-3"></script>
-  <script src="/js/markdown-editor.js?v=20261216-form-ai-1"></script>
-  <script src="/js/admin.js"></script>
+  <script src="/js/app.js?v=20261218-phase2-live-events-1"></script>
+  <script src="/js/xlsx-export.js?v=20261217-xlsx-download-1"></script>
+  <script src="/js/risk-ai.js?v=20261218-phase1-concurrency-1"></script>
+  <script src="/js/markdown-editor.js?v=20261218-phase1-concurrency-1"></script>
+  <script src="/js/admin.js?v=20261218-phase3-backup-1"></script>
 </body>
 </html>

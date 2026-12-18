@@ -1,8 +1,10 @@
 let adminState = {
   users: [],
   logs: [],
+  snapshots: [],
   currentPane: 'dashboard'
 };
+let adminReviewExpectedUpdatedAt = null;
 
 async function renderAdminView() {
   const user = window.PMQA.data?.user;
@@ -46,12 +48,14 @@ async function renderAdminView() {
   workspace.style.display = 'block';
 
   try {
-    const [uRes, lRes] = await Promise.all([
+    const [uRes, lRes, sRes] = await Promise.all([
       window.PMQA.api('/api/admin/users'),
-      window.PMQA.api('/api/admin/audit-logs')
+      window.PMQA.api('/api/admin/audit-logs'),
+      window.PMQA.api('/api/admin/db-snapshots')
     ]);
     adminState.users = uRes.users || [];
     adminState.logs = lRes.logs || [];
+    adminState.snapshots = sRes.snapshots || [];
   } catch (err) {
     showToast(err.message, 'error');
   }
@@ -63,6 +67,7 @@ async function renderAdminView() {
   renderAdminNotificationsPane();
   renderAdminUsersPane();
   renderAdminLogsPane();
+  renderAdminBackupsPane();
 }
 
 function getProcessLabel(status) {
@@ -260,6 +265,7 @@ function renderAdminLogsPane() {
 function openAdminReviewModal(indId) {
   const ind = window.PMQA.data?.indicators.find((i) => i.id === indId);
   if (!ind) return;
+  adminReviewExpectedUpdatedAt = ind.updatedAt || null;
   document.getElementById('revIndId').value = ind.id;
   document.getElementById('revIndName').textContent = `${ind.number}. ${ind.name}`;
   document.getElementById('revScore').value = ind.score69 ?? 0;
@@ -279,9 +285,16 @@ function openAdminReviewModal(indId) {
 }
 
 async function adminDeleteDimension(id) {
+  const dim = window.PMQA.data?.dimensions.find((item) => item.id === id);
+  if (!dim) return showToast('ไม่พบข้อมูลมิติ กรุณาโหลดหน้าใหม่', 'warning');
+  const groupVersions = (window.PMQA.data?.groups || []).filter((group) => group.dimensionId === id)
+    .map((group) => ({ id: group.id, updatedAt: group.updatedAt }));
   if (!confirm('ยืนยันการลบมิตินี้และกลุ่มภายในมิติ?')) return;
   try {
-    await window.PMQA.api(`/api/dimensions/${encodeURIComponent(id)}`, { method: 'DELETE' });
+    await window.PMQA.api(`/api/dimensions/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+      body: JSON.stringify({ expectedUpdatedAt: dim.updatedAt, groupVersions })
+    });
     showToast('ลบมิติเรียบร้อยแล้ว', 'success');
     await refreshBootstrap();
   } catch (err) {
@@ -290,9 +303,14 @@ async function adminDeleteDimension(id) {
 }
 
 async function adminDeleteGroup(id) {
+  const group = window.PMQA.data?.groups.find((item) => item.id === id);
+  if (!group) return showToast('ไม่พบข้อมูลกลุ่ม กรุณาโหลดหน้าใหม่', 'warning');
   if (!confirm('ยืนยันการลบกลุ่มนี้?')) return;
   try {
-    await window.PMQA.api(`/api/groups/${encodeURIComponent(id)}`, { method: 'DELETE' });
+    await window.PMQA.api(`/api/groups/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+      body: JSON.stringify({ expectedUpdatedAt: group.updatedAt })
+    });
     showToast('ลบกลุ่มเรียบร้อยแล้ว', 'success');
     await refreshBootstrap();
   } catch (err) {
@@ -301,9 +319,14 @@ async function adminDeleteGroup(id) {
 }
 
 async function adminDeleteIndicator(id) {
+  const indicator = window.PMQA.data?.indicators.find((item) => item.id === id);
+  if (!indicator) return showToast('ไม่พบข้อมูลตัวชี้วัด กรุณาโหลดหน้าใหม่', 'warning');
   if (!confirm('ยืนยันการลบตัวชี้วัดนี้?')) return;
   try {
-    await window.PMQA.api(`/api/indicators/${encodeURIComponent(id)}`, { method: 'DELETE' });
+    await window.PMQA.api(`/api/indicators/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+      body: JSON.stringify({ expectedUpdatedAt: indicator.updatedAt })
+    });
     showToast('ลบตัวชี้วัดเรียบร้อยแล้ว', 'success');
     await refreshBootstrap();
   } catch (err) {
@@ -322,10 +345,12 @@ async function adminDeleteNotification(id) {
 }
 
 async function adminToggleUser(id, active) {
+  const target = adminState.users.find((item) => item.id === id);
+  if (!target) return showToast('ไม่พบข้อมูลบัญชีผู้ใช้ กรุณาโหลดหน้าใหม่', 'warning');
   try {
     await window.PMQA.api(`/api/admin/users/${encodeURIComponent(id)}`, {
       method: 'PUT',
-      body: JSON.stringify({ active })
+      body: JSON.stringify({ active, expectedUpdatedAt: target.updatedAt })
     });
     showToast(active ? 'เปิดใช้งานบัญชีแล้ว' : 'ระงับสิทธิ์บัญชีแล้ว', 'info');
     await renderAdminView();
@@ -335,9 +360,14 @@ async function adminToggleUser(id, active) {
 }
 
 async function adminDeleteUser(id) {
+  const target = adminState.users.find((item) => item.id === id);
+  if (!target) return showToast('ไม่พบข้อมูลบัญชีผู้ใช้ กรุณาโหลดหน้าใหม่', 'warning');
   if (!confirm('ยืนยันการลบบัญชีผู้ใช้นี้?')) return;
   try {
-    await window.PMQA.api(`/api/admin/users/${encodeURIComponent(id)}`, { method: 'DELETE' });
+    await window.PMQA.api(`/api/admin/users/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+      body: JSON.stringify({ expectedUpdatedAt: target.updatedAt })
+    });
     showToast('ลบบัญชีผู้ใช้แล้ว', 'success');
     await renderAdminView();
   } catch (err) {
@@ -424,6 +454,7 @@ document.addEventListener('DOMContentLoaded', () => {
       await window.PMQA.api(`/api/indicators/${encodeURIComponent(id)}`, {
         method: 'PUT',
         body: JSON.stringify({
+          expectedUpdatedAt: adminReviewExpectedUpdatedAt,
           score69: Number(document.getElementById('revScore').value),
           status: document.getElementById('revStatus').value,
           inspectorComment: document.getElementById('revInspectorComment').value,
@@ -485,3 +516,86 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 });
+
+
+function renderAdminBackupsPane() {
+  const container = document.getElementById('adminBackupsList');
+  if (!container) return;
+  const esc = window.PMQA.escapeHtml;
+  const rows = adminState.snapshots || [];
+  if (!rows.length) {
+    container.innerHTML = '<div style="padding:24px;text-align:center;color:var(--text-muted);">ยังไม่มีไฟล์สำรองในระบบ</div>';
+    return;
+  }
+  container.innerHTML = rows.map(function(item) {
+    const dateText = item.createdAt ? window.PMQA.formatDate(item.createdAt) : 'ไม่ทราบวันที่';
+    const sizeText = Math.max(1, Math.round(Number(item.sizeBytes || 0) / 1024)) + ' KB';
+    const countText = item.counts
+      ? ' • ' + item.counts.dimensions + ' มิติ / ' + item.counts.groups + ' กลุ่ม / ' + item.counts.indicators + ' ตัวชี้วัด'
+      : '';
+    const status = item.valid
+      ? '<span class="badge badge-emerald">ไฟล์ตรวจสอบผ่าน</span>'
+      : '<span class="badge badge-rose">ไฟล์ใช้กู้คืนไม่ได้</span>';
+    const disabled = item.valid ? '' : 'disabled';
+    return '<div style="border:1px solid var(--border-color);border-radius:10px;padding:14px;margin-bottom:10px;">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">' +
+      '<div style="min-width:0;"><strong style="overflow-wrap:anywhere;">' + esc(item.id) + '</strong>' +
+      '<div style="font-size:0.86rem;color:var(--text-muted);margin-top:4px;">' + esc(dateText) + ' • ' + sizeText + countText + '</div></div>' +
+      '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' + status +
+      '<button type="button" class="btn btn-sm btn-danger" ' + disabled +
+      ' onclick="adminRestoreSnapshot(' + JSON.stringify(item.id) + ')">กู้คืนไฟล์นี้</button></div></div></div>';
+  }).join('');
+}
+
+async function adminReloadSnapshots() {
+  try {
+    const result = await window.PMQA.api('/api/admin/db-snapshots');
+    adminState.snapshots = result.snapshots || [];
+    renderAdminBackupsPane();
+    showToast('โหลดรายการไฟล์สำรองแล้ว', 'success');
+  } catch (err) {
+    showToast(err.message, 'error');
+  }
+}
+
+async function adminCreateSnapshot() {
+  const button = document.getElementById('adminCreateSnapshotBtn');
+  if (button) button.disabled = true;
+  try {
+    await window.PMQA.api('/api/admin/db-snapshots', { method: 'POST' });
+    const list = await window.PMQA.api('/api/admin/db-snapshots');
+    adminState.snapshots = list.snapshots || [];
+    renderAdminBackupsPane();
+    showToast('สร้างไฟล์สำรองเรียบร้อยแล้ว', 'success');
+  } catch (err) {
+    showToast(err.message, 'error');
+  } finally {
+    if (button) button.disabled = false;
+  }
+}
+
+async function adminRestoreSnapshot(snapshotId) {
+  const selected = (adminState.snapshots || []).find(function(item) { return item.id === snapshotId; });
+  if (!selected || !selected.valid) return showToast('ไฟล์สำรองนี้ไม่ผ่านการตรวจสอบ ไม่สามารถกู้คืนได้', 'error');
+  const phrase = window.prompt(
+    'การกู้คืนจะเขียนทับข้อมูลปัจจุบันด้วยข้อมูลในไฟล์สำรอง และระบบจะสร้างไฟล์สำรองฉุกเฉินก่อนทุกครั้ง\n\nพิมพ์ RESTORE เพื่อยืนยัน:'
+  );
+  if (phrase !== 'RESTORE') return showToast('ยกเลิกการกู้คืนข้อมูลแล้ว', 'info');
+  try {
+    const latest = await window.PMQA.api('/api/bootstrap');
+    if (!latest.user || latest.user.role !== 'admin') throw new Error('ต้องเข้าสู่ระบบด้วย Admin ก่อน');
+    await window.PMQA.api('/api/admin/db-restore', {
+      method: 'POST',
+      body: JSON.stringify({
+        snapshotId: snapshotId,
+        confirmation: 'RESTORE',
+        expectedCurrentUpdatedAt: latest.meta && latest.meta.updatedAt ? latest.meta.updatedAt : ''
+      })
+    });
+    showToast('กู้คืนข้อมูลสำเร็จ และสร้างไฟล์สำรองฉุกเฉินแล้ว', 'success');
+    await refreshBootstrap();
+    await renderAdminView();
+  } catch (err) {
+    showToast(err.message, 'error');
+  }
+}

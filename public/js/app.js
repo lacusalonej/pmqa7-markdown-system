@@ -1,4 +1,7 @@
 window.PMQA = {
+  liveClientId: (window.crypto && typeof window.crypto.randomUUID === 'function')
+    ? window.crypto.randomUUID()
+    : 'pmqa-' + Date.now() + '-' + Math.random().toString(36).slice(2),
   data: null,
   currentView: 'home',
   notifFilter: 'all',
@@ -7,6 +10,7 @@ window.PMQA = {
       credentials: 'same-origin',
       headers: {
         'Content-Type': 'application/json',
+        'X-PMQA-Client-Id': window.PMQA.liveClientId,
         ...(options.headers || {})
       },
       ...options
@@ -85,6 +89,11 @@ function closeModal(id) {
 }
 
 function switchView(viewName) {
+  const currentUser = window.PMQA.data?.user;
+  if (currentUser?.role === 'editor' && ['markdown', 'admin'].includes(viewName)) {
+    showToast('บัญชี Editor สามารถใช้งานได้เฉพาะหน้า 1 และหน้า 2', 'warning');
+    return;
+  }
   window.PMQA.currentView = viewName;
   document.querySelectorAll('.nav-tab').forEach((btn) => {
     btn.classList.toggle('active', btn.dataset.view === viewName);
@@ -113,8 +122,37 @@ function applyFontSize(size) {
 async function refreshBootstrap() {
   const data = await window.PMQA.api('/api/bootstrap');
   window.PMQA.data = data;
+  if (data.user) connectLiveEvents();
+  else disconnectLiveEvents();
   renderAll();
   if (!data.user) openModal('loginModal');
+}
+
+function connectLiveEvents() {
+  if (!window.PMQA.data?.user || typeof EventSource === 'undefined') return;
+  const current = window.PMQA.liveEvents;
+  if (current && current.readyState !== EventSource.CLOSED) return;
+  const source = new EventSource('/api/events?clientId=' + encodeURIComponent(window.PMQA.liveClientId));
+  window.PMQA.liveEvents = source;
+  source.addEventListener('data-changed', (event) => {
+    let payload = {};
+    try { payload = JSON.parse(event.data || '{}'); } catch {}
+    if (payload.sourceClientId && payload.sourceClientId === window.PMQA.liveClientId) return;
+    const actor = String(payload.actorName || 'ผู้ใช้งานท่านอื่น');
+    showToast(actor + ' มีการบันทึกข้อมูลในระบบแล้ว หากกำลังแก้ไขรายการเดียวกัน โปรดโหลดข้อมูลล่าสุดก่อนบันทึก', 'info');
+  });
+  source.onerror = () => {
+    if (source.readyState === EventSource.CLOSED && window.PMQA.liveEvents === source) {
+      window.PMQA.liveEvents = null;
+    }
+  };
+}
+
+function disconnectLiveEvents() {
+  if (window.PMQA.liveEvents) {
+    window.PMQA.liveEvents.close();
+    window.PMQA.liveEvents = null;
+  }
 }
 
 function renderAll() {
@@ -133,10 +171,30 @@ function renderAll() {
   }
 }
 
+function applyRoleNavigation() {
+  const user = window.PMQA.data?.user;
+  const isEditor = user?.role === 'editor';
+
+  document.querySelectorAll('.nav-tab[data-view="markdown"], .nav-tab[data-view="admin"]').forEach((tab) => {
+    tab.hidden = isEditor;
+  });
+
+  // Hide the homepage shortcut that opens the Markdown editor for Editor accounts.
+  document.querySelectorAll('button[onclick]').forEach((button) => {
+    const action = button.getAttribute('onclick') || '';
+    if (action.includes("switchView('markdown')")) button.hidden = isEditor;
+  });
+
+  if (isEditor && !['home', 'examples'].includes(window.PMQA.currentView)) {
+    switchView('home');
+  }
+}
+
 function renderAuthHeader() {
   const slot = document.getElementById('authHeaderSlot');
   const user = window.PMQA.data?.user;
   const adminTab = document.getElementById('adminNavTab');
+  applyRoleNavigation();
   if (!user) {
     slot.innerHTML = `
       <button type="button" class="btn btn-gold btn-sm" id="openLoginModalBtn">
@@ -236,7 +294,7 @@ function buildExampleSheetHtml(ind, dim, grp) {
       </div>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
         <span class="badge ${tier.cls}">${tier.label}</span>
-        <button type="button" class="btn btn-sm btn-primary" onclick="loadIndicatorToMarkdown('${esc(ind.id)}')">
+        <button type="button" class="btn btn-sm btn-primary" onclick="downloadIndicatorFormXlsx('${esc(ind.id)}')">
           ✏️ แก้ไขในฟอร์ม Markdown
         </button>
       </div>
@@ -338,33 +396,35 @@ function buildExampleSheetHtml(ind, dim, grp) {
 }
 
 function renderHomeView() {
-  const { fieldDefinitions, scoringLevels, dimensions, groups, indicators } = window.PMQA.data;
+  const { fieldDefinitions, dimensions, groups, indicators } = window.PMQA.data;
   const esc = window.PMQA.escapeHtml;
-
-  const needsRevCount = indicators.filter((i) => i.score69 === 0 || i.status === 'needs_revision').length;
-  const avg500Count = indicators.filter((i) => i.score69 >= 400).length;
+  const sortedIndicators = [...indicators].sort((a, b) => Number(a.number) - Number(b.number));
+  const agencyCount = new Set(
+    indicators.map((i) => String(i.agencyCode || '').trim())
+      .filter((agency) => agency && agency !== 'ตัวชี้วัดบังคับในระบบ')
+  ).size;
 
   document.getElementById('navIndicatorCount').textContent = String(indicators.length);
   document.getElementById('heroStatsGrid').innerHTML = `
     <div class="stat-box">
-      <div class="stat-num">${dimensions.length} มิติ</div>
-      <div class="stat-label">โครงสร้างมิติ 7.1 – 7.6 (${groups.length} กลุ่ม)</div>
-    </div>
-    <div class="stat-box">
       <div class="stat-num">${indicators.length} ตัวชี้วัด</div>
-      <div class="stat-label">ฐานข้อมูลตัวชี้วัด สป.กค. ปี 2569</div>
+      <div class="stat-label">ฐานข้อมูลตัวชี้วัด ปีงบประมาณ 2569</div>
     </div>
     <div class="stat-box">
-      <div class="stat-num">${avg500Count} รายการ</div>
-      <div class="stat-label">ได้คะแนน Advance / Significance (≥400)</div>
+      <div class="stat-num">${dimensions.length} มิติ</div>
+      <div class="stat-label">มิติ 7.1 – 7.6</div>
     </div>
     <div class="stat-box">
-      <div class="stat-num">${needsRevCount} รายการ</div>
-      <div class="stat-label">รายการที่ผู้ตรวจ/เลขาฯ แนะนำให้ปรับปรุง</div>
+      <div class="stat-num">${groups.length} กลุ่ม</div>
+      <div class="stat-label">กลุ่มตัวชี้วัดทั้งหมด</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num">${agencyCount} หน่วยงาน</div>
+      <div class="stat-label">หน่วยงานรับผิดชอบ</div>
     </div>
   `;
 
-  // Page 1: 11 Field Definitions
+  // Page 2: 11 Field Definitions
   document.getElementById('fieldDefinitionsContainer').innerHTML = fieldDefinitions.map((f) => `
     <article class="field-guide-card">
       <div class="field-guide-top">
@@ -376,23 +436,105 @@ function renderHomeView() {
     </article>
   `).join('');
 
-  // Scoring tiers
-  document.getElementById('scoringLevelsContainer').innerHTML = scoringLevels.map((s) => `
-    <div class="score-tier-card tier-${esc(s.color)}">
-      <div class="tier-title">${esc(s.nameTh)} (${esc(s.nameEn)})</div>
-      <div class="tier-range">${esc(s.range)}</div>
-      <p style="margin:6px 0 0;color:var(--text-muted);">${esc(s.description)}</p>
-    </div>
-  `).join('');
+  // Group indicators by their recorded 2569 score.
+  const scoreBands = [
+    {
+      key: 'zero',
+      title: '0 คะแนน',
+      description: 'ตัวชี้วัดที่มีผลคะแนนเป็นศูนย์',
+      items: sortedIndicators.filter((i) => Number(i.score69) === 0)
+    },
+    {
+      key: 'mid',
+      title: '100–400 คะแนน',
+      description: 'ตัวชี้วัดที่มีคะแนนตั้งแต่ 100 ถึง 400 คะแนน',
+      items: sortedIndicators.filter((i) => Number(i.score69) >= 100 && Number(i.score69) <= 400)
+    },
+    {
+      key: 'max',
+      title: '500 คะแนน',
+      description: 'ตัวชี้วัดที่ได้คะแนนเต็ม',
+      items: sortedIndicators.filter((i) => Number(i.score69) === 500)
+    }
+  ];
 
-  // Page 2: Featured Example (#7)
-  const ex7 = indicators.find((i) => i.isExampleFeatured) || indicators.find((i) => i.number === 7) || indicators[0];
-  if (ex7) {
+  const homeScoreBandsContainer = document.getElementById('homeScoreBandsContainer');
+  if (homeScoreBandsContainer) {
+    homeScoreBandsContainer.innerHTML = scoreBands.map((band) => {
+      const rows = band.items.map((ind) => {
+        const dim = dimensions.find((d) => d.id === ind.dimensionId);
+        const grp = groups.find((g) => g.id === ind.groupId);
+        return `
+          <div class="home-score-indicator">
+            <span class="home-score-indicator-number">${esc(ind.number)}</span>
+            <span class="home-score-indicator-name">${esc(ind.name)}</span>
+            <span class="home-score-indicator-meta">มิติ ${esc(dim?.code || '-')} · ${esc(grp?.code || '')}</span>
+            <span class="badge badge-gray home-score-indicator-value">${esc(ind.score69)} คะแนน</span>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <section class="home-score-band home-score-band-${band.key}">
+          <div class="home-score-band-header">
+            <div>
+              <h4>${band.title}</h4>
+              <p>${band.description}</p>
+            </div>
+            <div class="home-score-band-count">
+              <strong>${band.items.length}</strong>
+              <span>ตัวชี้วัด</span>
+            </div>
+          </div>
+          <div class="home-score-band-items">
+            ${rows || '<div class="form-hint">ไม่มีตัวชี้วัดในกลุ่มคะแนนนี้</div>'}
+          </div>
+        </section>
+      `;
+    }).join('');
+  }
+
+  // Render all 30 indicators as stacked strips, sorted by indicator number.
+  const homeAllIndicatorsContainer = document.getElementById('homeAllIndicatorsContainer');
+  if (homeAllIndicatorsContainer) {
+    homeAllIndicatorsContainer.innerHTML = sortedIndicators.map((ind) => {
+      const dim = dimensions.find((d) => d.id === ind.dimensionId);
+      const grp = groups.find((g) => g.id === ind.groupId);
+      const tier = window.PMQA.getScoreTier(ind.score69);
+      const target2569 = String(ind.targets?.['2569'] ?? '').trim();
+      const performance2569 = String(ind.performance?.['2569'] ?? '').trim();
+      const year69Details = [
+        target2569 ? `เป้าหมาย 2569: ${esc(target2569)}` : '',
+        performance2569 ? `ผลการดำเนินงาน 2569: ${esc(performance2569)}` : ''
+      ].filter(Boolean).join(' · ');
+
+      return `
+        <article class="home-indicator-strip">
+          <div class="home-indicator-number">${esc(ind.number)}</div>
+          <div class="home-indicator-content">
+            <div class="home-indicator-name">${esc(ind.name)}</div>
+            <div class="home-indicator-meta">
+              <span>มิติ ${esc(dim?.code || '-')} ${esc(dim?.shortTitle || dim?.title || '')}</span>
+              <span>กลุ่ม ${esc(grp?.code || '-')} ${esc(grp?.name || '')}</span>
+              <span>หน่วยงาน ${esc(ind.agencyCode || '-')}</span>
+              ${year69Details ? `<span>${year69Details}</span>` : ''}
+            </div>
+          </div>
+          <div class="home-indicator-score">
+            <span class="badge ${esc(tier.cls)}">${esc(ind.score69)} คะแนน</span>
+          </div>
+        </article>
+      `;
+    }).join('');
+  }
+
+  // Page 2: Keep the featured example on its original page.
+  const ex7 = indicators.find((i) => i.isExampleFeatured) || indicators.find((i) => i.number === 7) || sortedIndicators[0];
+  const featuredExamplePage2Container = document.getElementById('featuredExamplePage3');
+  if (ex7 && featuredExamplePage2Container) {
     const dim = dimensions.find((d) => d.id === ex7.dimensionId);
     const grp = groups.find((g) => g.id === ex7.groupId);
-    const html = buildExampleSheetHtml(ex7, dim, grp);
-    document.getElementById('featuredExampleHomeContainer').innerHTML = html;
-    document.getElementById('featuredExamplePage3').innerHTML = html;
+    featuredExamplePage2Container.innerHTML = buildExampleSheetHtml(ex7, dim, grp);
   }
 
   // Dimensions Overview
@@ -403,7 +545,7 @@ function renderHomeView() {
       <div class="dim-card">
         <div class="dim-card-head">
           <span class="dim-code-badge">มิติ ${esc(dim.code)}</span>
-          <span class="badge badge-navy">${dimIndCount} / ${esc(dim.requiredTotal)} ตัวชี้วัด</span>
+          <span class="badge badge-navy">${dimGroups.length} กลุ่ม | ${dimIndCount} / ${esc(dim.requiredTotal)} ตัวชี้วัด</span>
         </div>
         <h4 style="margin:0;color:var(--navy-900);font-size:1.08rem;">${esc(dim.title)}</h4>
         <p style="margin:0;color:var(--text-muted);font-size:0.93rem;">${esc(dim.description)}</p>
@@ -439,6 +581,14 @@ function jumpToBookmarkIndicator(dimId, indId) {
     renderBookmarkTablesSection();
   }
   setTimeout(() => scrollToBookmarkId(`bm-ind-${indId}`), 40);
+}
+
+function jumpToBookmarkGroup(dimId, groupId) {
+  if (window.PMQA.bookmarkDimFilter !== 'all' && window.PMQA.bookmarkDimFilter !== dimId) {
+    window.PMQA.bookmarkDimFilter = dimId;
+    renderBookmarkTablesSection();
+  }
+  setTimeout(() => scrollToBookmarkId(`bm-group-${groupId}`), 40);
 }
 
 function setBookmarkDimFilter(dimId) {
@@ -541,6 +691,55 @@ function buildDimensionRuleTableHtml(dim) {
 
 function buildProposedIndicatorsTableHtml(dim, dimIndicators, groups) {
   const esc = window.PMQA.escapeHtml;
+  const renderIndicatorRow = (ind) => {
+    const grp = groups.find((g) => g.id === ind.groupId);
+    const tier = window.PMQA.getScoreTier(ind.score69);
+    const ruleText = ind.mandatoryLevel === 'system'
+      ? 'ตัวชี้วัดบังคับ (ห้ามเปลี่ยน)'
+      : (grp?.rule || 'เลือกได้ไม่เกิน 2 ตัวชี้วัด');
+    return `
+      <tr>
+        <td><strong>${esc(ind.number)}</strong></td>
+        <td>
+          <a href="#bm-ind-${esc(ind.id)}" onclick="event.preventDefault();scrollToBookmarkId('bm-ind-${esc(ind.id)}');" style="font-weight:700;color:var(--navy-800);text-decoration:underline;">
+            ${esc(ind.name)}
+          </a>
+        </td>
+        <td>
+          <div style="font-weight:600;">${esc(grp ? `${grp.code} ${grp.name}` : '-')}</div>
+          <div class="form-hint">${esc(ruleText)}</div>
+        </td>
+        <td style="color:var(--text-muted);">${esc(ind.inspectorComment || '-')}</td>
+        <td>
+          <div style="margin-bottom:6px;"><span class="badge ${tier.cls}">${tier.label}</span></div>
+          <div style="font-size:0.88rem;">${esc(ind.secretaryNote || '-')}</div>
+        </td>
+        <td><span class="badge badge-gray">${esc(ind.agencyCode || '-')}</span></td>
+      </tr>
+    `;
+  };
+
+  const dimensionGroups = groups.filter((g) => g.dimensionId === dim.id);
+  const groupedRowsHtml = dimensionGroups.map((grp) => {
+    const groupIndicators = dimIndicators.filter((ind) => ind.groupId === grp.id);
+    const indicatorRows = groupIndicators.map(renderIndicatorRow).join('');
+    return `
+      <tr id="bm-group-${esc(grp.id)}" class="grp-row">
+        <td colspan="6">
+          <strong>${esc(grp.code)} ${esc(grp.name)}</strong>
+          ${grp.isMandatory ? '<span class="badge badge-amber" style="margin-left:6px;">* กลุ่มบังคับ</span>' : ''}
+          <div class="form-hint">${esc(grp.rule || '')}</div>
+        </td>
+      </tr>
+      ${indicatorRows || '<tr><td colspan="6" class="form-hint">ยังไม่มีตัวชี้วัดที่เชื่อมโยงกับกลุ่มนี้ในฐานข้อมูล</td></tr>'}
+    `;
+  }).join('');
+
+  const unmatchedRows = dimIndicators
+    .filter((ind) => !dimensionGroups.some((grp) => grp.id === ind.groupId))
+    .map(renderIndicatorRow)
+    .join('');
+
   return `
     <div class="card" style="margin-bottom:18px;">
       <h4 style="margin:0 0 10px;color:var(--navy-900);">ตัวชี้วัดมิติ ${esc(dim.code)} ที่นำเสนอในปีงบประมาณ 2569 (ครบทุกองค์ประกอบ)</h4>
@@ -557,33 +756,8 @@ function buildProposedIndicatorsTableHtml(dim, dimIndicators, groups) {
             </tr>
           </thead>
           <tbody>
-            ${dimIndicators.map((ind) => {
-              const grp = groups.find((g) => g.id === ind.groupId);
-              const tier = window.PMQA.getScoreTier(ind.score69);
-              const ruleText = ind.mandatoryLevel === 'system'
-                ? 'ตัวชี้วัดบังคับ (ห้ามเปลี่ยน)'
-                : (grp?.rule || 'เลือกได้ไม่เกิน 2 ตัวชี้วัด');
-              return `
-                <tr>
-                  <td><strong>${esc(ind.number)}</strong></td>
-                  <td>
-                    <a href="#bm-ind-${esc(ind.id)}" onclick="event.preventDefault();scrollToBookmarkId('bm-ind-${esc(ind.id)}');" style="font-weight:700;color:var(--navy-800);text-decoration:underline;">
-                      ${esc(ind.name)}
-                    </a>
-                  </td>
-                  <td>
-                    <div style="font-weight:600;">${esc(grp ? `${grp.code} ${grp.name}` : '-')}</div>
-                    <div class="form-hint">${esc(ruleText)}</div>
-                  </td>
-                  <td style="color:var(--text-muted);">${esc(ind.inspectorComment || '-')}</td>
-                  <td>
-                    <div style="margin-bottom:6px;"><span class="badge ${tier.cls}">${tier.label}</span></div>
-                    <div style="font-size:0.88rem;">${esc(ind.secretaryNote || '-')}</div>
-                  </td>
-                  <td><span class="badge badge-gray">${esc(ind.agencyCode || '-')}</span></td>
-                </tr>
-              `;
-            }).join('')}
+            ${groupedRowsHtml}
+            ${unmatchedRows}
           </tbody>
         </table>
       </div>
@@ -605,8 +779,8 @@ function renderBookmarkTablesSection() {
   const navHtml = `
     <div class="bookmark-nav-card">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-        <strong style="color:var(--navy-900);font-size:1.05rem;">🔖 สารบัญ Bookmark มิติ 7.1 – 7.6 และตัวชี้วัดที่ 1–${indicators.length}</strong>
-        <span class="badge badge-navy">คลิกเพื่อข้ามไปยังตารางตัวชี้วัดทันที</span>
+        <strong style="color:var(--navy-900);font-size:1.05rem;">🔖 สารบัญ Bookmark มิติ 7.1 – 7.6 และกลุ่มตัวชี้วัด</strong>
+        <span class="badge badge-navy">${groups.length} กลุ่ม • คลิกเพื่อข้ามไปยังกลุ่มในตาราง</span>
       </div>
       <div class="bookmark-dim-pills">
         <button type="button" class="btn btn-sm ${activeDim === 'all' ? 'btn-primary' : 'btn-outline'}" onclick="setBookmarkDimFilter('all')">
@@ -618,13 +792,26 @@ function renderBookmarkTablesSection() {
           </button>
         `).join('')}
       </div>
-      <div style="margin-top:12px;font-size:0.88rem;color:var(--text-muted);font-weight:600;">ข้ามไปตัวชี้วัดที่:</div>
-      <div class="bookmark-num-grid">
-        ${indicators.map((ind) => `
-          <button type="button" class="bookmark-num-chip" title="${esc(ind.name)}" onclick="jumpToBookmarkIndicator('${esc(ind.dimensionId)}', '${esc(ind.id)}')">
-            ${esc(ind.number)}
-          </button>
-        `).join('')}
+      <div style="margin-top:14px;font-size:0.9rem;color:var(--text-muted);font-weight:700;">กลุ่มตัวชี้วัดแยกตามมิติ:</div>
+      <div class="bookmark-indicator-groups">
+        ${visibleDims.map((dim) => {
+          const dimGroups = groups.filter((grp) => grp.dimensionId === dim.id);
+          const groupLinks = dimGroups.map((grp) => `
+            <button type="button" class="bookmark-indicator-chip" title="${esc(grp.code)} ${esc(grp.name)}" onclick="jumpToBookmarkGroup('${esc(dim.id)}', '${esc(grp.id)}')">
+              <span class="bookmark-indicator-number">${esc(grp.code)}</span>
+              <span class="bookmark-indicator-name">${esc(grp.name)}</span>
+            </button>
+          `).join("");
+          return `
+            <section class="bookmark-indicator-group" aria-label="กลุ่มตัวชี้วัดในมิติ ${esc(dim.code)}">
+              <div class="bookmark-indicator-group-title">
+                <strong>มิติ ${esc(dim.code)} ${esc(dim.shortTitle || dim.title)}</strong>
+                <span class="badge badge-gray">${dimGroups.length} กลุ่ม</span>
+              </div>
+              <div class="bookmark-indicator-items">${groupLinks || '<span class="form-hint">ยังไม่มีกลุ่มตัวชี้วัดในมิตินี้</span>'}</div>
+            </section>
+          `;
+        }).join("")}
       </div>
     </div>
   `;
@@ -758,7 +945,7 @@ function renderIndicatorRow(ind) {
       <td>
         <div style="display:flex;flex-direction:column;gap:6px;">
           <button type="button" class="btn btn-sm btn-outline" onclick="openIndicatorDetail('${esc(ind.id)}')">👁️ ดูรายละเอียด</button>
-          <button type="button" class="btn btn-sm btn-primary" onclick="loadIndicatorToMarkdown('${esc(ind.id)}')">✏️ ทำ Markdown</button>
+          <button type="button" class="btn btn-sm btn-primary" onclick="downloadIndicatorFormXlsx('${esc(ind.id)}')">⬇️ ดาวน์โหลดฟอร์ม</button>
         </div>
       </td>
     </tr>
@@ -867,10 +1054,13 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (el) el.addEventListener(id === 'filterSearch' ? 'input' : 'change', renderSummaryTable);
   });
 
-  document.getElementById('loadExample7ToFormBtn').addEventListener('click', () => {
-    const ex7 = window.PMQA.data?.indicators.find((i) => i.number === 7);
-    if (ex7) loadIndicatorToMarkdown(ex7.id);
-  });
+  const loadExample7ToFormBtn = document.getElementById('loadExample7ToFormBtn');
+  if (loadExample7ToFormBtn) {
+    loadExample7ToFormBtn.addEventListener('click', () => {
+      const ex7 = window.PMQA.data?.indicators.find((i) => i.number === 7);
+      if (ex7) downloadIndicatorFormXlsx(ex7.id);
+    });
+  }
 
   document.getElementById('jumpExample7Btn').addEventListener('click', () => {
     document.getElementById('featuredExamplePage3').scrollIntoView({ behavior: 'smooth' });

@@ -1,5 +1,6 @@
 const path = require('path');
 const fs = require('fs');
+const crypto = require('crypto');
 const { execFile } = require('child_process');
 const { promisify } = require('util');
 const { handleRemoteAi } = require('./remote_proxy');
@@ -9,6 +10,11 @@ const PROJECT_ROOT = path.resolve(__dirname, '..');
 const SCRIPT_PATH = path.join(__dirname, 'risk_vector_db.py');
 const EXCLUSIONS_PATH = path.join(__dirname, 'EXCLUDED_FILES.txt');
 const PYTHON = process.env.PMQA_PYTHON || (process.platform === 'win32' ? 'python' : 'python3');
+
+function getExclusionsVersion(text) {
+  return crypto.createHash('sha256').update(String(text || ''), 'utf8').digest('hex');
+}
+
 
 function runPython(args, timeout = 180000) {
   return execFileAsync(PYTHON, [SCRIPT_PATH, ...args], {
@@ -413,13 +419,25 @@ async function handle(context) {
     const entries = fs.existsSync(EXCLUSIONS_PATH)
       ? fs.readFileSync(EXCLUSIONS_PATH, 'utf8')
       : '# Add one exact filename, relative path, absolute path, or wildcard per line.\n';
-    sendJson(res, 200, { text: entries });
+    sendJson(res, 200, { text: entries, version: getExclusionsVersion(entries) });
     return true;
   }
 
   if (pathname === '/api/risk-ai/exclusions' && method === 'PUT') {
     if (!requireAdmin(user, sendJson, res)) return true;
     const body = await parseBody(req);
+    const currentEntries = fs.existsSync(EXCLUSIONS_PATH)
+      ? fs.readFileSync(EXCLUSIONS_PATH, 'utf8')
+      : '# Add one exact filename, relative path, absolute path, or wildcard per line.\\n';
+    const currentVersion = getExclusionsVersion(currentEntries);
+    if (!Object.prototype.hasOwnProperty.call(body, 'expectedVersion')) {
+      sendJson(res, 428, { error: 'รายการยกเว้นที่เปิดอยู่ไม่มีเลขเวอร์ชัน กรุณาโหลดข้อมูลล่าสุดก่อนบันทึก', conflict: true, code: 'VERSION_REQUIRED' });
+      return true;
+    }
+    if (String(body.expectedVersion || '') !== currentVersion) {
+      sendJson(res, 409, { error: 'รายการยกเว้นถูกผู้ดูแลคนอื่นแก้ไขไปแล้ว กรุณาโหลดข้อมูลล่าสุดก่อนบันทึก', conflict: true, code: 'VERSION_CONFLICT', currentVersion });
+      return true;
+    }
     if (!Array.isArray(body.entries) || body.entries.length > 300) {
       sendJson(res, 400, { error: 'รูปแบบรายการยกเว้นไม่ถูกต้อง (สูงสุด 300 รายการ)' });
       return true;
@@ -439,10 +457,17 @@ async function handle(context) {
       '# Excluded XLSX files are skipped before opening their workbook contents.',
       ...clean
     ].join('\n') + '\n';
-    fs.writeFileSync(EXCLUSIONS_PATH, fileContent, 'utf8');
+    const tempPath = EXCLUSIONS_PATH + '.' + process.pid + '.tmp';
+    try {
+      fs.writeFileSync(tempPath, fileContent, 'utf8');
+      fs.renameSync(tempPath, EXCLUSIONS_PATH);
+    } catch (err) {
+      try { if (fs.existsSync(tempPath)) fs.unlinkSync(tempPath); } catch {}
+      throw err;
+    }
     if (addAuditLog) addAuditLog(user.username, 'UPDATE_RISK_AI_EXCLUSIONS', 'ปรับรายการยกเว้นไฟล์ Excel ' + clean.length + ' รายการ');
     if (writeDb) writeDb();
-    sendJson(res, 200, { ok: true, count: clean.length, entries: clean });
+    sendJson(res, 200, { ok: true, count: clean.length, entries: clean, version: getExclusionsVersion(fileContent) });
     return true;
   }
 

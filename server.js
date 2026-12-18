@@ -8,6 +8,7 @@ const riskAiRoutes = require('./risk-ai/routes');
 const PORT = Number(process.env.PORT || 3000);
 const DATA_DIR = path.resolve(process.env.PMQA_DATA_DIR || path.join(__dirname, 'data'));
 const DB_PATH = path.join(DATA_DIR, 'db.json');
+const BACKUP_DIR = path.resolve(process.env.PMQA_BACKUP_DIR || path.join(__dirname, 'backups'));
 const PUBLIC_DIR = path.join(__dirname, 'public');
 const IS_PRODUCTION = process.env.NODE_ENV === 'production';
 const SESSION_SECRET = process.env.PMQA_SECRET || (IS_PRODUCTION ? '' : crypto.randomBytes(32).toString('hex'));
@@ -46,6 +47,18 @@ function readDb() {
   db.users = db.users || [];
   db.indicators = db.indicators || [];
   db.auditLogs = db.auditLogs || [];
+  db.dimensions = db.dimensions || [];
+  db.groups = db.groups || [];
+  db.markdownDocs = db.markdownDocs || [];
+  const legacyVersionTimestamp = db.meta?.updatedAt || new Date().toISOString();
+  [db.dimensions, db.groups, db.indicators, db.markdownDocs, db.users].forEach((collection) => {
+    collection.forEach((record) => {
+      if (!record.updatedAt) {
+        record.updatedAt = record.createdAt || legacyVersionTimestamp;
+        migrated = true;
+      }
+    });
+  });
   // Retire legacy Reviewer accounts so they cannot log in with the old role.
   const retiredReviewerIds = [];
   db.users.forEach((u) => {
@@ -81,9 +94,28 @@ function readDb() {
   return db;
 }
 
+let lastDbSnapshotAt = 0;
 function writeDb(db) {
   db.meta.updatedAt = new Date().toISOString();
-  fs.writeFileSync(DB_PATH, JSON.stringify(db, null, 2), 'utf8');
+  const serialized = JSON.stringify(db, null, 2);
+  const snapshotDir = path.join(BACKUP_DIR, 'db-snapshots');
+  const now = Date.now();
+  if (fs.existsSync(DB_PATH) && now - lastDbSnapshotAt >= 10 * 60 * 1000) {
+    fs.mkdirSync(snapshotDir, { recursive: true });
+    const snapshotPath = path.join(snapshotDir, 'db-' + new Date(now).toISOString().replace(/[:.]/g, '-') + '.json');
+    fs.copyFileSync(DB_PATH, snapshotPath);
+    lastDbSnapshotAt = now;
+    const snapshots = fs.readdirSync(snapshotDir).filter((name) => /^db-.*\.json$/.test(name)).sort();
+    snapshots.slice(0, Math.max(0, snapshots.length - 48)).forEach((name) => fs.unlinkSync(path.join(snapshotDir, name)));
+  }
+  const tempPath = DB_PATH + '.' + process.pid + '.' + now + '.tmp';
+  try {
+    fs.writeFileSync(tempPath, serialized, 'utf8');
+    fs.renameSync(tempPath, DB_PATH);
+  } catch (err) {
+    try { if (fs.existsSync(tempPath)) fs.unlinkSync(tempPath); } catch {}
+    throw err;
+  }
 }
 
 function verifyPassword(password, storedHash) {
@@ -151,7 +183,8 @@ function sanitizeUser(user) {
     agency: user.agency,
     position: user.position,
     active: user.active !== false,
-    createdAt: user.createdAt
+    createdAt: user.createdAt,
+    updatedAt: user.updatedAt || user.createdAt || null
   };
 }
 
@@ -210,6 +243,20 @@ function changedFields(before, after, fields) {
     }
   });
   return changes;
+}
+
+function checkExpectedUpdatedAt(body, record, res, label) {
+  if (!Object.prototype.hasOwnProperty.call(body || {}, 'expectedUpdatedAt')) {
+    sendJson(res, 428, { error: 'ข้อมูลที่เปิดอยู่ไม่มีเลขเวอร์ชัน กรุณาโหลดข้อมูลล่าสุดก่อนบันทึกอีกครั้ง', conflict: true, code: 'VERSION_REQUIRED' });
+    return false;
+  }
+  const current = String(record?.updatedAt || '');
+  const expected = String(body.expectedUpdatedAt || '');
+  if (!current || expected !== current) {
+    sendJson(res, 409, { error: 'ข้อมูล' + label + 'ถูกผู้ใช้อื่นแก้ไขไปแล้ว กรุณาโหลดข้อมูลล่าสุดก่อนดำเนินการต่อ', conflict: true, code: 'VERSION_CONFLICT', currentUpdatedAt: current || null });
+    return false;
+  }
+  return true;
 }
 
 function getAgencyOptions(db) {
@@ -409,7 +456,8 @@ async function handleApi(req, res, pathname) {
       description: String(body.description || '').trim(),
       criteria: String(body.criteria || 'ตัวชี้วัดในแต่ละกลุ่ม กลุ่มละไม่เกิน 2 ตัววัด รวมทั้งมิติต้องมี 5 ตัวชี้วัด').trim(),
       requiredTotal: Number(body.requiredTotal || 5),
-      mandatoryNote: String(body.mandatoryNote || '').trim()
+      mandatoryNote: String(body.mandatoryNote || '').trim(),
+      updatedAt: new Date().toISOString()
     };
     db.dimensions.push(dim);
     addAuditLog(db, user.username, 'CREATE_DIMENSION', `เพิ่มมิติ ${code}: ${title}`, {
@@ -431,8 +479,9 @@ async function handleApi(req, res, pathname) {
     const id = decodeURIComponent(dimMatch[1]);
     const dim = db.dimensions.find((d) => d.id === id);
     if (!dim) return sendJson(res, 404, { error: 'ไม่พบมิติที่ระบุ' });
-    const beforeDim = JSON.parse(JSON.stringify(dim));
     const body = await parseBody(req);
+    if (!checkExpectedUpdatedAt(body, dim, res, 'มิติ')) return;
+    const beforeDim = JSON.parse(JSON.stringify(dim));
     if (body.code !== undefined) dim.code = String(body.code).trim();
     if (body.title !== undefined) dim.title = String(body.title).trim();
     if (body.shortTitle !== undefined) dim.shortTitle = String(body.shortTitle).trim();
@@ -440,6 +489,7 @@ async function handleApi(req, res, pathname) {
     if (body.criteria !== undefined) dim.criteria = String(body.criteria).trim();
     if (body.requiredTotal !== undefined) dim.requiredTotal = Number(body.requiredTotal || 5);
     if (body.mandatoryNote !== undefined) dim.mandatoryNote = String(body.mandatoryNote).trim();
+    dim.updatedAt = new Date().toISOString();
     addAuditLog(db, user.username, 'UPDATE_DIMENSION', `แก้ไขมิติ ${dim.code}`, {
       entityType: 'dimension', entityId: id,
       changes: changedFields(beforeDim, dim, ['code', 'title', 'shortTitle', 'description', 'criteria', 'requiredTotal', 'mandatoryNote'])
@@ -452,7 +502,17 @@ async function handleApi(req, res, pathname) {
     if (!user || user.role !== 'admin') return sendJson(res, 403, { error: 'เฉพาะ Admin เท่านั้น' });
     const id = decodeURIComponent(dimMatch[1]);
     const dim = db.dimensions.find((d) => d.id === id);
+    if (!dim) return sendJson(res, 404, { error: 'ไม่พบมิติที่ระบุ' });
+    const body = await parseBody(req);
+    if (!checkExpectedUpdatedAt(body, dim, res, 'มิติ')) return;
     const deletedGroups = db.groups.filter((g) => g.dimensionId === id);
+    const expectedGroups = Array.isArray(body.groupVersions) ? body.groupVersions : [];
+    if (expectedGroups.length !== deletedGroups.length || deletedGroups.some((group) => {
+      const expected = expectedGroups.find((item) => item.id === group.id);
+      return !expected || String(expected.updatedAt || '') !== String(group.updatedAt || '');
+    })) {
+      return sendJson(res, 409, { error: 'กลุ่มภายในมิตินี้มีการเปลี่ยนแปลง กรุณาโหลดข้อมูลล่าสุดก่อนลบมิติ', conflict: true, code: 'CHILD_VERSION_CONFLICT' });
+    }
     db.dimensions = db.dimensions.filter((d) => d.id !== id);
     db.groups = db.groups.filter((g) => g.dimensionId !== id);
     addAuditLog(db, user.username, 'DELETE_DIMENSION', `ลบมิติ ${id}`, {
@@ -479,7 +539,8 @@ async function handleApi(req, res, pathname) {
       code: code || 'กลุ่มใหม่',
       name,
       isMandatory: Boolean(body.isMandatory),
-      rule: String(body.rule || 'ไม่เกิน 2 ตัวชี้วัด').trim()
+      rule: String(body.rule || 'ไม่เกิน 2 ตัวชี้วัด').trim(),
+      updatedAt: new Date().toISOString()
     };
     db.groups.push(group);
     addAuditLog(db, user.username, 'CREATE_GROUP', `เพิ่มกลุ่ม ${group.code} ${group.name}`, {
@@ -496,12 +557,14 @@ async function handleApi(req, res, pathname) {
     const grp = db.groups.find((g) => g.id === id);
     if (!grp) return sendJson(res, 404, { error: 'ไม่พบกลุ่มที่ระบุ' });
     const body = await parseBody(req);
+    if (!checkExpectedUpdatedAt(body, grp, res, 'กลุ่มตัวชี้วัด')) return;
     const beforeGroup = JSON.parse(JSON.stringify(grp));
     if (body.dimensionId !== undefined) grp.dimensionId = String(body.dimensionId);
     if (body.code !== undefined) grp.code = String(body.code).trim();
     if (body.name !== undefined) grp.name = String(body.name).trim();
     if (body.isMandatory !== undefined) grp.isMandatory = Boolean(body.isMandatory);
     if (body.rule !== undefined) grp.rule = String(body.rule).trim();
+    grp.updatedAt = new Date().toISOString();
     addAuditLog(db, user.username, 'UPDATE_GROUP', `แก้ไขกลุ่ม ${grp.code} ${grp.name}`, {
       entityType: 'group', entityId: id,
       changes: changedFields(beforeGroup, grp, ['dimensionId', 'code', 'name', 'isMandatory', 'rule'])
@@ -514,6 +577,9 @@ async function handleApi(req, res, pathname) {
     if (!user || user.role !== 'admin') return sendJson(res, 403, { error: 'เฉพาะ Admin เท่านั้นที่ลบกลุ่มได้' });
     const id = decodeURIComponent(grpMatch[1]);
     const deletedGroup = db.groups.find((g) => g.id === id);
+    if (!deletedGroup) return sendJson(res, 404, { error: 'ไม่พบกลุ่มที่ระบุ' });
+    const body = await parseBody(req);
+    if (!checkExpectedUpdatedAt(body, deletedGroup, res, 'กลุ่มตัวชี้วัด')) return;
     db.groups = db.groups.filter((g) => g.id !== id);
     addAuditLog(db, user.username, 'DELETE_GROUP', `ลบกลุ่ม ${id}`, {
       entityType: 'group', entityId: id, changes: { record: { before: deletedGroup || null, after: null } }
@@ -586,6 +652,7 @@ async function handleApi(req, res, pathname) {
     const ind = db.indicators.find((i) => i.id === id);
     if (!ind) return sendJson(res, 404, { error: 'ไม่พบตัวชี้วัด' });
     const body = await parseBody(req);
+    if (!checkExpectedUpdatedAt(body, ind, res, 'ตัวชี้วัด')) return;
     const beforeIndicator = JSON.parse(JSON.stringify(ind));
     const prevStatus = ind.status;
     const prevScore = ind.score69;
@@ -659,6 +726,9 @@ async function handleApi(req, res, pathname) {
     if (!user || user.role !== 'admin') return sendJson(res, 403, { error: 'เฉพาะ Admin เท่านั้นที่ลบตัวชี้วัดได้' });
     const id = decodeURIComponent(indMatch[1]);
     const deletedIndicator = db.indicators.find((i) => i.id === id);
+    if (!deletedIndicator) return sendJson(res, 404, { error: 'ไม่พบตัวชี้วัด' });
+    const body = await parseBody(req);
+    if (!checkExpectedUpdatedAt(body, deletedIndicator, res, 'ตัวชี้วัด')) return;
     db.indicators = db.indicators.filter((i) => i.id !== id);
     addAuditLog(db, user.username, 'DELETE_INDICATOR', `ลบตัวชี้วัด ${id}`, {
       entityType: 'indicator', entityId: id,
@@ -682,6 +752,7 @@ async function handleApi(req, res, pathname) {
         if (user.role !== 'admin' && existing.author !== user.username) {
           return sendJson(res, 403, { error: 'ไม่มีสิทธิ์แก้ไขเอกสารนี้' });
         }
+        if (!checkExpectedUpdatedAt(body, existing, res, 'เอกสาร Markdown')) return;
         const beforeDoc = { title: existing.title, dimensionCode: existing.dimensionCode, groupName: existing.groupName, content: existing.content };
         existing.title = title;
         existing.dimensionCode = String(body.dimensionCode || '');
@@ -697,6 +768,7 @@ async function handleApi(req, res, pathname) {
       }
     }
 
+    if (body.id) return sendJson(res, 404, { error: 'ไม่พบเอกสาร Markdown ที่ต้องการแก้ไข' });
     const doc = {
       id: `md-${Date.now()}`,
       title,
@@ -724,6 +796,8 @@ async function handleApi(req, res, pathname) {
     if (user.role !== 'admin' && doc.author !== user.username) {
       return sendJson(res, 403, { error: 'ไม่มีสิทธิ์ลบเอกสารนี้' });
     }
+    const body = await parseBody(req);
+    if (!checkExpectedUpdatedAt(body, doc, res, 'เอกสาร Markdown')) return;
     db.markdownDocs = db.markdownDocs.filter((d) => d.id !== id);
     addAuditLog(db, user.username, 'DELETE_MARKDOWN', `ลบเอกสาร Markdown: ${doc.title}`, {
       entityType: 'markdown', entityId: id, changes: { record: { before: doc, after: null } }
@@ -764,7 +838,8 @@ async function handleApi(req, res, pathname) {
       agency,
       position: String(body.position || 'ผู้ประสานงาน'),
       active: true,
-      createdAt: new Date().toISOString()
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString()
     };
     db.users.push(newUser);
     addAuditLog(db, user.username, 'CREATE_USER', `สร้างผู้ใช้ใหม่ ${username} (${newUser.role})`, {
@@ -789,6 +864,7 @@ async function handleApi(req, res, pathname) {
     const target = db.users.find((u) => u.id === id);
     if (!target) return sendJson(res, 404, { error: 'ไม่พบผู้ใช้' });
     const body = await parseBody(req);
+    if (!checkExpectedUpdatedAt(body, target, res, 'บัญชีผู้ใช้')) return;
     const beforeUser = { ...sanitizeUser(target) };
     if (body.role !== undefined && !['admin', 'editor'].includes(body.role)) return sendJson(res, 400, { error: 'สิทธิ์ที่เลือกไม่ถูกต้อง รองรับเฉพาะ Admin และ Editor' });
     if (body.fullName !== undefined) target.fullName = String(body.fullName).trim();
@@ -804,6 +880,7 @@ async function handleApi(req, res, pathname) {
     if (passwordChanged) {
       target.passwordHash = hashPassword(String(body.password));
     }
+    target.updatedAt = new Date().toISOString();
     const userChanges = changedFields(beforeUser, sanitizeUser(target), ['fullName', 'role', 'agency', 'position', 'active']);
     if (passwordChanged) userChanges.password = { before: '(ซ่อนรหัสผ่าน)', after: '(เปลี่ยนรหัสผ่านแล้ว)' };
     addAuditLog(db, user.username, 'UPDATE_USER', `อัปเดตบัญชี ${target.username}`, {
@@ -819,12 +896,145 @@ async function handleApi(req, res, pathname) {
     const id = decodeURIComponent(usrMatch[1]);
     if (id === user.id) return sendJson(res, 400, { error: 'ไม่สามารถลบบัญชีที่กำลังใช้งานอยู่ได้' });
     const deletedUser = db.users.find((u) => u.id === id);
+    if (!deletedUser) return sendJson(res, 404, { error: 'ไม่พบผู้ใช้' });
+    const body = await parseBody(req);
+    if (!checkExpectedUpdatedAt(body, deletedUser, res, 'บัญชีผู้ใช้')) return;
     db.users = db.users.filter((u) => u.id !== id);
     addAuditLog(db, user.username, 'DELETE_USER', `ลบบัญชี ${id}`, {
       entityType: 'user', entityId: id, changes: { record: { before: sanitizeUser(deletedUser), after: null } }
     });
     writeDb(db);
     return sendJson(res, 200, { ok: true });
+  }
+
+
+  if (pathname === '/api/admin/db-snapshots' && method === 'GET') {
+    if (!user || user.role !== 'admin') return sendJson(res, 403, { error: 'เฉพาะ Admin เท่านั้น' });
+    const snapshotDir = path.join(BACKUP_DIR, 'db-snapshots');
+    if (!fs.existsSync(snapshotDir)) return sendJson(res, 200, { snapshots: [] });
+    const snapshots = fs.readdirSync(snapshotDir)
+      .filter((name) => /^db-[A-Za-z0-9._-]+\.json$/.test(name))
+      .map((name) => {
+        const fullPath = path.join(snapshotDir, name);
+        try {
+          const stat = fs.statSync(fullPath);
+          const candidate = JSON.parse(fs.readFileSync(fullPath, 'utf8'));
+          const valid = Boolean(candidate && typeof candidate === 'object' &&
+            Array.isArray(candidate.users) && Array.isArray(candidate.dimensions) &&
+            Array.isArray(candidate.groups) && Array.isArray(candidate.indicators) &&
+            Array.isArray(candidate.markdownDocs) &&
+            candidate.users.some((u) => u.role === 'admin' && u.active !== false));
+          return {
+            id: name,
+            createdAt: stat.mtime.toISOString(),
+            sizeBytes: stat.size,
+            valid,
+            counts: valid ? {
+              users: candidate.users.length,
+              dimensions: candidate.dimensions.length,
+              groups: candidate.groups.length,
+              indicators: candidate.indicators.length,
+              markdownDocs: candidate.markdownDocs.length
+            } : null
+          };
+        } catch {
+          return { id: name, createdAt: null, sizeBytes: 0, valid: false, counts: null };
+        }
+      })
+      .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+    return sendJson(res, 200, { snapshots });
+  }
+
+  if (pathname === '/api/admin/db-snapshots' && method === 'POST') {
+    if (!user || user.role !== 'admin') return sendJson(res, 403, { error: 'เฉพาะ Admin เท่านั้น' });
+    if (!fs.existsSync(DB_PATH)) return sendJson(res, 404, { error: 'ไม่พบฐานข้อมูลปัจจุบัน' });
+    const snapshotDir = path.join(BACKUP_DIR, 'db-snapshots');
+    fs.mkdirSync(snapshotDir, { recursive: true });
+    const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+    const snapshotId = 'db-manual-' + stamp + '.json';
+    const snapshotPath = path.join(snapshotDir, snapshotId);
+    try {
+      fs.copyFileSync(DB_PATH, snapshotPath);
+      const stat = fs.statSync(snapshotPath);
+      return sendJson(res, 201, {
+        ok: true,
+        snapshot: { id: snapshotId, createdAt: stat.mtime.toISOString(), sizeBytes: stat.size }
+      });
+    } catch (err) {
+      return sendJson(res, 500, { error: 'สร้างไฟล์สำรองไม่สำเร็จ: ' + err.message });
+    }
+  }
+
+  if (pathname === '/api/admin/db-restore' && method === 'POST') {
+    if (!user || user.role !== 'admin') return sendJson(res, 403, { error: 'เฉพาะ Admin เท่านั้น' });
+    const body = await parseBody(req);
+    if (body.confirmation !== 'RESTORE') {
+      return sendJson(res, 400, { error: 'คำยืนยันไม่ถูกต้อง การกู้คืนถูกยกเลิก' });
+    }
+    const currentVersion = String(db.meta?.updatedAt || '');
+    if (!body.expectedCurrentUpdatedAt || String(body.expectedCurrentUpdatedAt) !== currentVersion) {
+      return sendJson(res, 409, { error: 'ฐานข้อมูลปัจจุบันเปลี่ยนแปลงไปแล้ว กรุณาโหลดหน้ารายการสำรองใหม่ก่อนกู้คืน', conflict: true });
+    }
+    const snapshotId = String(body.snapshotId || '');
+    if (!/^db-[A-Za-z0-9._-]+\.json$/.test(snapshotId)) {
+      return sendJson(res, 400, { error: 'ชื่อไฟล์สำรองไม่ถูกต้อง' });
+    }
+    const snapshotDir = path.join(BACKUP_DIR, 'db-snapshots');
+    const snapshotPath = path.resolve(snapshotDir, snapshotId);
+    if (!snapshotPath.startsWith(path.resolve(snapshotDir) + path.sep) || !fs.existsSync(snapshotPath)) {
+      return sendJson(res, 404, { error: 'ไม่พบไฟล์สำรองที่เลือก' });
+    }
+
+    let restoredDb;
+    try {
+      restoredDb = JSON.parse(fs.readFileSync(snapshotPath, 'utf8'));
+    } catch {
+      return sendJson(res, 400, { error: 'ไฟล์สำรองเสียหายหรืออ่านไม่ได้' });
+    }
+    const validStructure = restoredDb && typeof restoredDb === 'object' &&
+      Array.isArray(restoredDb.users) && Array.isArray(restoredDb.dimensions) &&
+      Array.isArray(restoredDb.groups) && Array.isArray(restoredDb.indicators) &&
+      Array.isArray(restoredDb.markdownDocs);
+    if (!validStructure) return sendJson(res, 400, { error: 'โครงสร้างไฟล์สำรองไม่ถูกต้อง จึงไม่สามารถกู้คืนได้' });
+    const restoredAdmin = restoredDb.users.find((u) => u.id === user.id && u.role === 'admin' && u.active !== false);
+    if (!restoredAdmin) {
+      return sendJson(res, 400, { error: 'ไฟล์สำรองนี้ไม่มีบัญชี Admin ที่กำลังใช้งาน จึงป้องกันไม่ให้กู้คืนเพื่อไม่ให้ล็อกอินถูกตัดสิทธิ์' });
+    }
+
+    const snapshotStamp = new Date().toISOString().replace(/[:.]/g, '-');
+    const emergencyId = 'db-before-restore-' + snapshotStamp + '.json';
+    const emergencyPath = path.join(snapshotDir, emergencyId);
+    const tempPath = DB_PATH + '.' + process.pid + '.restore.tmp';
+    try {
+      fs.mkdirSync(snapshotDir, { recursive: true });
+      fs.copyFileSync(DB_PATH, emergencyPath);
+      const restoredAt = new Date().toISOString();
+      restoredDb.meta = { ...(restoredDb.meta || {}), updatedAt: restoredAt };
+      addAuditLog(restoredDb, user.username, 'RESTORE_DATABASE',
+        'กู้คืนฐานข้อมูลจากไฟล์สำรอง ' + snapshotId, {
+          entityType: 'database',
+          entityId: 'db',
+          changes: { restore: { before: 'ฐานข้อมูลก่อนกู้คืน', after: snapshotId } }
+        });
+      fs.writeFileSync(tempPath, JSON.stringify(restoredDb, null, 2), 'utf8');
+      fs.renameSync(tempPath, DB_PATH);
+      return sendJson(res, 200, {
+        ok: true,
+        restoredFrom: snapshotId,
+        emergencyBackupId: emergencyId,
+        restoredAt,
+        counts: {
+          users: restoredDb.users.length,
+          dimensions: restoredDb.dimensions.length,
+          groups: restoredDb.groups.length,
+          indicators: restoredDb.indicators.length,
+          markdownDocs: restoredDb.markdownDocs.length
+        }
+      });
+    } catch (err) {
+      try { if (fs.existsSync(tempPath)) fs.unlinkSync(tempPath); } catch {}
+      return sendJson(res, 500, { error: 'กู้คืนไม่สำเร็จ ฐานข้อมูลเดิมยังมีไฟล์สำรองฉุกเฉิน: ' + err.message });
+    }
   }
 
   if (pathname === '/api/admin/audit-logs' && method === 'GET') {
@@ -867,6 +1077,24 @@ function serveStatic(req, res, pathname) {
   });
 }
 
+
+const liveEventClients = new Set();
+
+function broadcastLiveDataChanged(payload) {
+  const message = 'event: data-changed\ndata: ' + JSON.stringify(payload) + '\n\n';
+  for (const client of liveEventClients) {
+    if (payload.sourceClientId && client.clientId === payload.sourceClientId) continue;
+    if (client.res.destroyed || client.res.writableEnded) {
+      clearInterval(client.heartbeat);
+      liveEventClients.delete(client);
+      continue;
+    }
+    try { client.res.write(message); } catch {}
+  }
+}
+
+let mutationQueue = Promise.resolve();
+
 const server = http.createServer(async (req, res) => {
   try {
     const parsedUrl = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
@@ -876,8 +1104,66 @@ const server = http.createServer(async (req, res) => {
       res.end('ok');
       return;
     }
+
+    if (req.method === 'GET' && pathname === '/api/events') {
+      const eventDb = readDb();
+      const eventUser = getAuthUser(req, eventDb);
+      if (!eventUser) {
+        sendJson(res, 401, { error: 'กรุณาเข้าสู่ระบบก่อนรับการแจ้งเตือน' });
+        return;
+      }
+      const clientId = String(parsedUrl.searchParams.get('clientId') || '').slice(0, 120);
+      res.writeHead(200, {
+        'Content-Type': 'text/event-stream; charset=utf-8',
+        'Cache-Control': 'no-cache, no-transform',
+        'Connection': 'keep-alive',
+        'X-Accel-Buffering': 'no'
+      });
+      res.write('event: connected\ndata: {"ok":true}\n\n');
+      const client = { res, clientId, userId: eventUser.id, heartbeat: null };
+      liveEventClients.add(client);
+      client.heartbeat = setInterval(() => {
+        if (res.destroyed || res.writableEnded) {
+          clearInterval(client.heartbeat);
+          liveEventClients.delete(client);
+          return;
+        }
+        try { res.write(': keep-alive\n\n'); } catch {}
+      }, 25000);
+      if (typeof client.heartbeat.unref === 'function') client.heartbeat.unref();
+      res.on('close', () => {
+        clearInterval(client.heartbeat);
+        liveEventClients.delete(client);
+      });
+      return;
+    }
+
     if (pathname.startsWith('/api/')) {
-      await handleApi(req, res, pathname);
+      const executeApi = () => handleApi(req, res, pathname);
+      if (!['GET', 'HEAD', 'OPTIONS'].includes(req.method.toUpperCase())) {
+        const queued = mutationQueue.then(executeApi, executeApi);
+        mutationQueue = queued.catch(() => {});
+        await queued;
+        if (
+          res.writableEnded &&
+          res.statusCode >= 200 && res.statusCode < 300 &&
+          !pathname.startsWith('/api/auth/') &&
+          !pathname.startsWith('/api/notifications')
+        ) {
+          const actorDb = readDb();
+          const actor = getAuthUser(req, actorDb);
+          if (actor) {
+            broadcastLiveDataChanged({
+              actorName: actor.fullName || actor.username,
+              changedAt: new Date().toISOString(),
+              method: req.method,
+              sourceClientId: String(req.headers['x-pmqa-client-id'] || '').slice(0, 120)
+            });
+          }
+        }
+      } else {
+        await executeApi();
+      }
     } else {
       serveStatic(req, res, pathname);
     }

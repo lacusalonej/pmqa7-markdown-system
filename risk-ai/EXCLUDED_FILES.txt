@@ -1,8 +1,12 @@
 # PMQA7 Risk AI - file exclusion rules
 # Add one file name, relative path from C:\PMQA7, absolute path, or wildcard per line.
 # Excluded workbooks are skipped BEFORE the XLSX file is opened or its contents are read.
+# Use this list only for workbooks that must be fully excluded.
+#
+# Special workbook sheet scope is enforced in risk_vector_db.py:
+# แบบฟอร์ม 2-4 กตน.xlsx -> ONLY worksheets 3, 7, and 10:
+# กตน. 3; กตน. 3 (2 ปี); กตน. 3 (5 ปี).
+# All other worksheets in that workbook are ignored during import and AI search.
+#
 # Examples:
 # *confidential*.xlsx
-
-# Explicitly excluded by project owner:
-แบบฟอร์ม 2-4 กตน.xlsx
