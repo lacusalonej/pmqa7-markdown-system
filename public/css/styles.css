@@ -179,6 +179,11 @@ body {
   transition: all 0.18s;
 }
 
+/* Respect role-based hidden navigation tabs despite .nav-tab display styling. */
+.nav-tab[hidden] {
+  display: none !important;
+}
+
 .nav-tab:hover {
   color: var(--navy-900);
   background: var(--navy-50);
