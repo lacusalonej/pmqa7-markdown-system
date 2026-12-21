@@ -2,8 +2,10 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const { isDeepStrictEqual } = require('util');
 const { createInitialDb, hashPassword } = require('./data/seed');
 const riskAiRoutes = require('./risk-ai/routes');
+const postgresStore = require('./database/postgres-store');
 
 const PORT = Number(process.env.PORT || 3000);
 const DATA_DIR = path.resolve(process.env.PMQA_DATA_DIR || path.join(__dirname, 'data'));
@@ -11,6 +13,14 @@ const DB_PATH = path.join(DATA_DIR, 'db.json');
 const BACKUP_DIR = path.resolve(process.env.PMQA_BACKUP_DIR || path.join(__dirname, 'backups'));
 const PUBLIC_DIR = path.join(__dirname, 'public');
 const IS_PRODUCTION = process.env.NODE_ENV === 'production';
+const DATABASE_MODE = String(process.env.PMQA_DATABASE_MODE || 'postgres').trim().toLowerCase();
+if (!['postgres', 'json'].includes(DATABASE_MODE)) {
+  throw new Error('PMQA_DATABASE_MODE must be either "postgres" or "json".');
+}
+if (IS_PRODUCTION && DATABASE_MODE !== 'postgres') {
+  throw new Error('Production must use PostgreSQL; JSON mode is disabled.');
+}
+const USE_POSTGRES = DATABASE_MODE === 'postgres';
 const SESSION_SECRET = process.env.PMQA_SECRET || (IS_PRODUCTION ? '' : crypto.randomBytes(32).toString('hex'));
 if (IS_PRODUCTION && SESSION_SECRET.length < 32) {
   throw new Error('PMQA_SECRET must be set to a random secret of at least 32 characters in production.');
@@ -40,7 +50,16 @@ function ensureDb() {
   }
 }
 
-function readDb() {
+async function readDb() {
+  if (USE_POSTGRES) {
+    const state = await postgresStore.getState();
+    if (!state) {
+      throw new Error('PostgreSQL application state is empty. Run the explicit JSON migration command before starting the server.');
+    }
+    const db = state.payload;
+    Object.defineProperty(db, '__storeVersion', { value: state.version, writable: true, configurable: true });
+    return db;
+  }
   ensureDb();
   const db = JSON.parse(fs.readFileSync(DB_PATH, 'utf8'));
   let migrated = false;
@@ -95,8 +114,33 @@ function readDb() {
 }
 
 let lastDbSnapshotAt = 0;
-function writeDb(db) {
+async function writeDb(db, options = {}) {
   db.meta.updatedAt = new Date().toISOString();
+  if (USE_POSTGRES) {
+    const expectedVersion = db.__storeVersion;
+    if (!Number.isSafeInteger(expectedVersion)) throw new Error('Missing PostgreSQL state version. Reload state before saving.');
+    try {
+      const storeOptions = {
+        ...options,
+        automaticSnapshot: options.automaticSnapshot === false ? null : {
+          intervalMs: 10 * 60 * 1000,
+          ...(options.automaticSnapshot || {})
+        }
+      };
+      const result = await postgresStore.saveState(db, expectedVersion, options.snapshot || null, storeOptions);
+      db.__storeVersion = result.version;
+      return result;
+    } catch (error) {
+      if (error.code === 'COMMIT_OUTCOME_UNKNOWN') {
+        const observed = await postgresStore.getState().catch(() => null);
+        if (observed && observed.version === expectedVersion + 1 && isDeepStrictEqual(observed.payload, db)) {
+          db.__storeVersion = observed.version;
+          return observed;
+        }
+      }
+      throw error;
+    }
+  }
   const serialized = JSON.stringify(db, null, 2);
   const snapshotDir = path.join(BACKUP_DIR, 'db-snapshots');
   const now = Date.now();
@@ -198,6 +242,17 @@ function sendJson(res, status, data, extraHeaders = {}) {
   res.end(body);
 }
 
+function sendStoreError(res, error) {
+  if (error?.code === 'STATE_VERSION_CONFLICT') return sendJson(res, 409, {
+    error: 'ข้อมูลถูกแก้ไขโดยผู้ใช้อื่นแล้ว กรุณาโหลดข้อมูลล่าสุดก่อนบันทึกอีกครั้ง', conflict: true,
+    expectedVersion: error.expectedVersion, actualVersion: error.actualVersion
+  });
+  if (error?.code === 'COMMIT_OUTCOME_UNKNOWN') return sendJson(res, 503, {
+    error: 'ไม่สามารถยืนยันผลการบันทึกได้ กรุณาโหลดข้อมูลล่าสุดก่อนดำเนินการซ้ำ', outcomeUnknown: true
+  });
+  return sendJson(res, 500, { error: 'ไม่สามารถบันทึกข้อมูลได้' });
+}
+
 function parseBody(req) {
   return new Promise((resolve, reject) => {
     let raw = '';
@@ -296,7 +351,7 @@ function filterNotificationsForUser(db, user) {
 
 async function handleApi(req, res, pathname) {
   const method = req.method.toUpperCase();
-  const db = readDb();
+  const db = await readDb();
   const user = getAuthUser(req, db);
 
   if (pathname.startsWith('/api/risk-ai/')) {
@@ -334,7 +389,7 @@ async function handleApi(req, res, pathname) {
     }
     const token = signToken({ userId: found.id, role: found.role, exp: Date.now() + 7 * 24 * 3600 * 1000 });
     addAuditLog(db, found.username, 'LOGIN', `เข้าสู่ระบบโดย ${found.fullName} (${found.role})`);
-    writeDb(db);
+    await writeDb(db);
     return sendJson(
       res,
       200,
@@ -346,7 +401,7 @@ async function handleApi(req, res, pathname) {
   if (pathname === '/api/auth/logout' && method === 'POST') {
     if (user) {
       addAuditLog(db, user.username, 'LOGOUT', `ออกจากระบบโดย ${user.fullName}`);
-      writeDb(db);
+      await writeDb(db);
     }
     return sendJson(
       res,
@@ -415,7 +470,7 @@ async function handleApi(req, res, pathname) {
       entityType: 'notification', entityId: notif.id,
       changes: { record: { before: null, after: notif } }
     });
-    writeDb(db);
+    await writeDb(db);
     return sendJson(res, 201, { notification: notif });
   }
 
@@ -425,7 +480,7 @@ async function handleApi(req, res, pathname) {
       if (!Array.isArray(n.readBy)) n.readBy = [];
       if (!n.readBy.includes(user.id)) n.readBy.push(user.id);
     });
-    writeDb(db);
+    await writeDb(db);
     return sendJson(res, 200, { ok: true, notifications: filterNotificationsForUser(db, user) });
   }
 
@@ -437,7 +492,7 @@ async function handleApi(req, res, pathname) {
     if (!notif) return sendJson(res, 404, { error: 'ไม่พบรายการแจ้งเตือน' });
     if (!Array.isArray(notif.readBy)) notif.readBy = [];
     if (!notif.readBy.includes(user.id)) notif.readBy.push(user.id);
-    writeDb(db);
+    await writeDb(db);
     return sendJson(res, 200, { ok: true });
   }
 
@@ -450,7 +505,7 @@ async function handleApi(req, res, pathname) {
     addAuditLog(db, user.username, 'DELETE_NOTIFICATION', `ลบการแจ้งเตือน ${deletedNotif?.title || id}`, {
       entityType: 'notification', entityId: id, changes: { record: { before: deletedNotif || null, after: null } }
     });
-    writeDb(db);
+    await writeDb(db);
     return sendJson(res, 200, { ok: true });
   }
 
@@ -482,7 +537,7 @@ async function handleApi(req, res, pathname) {
       type: 'info',
       createdBy: user.fullName
     });
-    writeDb(db);
+    await writeDb(db);
     return sendJson(res, 201, { dimension: dim });
   }
 
@@ -507,7 +562,7 @@ async function handleApi(req, res, pathname) {
       entityType: 'dimension', entityId: id,
       changes: changedFields(beforeDim, dim, ['code', 'title', 'shortTitle', 'description', 'criteria', 'requiredTotal', 'mandatoryNote'])
     });
-    writeDb(db);
+    await writeDb(db);
     return sendJson(res, 200, { dimension: dim });
   }
 
@@ -532,7 +587,7 @@ async function handleApi(req, res, pathname) {
       entityType: 'dimension', entityId: id,
       changes: { dimension: { before: dim || null, after: null }, groups: { before: deletedGroups, after: [] } }
     });
-    writeDb(db);
+    await writeDb(db);
     return sendJson(res, 200, { ok: true });
   }
 
@@ -559,7 +614,7 @@ async function handleApi(req, res, pathname) {
     addAuditLog(db, user.username, 'CREATE_GROUP', `เพิ่มกลุ่ม ${group.code} ${group.name}`, {
       entityType: 'group', entityId: group.id, changes: { record: { before: null, after: group } }
     });
-    writeDb(db);
+    await writeDb(db);
     return sendJson(res, 201, { group });
   }
 
@@ -582,7 +637,7 @@ async function handleApi(req, res, pathname) {
       entityType: 'group', entityId: id,
       changes: changedFields(beforeGroup, grp, ['dimensionId', 'code', 'name', 'isMandatory', 'rule'])
     });
-    writeDb(db);
+    await writeDb(db);
     return sendJson(res, 200, { group: grp });
   }
 
@@ -597,7 +652,7 @@ async function handleApi(req, res, pathname) {
     addAuditLog(db, user.username, 'DELETE_GROUP', `ลบกลุ่ม ${id}`, {
       entityType: 'group', entityId: id, changes: { record: { before: deletedGroup || null, after: null } }
     });
-    writeDb(db);
+    await writeDb(db);
     return sendJson(res, 200, { ok: true });
   }
 
@@ -654,7 +709,7 @@ async function handleApi(req, res, pathname) {
       targetRole: 'admin',
       createdBy: user.fullName
     });
-    writeDb(db);
+    await writeDb(db);
     return sendJson(res, 201, { indicator: ind });
   }
 
@@ -731,7 +786,7 @@ async function handleApi(req, res, pathname) {
       });
     }
 
-    writeDb(db);
+    await writeDb(db);
     return sendJson(res, 200, { indicator: ind });
   }
 
@@ -747,7 +802,7 @@ async function handleApi(req, res, pathname) {
       entityType: 'indicator', entityId: id,
       changes: { record: { before: deletedIndicator || null, after: null } }
     });
-    writeDb(db);
+    await writeDb(db);
     return sendJson(res, 200, { ok: true });
   }
 
@@ -776,7 +831,7 @@ async function handleApi(req, res, pathname) {
           entityType: 'markdown', entityId: existing.id,
           changes: changedFields(beforeDoc, existing, ['title', 'dimensionCode', 'groupName', 'content'])
         });
-        writeDb(db);
+        await writeDb(db);
         return sendJson(res, 200, { doc: existing });
       }
     }
@@ -796,7 +851,7 @@ async function handleApi(req, res, pathname) {
       entityType: 'markdown', entityId: doc.id,
       changes: { record: { before: null, after: doc } }
     });
-    writeDb(db);
+    await writeDb(db);
     return sendJson(res, 201, { doc });
   }
 
@@ -815,7 +870,7 @@ async function handleApi(req, res, pathname) {
     addAuditLog(db, user.username, 'DELETE_MARKDOWN', `ลบเอกสาร Markdown: ${doc.title}`, {
       entityType: 'markdown', entityId: id, changes: { record: { before: doc, after: null } }
     });
-    writeDb(db);
+    await writeDb(db);
     return sendJson(res, 200, { ok: true });
   }
 
@@ -866,7 +921,7 @@ async function handleApi(req, res, pathname) {
       targetRole: 'admin',
       createdBy: user.fullName
     });
-    writeDb(db);
+    await writeDb(db);
     return sendJson(res, 201, { user: sanitizeUser(newUser) });
   }
 
@@ -900,7 +955,7 @@ async function handleApi(req, res, pathname) {
       entityType: 'user', entityId: id,
       changes: userChanges
     });
-    writeDb(db);
+    await writeDb(db);
     return sendJson(res, 200, { user: sanitizeUser(target) });
   }
 
@@ -916,13 +971,27 @@ async function handleApi(req, res, pathname) {
     addAuditLog(db, user.username, 'DELETE_USER', `ลบบัญชี ${id}`, {
       entityType: 'user', entityId: id, changes: { record: { before: sanitizeUser(deletedUser), after: null } }
     });
-    writeDb(db);
+    await writeDb(db);
     return sendJson(res, 200, { ok: true });
   }
 
 
   if (pathname === '/api/admin/db-snapshots' && method === 'GET') {
     if (!user || user.role !== 'admin') return sendJson(res, 403, { error: 'เฉพาะ Admin เท่านั้น' });
+    if (USE_POSTGRES) {
+      const rows = await postgresStore.listSnapshots();
+      const snapshots = rows.map((row) => {
+        const candidate = row.payload;
+        const valid = Boolean(candidate && Array.isArray(candidate.users) && Array.isArray(candidate.dimensions) &&
+          Array.isArray(candidate.groups) && Array.isArray(candidate.indicators) && Array.isArray(candidate.markdownDocs) &&
+          candidate.users.some((u) => u.role === 'admin' && u.active !== false));
+        return { id: row.id, type: row.snapshot_type, pinned: row.pinned, createdAt: row.created_at,
+          sizeBytes: Number(row.size_bytes), valid, counts: valid ? { users: candidate.users.length,
+            dimensions: candidate.dimensions.length, groups: candidate.groups.length,
+            indicators: candidate.indicators.length, markdownDocs: candidate.markdownDocs.length } : null };
+      });
+      return sendJson(res, 200, { snapshots });
+    }
     const snapshotDir = path.join(BACKUP_DIR, 'db-snapshots');
     if (!fs.existsSync(snapshotDir)) return sendJson(res, 200, { snapshots: [] });
     const snapshots = fs.readdirSync(snapshotDir)
@@ -960,10 +1029,24 @@ async function handleApi(req, res, pathname) {
 
   if (pathname === '/api/admin/db-snapshots' && method === 'POST') {
     if (!user || user.role !== 'admin') return sendJson(res, 403, { error: 'เฉพาะ Admin เท่านั้น' });
+    if (USE_POSTGRES) {
+      const stamp = new Date().toISOString().replace(/[:.]/g, '-') + '-' + crypto.randomUUID();
+      try {
+        const snapshot = await postgresStore.createSnapshot('db-manual-' + stamp + '.json', undefined,
+          { type: 'manual', expectedVersion: db.__storeVersion });
+        return sendJson(res, 201, { ok: true, snapshot: {
+          id: snapshot.id, type: snapshot.snapshot_type, pinned: snapshot.pinned,
+          createdAt: snapshot.created_at, sizeBytes: Number(snapshot.size_bytes)
+        } });
+      } catch (err) {
+        if (err?.code === 'STATE_VERSION_CONFLICT' || err?.code === 'COMMIT_OUTCOME_UNKNOWN') return sendStoreError(res, err);
+        return sendJson(res, 500, { error: 'สร้างไฟล์สำรองไม่สำเร็จ' });
+      }
+    }
     if (!fs.existsSync(DB_PATH)) return sendJson(res, 404, { error: 'ไม่พบฐานข้อมูลปัจจุบัน' });
     const snapshotDir = path.join(BACKUP_DIR, 'db-snapshots');
     fs.mkdirSync(snapshotDir, { recursive: true });
-    const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+    const stamp = new Date().toISOString().replace(/[:.]/g, '-') + '-' + crypto.randomUUID();
     const snapshotId = 'db-manual-' + stamp + '.json';
     const snapshotPath = path.join(snapshotDir, snapshotId);
     try {
@@ -975,6 +1058,27 @@ async function handleApi(req, res, pathname) {
       });
     } catch (err) {
       return sendJson(res, 500, { error: 'สร้างไฟล์สำรองไม่สำเร็จ: ' + err.message });
+    }
+  }
+
+  const snapshotPinMatch = pathname.match(/^\/api\/admin\/db-snapshots\/([^/]+)\/pin$/);
+  if (snapshotPinMatch && method === 'POST') {
+    if (!user || user.role !== 'admin') return sendJson(res, 403, { error: 'เฉพาะ Admin เท่านั้น' });
+    if (!USE_POSTGRES) return sendJson(res, 409, { error: 'การ Pin Snapshot รองรับเฉพาะโหมด PostgreSQL' });
+    const body = await parseBody(req);
+    if (typeof body.pinned !== 'boolean') {
+      return sendJson(res, 400, { error: 'ต้องระบุ pinned เป็น true หรือ false' });
+    }
+    const snapshotId = decodeURIComponent(snapshotPinMatch[1]);
+    if (!/^db-[A-Za-z0-9._-]+\.json$/.test(snapshotId)) {
+      return sendJson(res, 400, { error: 'รหัส Snapshot ไม่ถูกต้อง' });
+    }
+    try {
+      const result = await postgresStore.setSnapshotPinned(snapshotId, body.pinned);
+      if (!result) return sendJson(res, 404, { error: 'ไม่พบ Snapshot ที่ต้องการเปลี่ยนสถานะ Pin' });
+      return sendJson(res, 200, { ok: true, snapshot: { id: result.id, pinned: result.pinned } });
+    } catch (err) {
+      return sendStoreError(res, err);
     }
   }
 
@@ -991,6 +1095,29 @@ async function handleApi(req, res, pathname) {
     const snapshotId = String(body.snapshotId || '');
     if (!/^db-[A-Za-z0-9._-]+\.json$/.test(snapshotId)) {
       return sendJson(res, 400, { error: 'ชื่อไฟล์สำรองไม่ถูกต้อง' });
+    }
+    if (USE_POSTGRES) {
+      const candidate = await postgresStore.getSnapshot(snapshotId);
+      const valid = candidate && typeof candidate === 'object' && Array.isArray(candidate.users) &&
+        Array.isArray(candidate.dimensions) && Array.isArray(candidate.groups) &&
+        Array.isArray(candidate.indicators) && Array.isArray(candidate.markdownDocs);
+      if (!valid) return sendJson(res, 400, { error: 'โครงสร้างไฟล์สำรองไม่ถูกต้อง จึงไม่สามารถกู้คืนได้' });
+      if (!candidate.users.some((u) => u.id === user.id && u.role === 'admin' && u.active !== false)) {
+        return sendJson(res, 400, { error: 'ไฟล์สำรองนี้ไม่มีบัญชี Admin ที่กำลังใช้งาน จึงป้องกันไม่ให้กู้คืนเพื่อไม่ให้ล็อกอินถูกตัดสิทธิ์' });
+      }
+      const emergencyId = 'db-before-restore-' + new Date().toISOString().replace(/[:.]/g, '-') + '-' + crypto.randomUUID() + '.json';
+      const restoredAt = new Date().toISOString();
+      candidate.meta = { ...(candidate.meta || {}), updatedAt: restoredAt };
+      addAuditLog(candidate, user.username, 'RESTORE_DATABASE', 'กู้คืนฐานข้อมูลจากไฟล์สำรอง ' + snapshotId, {
+        entityType: 'database', entityId: 'db', changes: { restore: { before: 'ฐานข้อมูลก่อนกู้คืน', after: snapshotId } }
+      });
+      try {
+        const restored = await postgresStore.restoreSnapshot(snapshotId, db.__storeVersion, emergencyId, { payloadOverride: candidate });
+        db.__storeVersion = restored.version;
+        return sendJson(res, 200, { ok: true, restoredFrom: snapshotId, emergencyBackupId: emergencyId, restoredAt,
+          counts: { users: candidate.users.length, dimensions: candidate.dimensions.length, groups: candidate.groups.length,
+            indicators: candidate.indicators.length, markdownDocs: candidate.markdownDocs.length } });
+      } catch (err) { return sendStoreError(res, err); }
     }
     const snapshotDir = path.join(BACKUP_DIR, 'db-snapshots');
     const snapshotPath = path.resolve(snapshotDir, snapshotId);
@@ -1014,7 +1141,7 @@ async function handleApi(req, res, pathname) {
       return sendJson(res, 400, { error: 'ไฟล์สำรองนี้ไม่มีบัญชี Admin ที่กำลังใช้งาน จึงป้องกันไม่ให้กู้คืนเพื่อไม่ให้ล็อกอินถูกตัดสิทธิ์' });
     }
 
-    const snapshotStamp = new Date().toISOString().replace(/[:.]/g, '-');
+    const snapshotStamp = new Date().toISOString().replace(/[:.]/g, '-') + '-' + crypto.randomUUID();
     const emergencyId = 'db-before-restore-' + snapshotStamp + '.json';
     const emergencyPath = path.join(snapshotDir, emergencyId);
     const tempPath = DB_PATH + '.' + process.pid + '.restore.tmp';
@@ -1119,7 +1246,7 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (req.method === 'GET' && pathname === '/api/events') {
-      const eventDb = readDb();
+      const eventDb = await readDb();
       const eventUser = getAuthUser(req, eventDb);
       if (!eventUser) {
         sendJson(res, 401, { error: 'กรุณาเข้าสู่ระบบก่อนรับการแจ้งเตือน' });
@@ -1163,7 +1290,7 @@ const server = http.createServer(async (req, res) => {
           !pathname.startsWith('/api/auth/') &&
           !pathname.startsWith('/api/notifications')
         ) {
-          const actorDb = readDb();
+          const actorDb = await readDb();
           const actor = getAuthUser(req, actorDb);
           if (actor) {
             broadcastLiveDataChanged({
@@ -1182,11 +1309,28 @@ const server = http.createServer(async (req, res) => {
     }
   } catch (err) {
     console.error('Request error:', err);
-    sendJson(res, 500, { error: err.message || 'Internal Server Error' });
+    if (!res.headersSent && !res.writableEnded) sendStoreError(res, err);
   }
 });
 
-ensureDb();
-server.listen(PORT, () => {
-  console.log(`PMQA Category 7 System running at http://localhost:${PORT}`);
+async function startServer() {
+  if (USE_POSTGRES) {
+    if (!process.env.DATABASE_URL) {
+      throw new Error('DATABASE_URL is required when PMQA_DATABASE_MODE=postgres; HTTP server was not started.');
+    }
+    const state = await postgresStore.initialize(process.env.DATABASE_URL);
+    if (!state) {
+      await postgresStore.close();
+      throw new Error('PostgreSQL has no application state. Run "npm run db:migrate-json -- --dry-run" and then the explicit "--confirm" migration command before starting the server.');
+    }
+  } else {
+    if (IS_PRODUCTION) throw new Error('JSON mode is not permitted in production.');
+    ensureDb();
+  }
+  server.listen(PORT, () => console.log(`PMQA Category 7 System running at http://localhost:${PORT} (database: ${DATABASE_MODE})`));
+}
+
+startServer().catch((error) => {
+  console.error('Startup failed:', error.message);
+  process.exitCode = 1;
 });

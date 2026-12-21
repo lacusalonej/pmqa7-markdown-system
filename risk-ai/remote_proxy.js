@@ -99,7 +99,7 @@ async function handleRemoteAi(context) {
 
     if (remoteResponse.ok && pathname === '/api/risk-ai/exclusions' && method === 'PUT' && addAuditLog) {
       addAuditLog(user.username, 'UPDATE_RISK_AI_EXCLUSIONS', 'ปรับรายการยกเว้นไฟล์ Excel ' + Number(result.count || 0) + ' รายการ');
-      if (writeDb) writeDb();
+      if (writeDb) await writeDb();
     }
     if (remoteResponse.ok && pathname === '/api/risk-ai/import' && addAuditLog) {
       addAuditLog(
@@ -109,7 +109,7 @@ async function handleRemoteAi(context) {
           Number(result.importedFiles || 0) + ' ไฟล์ (' +
           Number(result.documentsAdded || 0) + ' เอกสาร)'
       );
-      if (writeDb) writeDb();
+      if (writeDb) await writeDb();
     }
 
     sendJson(res, remoteResponse.status, result);

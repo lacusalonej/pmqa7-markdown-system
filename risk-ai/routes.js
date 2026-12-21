@@ -466,7 +466,7 @@ async function handle(context) {
       throw err;
     }
     if (addAuditLog) addAuditLog(user.username, 'UPDATE_RISK_AI_EXCLUSIONS', 'ปรับรายการยกเว้นไฟล์ Excel ' + clean.length + ' รายการ');
-    if (writeDb) writeDb();
+    if (writeDb) await writeDb();
     sendJson(res, 200, { ok: true, count: clean.length, entries: clean, version: getExclusionsVersion(fileContent) });
     return true;
   }
@@ -489,7 +489,7 @@ async function handle(context) {
     if (addAuditLog) {
       addAuditLog(user.username, 'IMPORT_RISK_AI_XLSX', 'นำเข้าไฟล์ Excel สำหรับฐานความรู้ความเสี่ยง ' + result.importedFiles + ' ไฟล์ (' + result.documentsAdded + ' เอกสาร)');
     }
-    if (writeDb) writeDb();
+    if (writeDb) await writeDb();
     sendJson(res, 200, result);
     return true;
   }
