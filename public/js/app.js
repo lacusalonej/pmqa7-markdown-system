@@ -591,6 +591,18 @@ function buildExampleSheetHtml(ind, dim, grp) {
         <th>ชื่อตัวชี้วัด</th>
         <td><strong>${esc(ind.name)}</strong>${ind.mandatoryNote ? `<div class="form-hint">${esc(ind.mandatoryNote)}</div>` : ''}</td>
       </tr>
+      ${grp && grp.description ? `
+      <tr>
+        <th>คำอธิบายกลุ่มตัววัด</th>
+        <td style="white-space:pre-line;">${esc(grp.description)}${grp.descriptionNote ? `<div class="form-hint">${esc(grp.descriptionNote)}</div>` : ''}</td>
+      </tr>
+      ` : ''}
+      ${grp && grp.objective ? `
+      <tr>
+        <th>วัตถุประสงค์ของกลุ่มตัววัด</th>
+        <td style="white-space:pre-line;">${esc(grp.objective)}</td>
+      </tr>
+      ` : ''}
       <tr>
         <th>คำนิยาม</th>
         <td style="white-space:pre-line;">${esc(ind.definition || '-')}</td>
