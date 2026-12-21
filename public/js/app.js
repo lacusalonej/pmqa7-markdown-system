@@ -591,18 +591,6 @@ function buildExampleSheetHtml(ind, dim, grp) {
         <th>ชื่อตัวชี้วัด</th>
         <td><strong>${esc(ind.name)}</strong>${ind.mandatoryNote ? `<div class="form-hint">${esc(ind.mandatoryNote)}</div>` : ''}</td>
       </tr>
-      ${grp && grp.description ? `
-      <tr>
-        <th>คำอธิบายกลุ่มตัววัด</th>
-        <td style="white-space:pre-line;">${esc(grp.description)}${grp.descriptionNote ? `<div class="form-hint">${esc(grp.descriptionNote)}</div>` : ''}</td>
-      </tr>
-      ` : ''}
-      ${grp && grp.objective ? `
-      <tr>
-        <th>วัตถุประสงค์ของกลุ่มตัววัด</th>
-        <td style="white-space:pre-line;">${esc(grp.objective)}</td>
-      </tr>
-      ` : ''}
       <tr>
         <th>คำนิยาม</th>
         <td style="white-space:pre-line;">${esc(ind.definition || '-')}</td>
@@ -1744,6 +1732,29 @@ function renderBookmarkTablesSection() {
               <span class="bookmark-indicator-name">${esc(grp.name)}</span>
             </button>
           `).join('');
+          const groupGuidanceHtml = dimGroups
+            .filter((grp) => grp.description || grp.objective)
+            .map((grp) => `
+              <article class="bookmark-group-guidance-card">
+                <div class="bookmark-group-guidance-heading">
+                  <span class="bookmark-indicator-number">${esc(grp.code)}</span>
+                  <span>${esc(grp.name)}</span>
+                </div>
+                ${grp.description ? `
+                  <div class="bookmark-group-guidance-row">
+                    <div class="bookmark-group-guidance-label">คำอธิบาย</div>
+                    <p class="bookmark-group-guidance-text">${esc(grp.description)}</p>
+                    ${grp.descriptionNote ? `<p class="form-hint">${esc(grp.descriptionNote)}</p>` : ''}
+                  </div>
+                ` : ''}
+                ${grp.objective ? `
+                  <div class="bookmark-group-guidance-row">
+                    <div class="bookmark-group-guidance-label">วัตถุประสงค์</div>
+                    <p class="bookmark-group-guidance-text">${esc(grp.objective)}</p>
+                  </div>
+                ` : ''}
+              </article>
+            `).join('');
           return `
             <section class="bookmark-indicator-group" aria-label="กลุ่มตัวชี้วัดในมิติ ${esc(dim.code)}">
               <div class="bookmark-indicator-group-title">
@@ -1751,6 +1762,7 @@ function renderBookmarkTablesSection() {
                 <span class="badge badge-gray">${dimGroups.length} กลุ่ม</span>
               </div>
               <div class="bookmark-indicator-items">${groupLinks || '<span class="form-hint">ยังไม่มีกลุ่มตัวชี้วัดในมิตินี้</span>'}</div>
+              ${groupGuidanceHtml ? `<div class="bookmark-group-guidance-list">${groupGuidanceHtml}</div>` : ''}
             </section>
           `;
         }).join('')}

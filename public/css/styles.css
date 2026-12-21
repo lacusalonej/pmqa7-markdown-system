@@ -2770,6 +2770,54 @@ code {
   font-weight: 600;
 }
 
+/* Guidance copied from the PMQA 4.0 KPI guide, grouped under each Bookmark dimension. */
+.bookmark-group-guidance-list {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.bookmark-group-guidance-card {
+  min-width: 0;
+  padding: 13px 15px;
+  border: 1px solid var(--ef-border);
+  border-left: 3px solid var(--ef-gold);
+  border-radius: 8px;
+  background: var(--ef-surface);
+}
+
+.bookmark-group-guidance-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin-bottom: 10px;
+  color: var(--ef-navy);
+  font-size: 0.86rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.bookmark-group-guidance-row + .bookmark-group-guidance-row {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--ef-border);
+}
+
+.bookmark-group-guidance-label {
+  margin-bottom: 4px;
+  color: var(--ef-text-muted);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.bookmark-group-guidance-text {
+  margin: 0;
+  color: var(--ef-text);
+  font-size: 0.84rem;
+  line-height: 1.75;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
 .bookmark-dim-block {
   margin-bottom: 28px;
 }
