@@ -808,7 +808,7 @@ function renderScoreDonutChart(m) {
   const el = document.getElementById('chartScoreDonut');
   if (!el) return;
   const segments = [
-    { label: '470?500 (Significance)', value: m.count470, color: '#0B2044' },
+    { label: '470-500 (Significance)', value: m.count470, color: '#0B2044' },
     { label: '400–469 (Advance)', value: m.count400, color: '#174B87' },
     { label: '300–399 (Basic)', value: m.count300, color: '#C9A45C' },
     { label: '100–299 (ต้องพัฒนา)', value: m.countLowPos, color: '#D9822B' },
@@ -1028,7 +1028,7 @@ function renderIndicatorStatusSection(m) {
     if (pill) pill.textContent = 'ข้อมูลเผยแพร่สาธารณะ';
     if (desc) desc.textContent = 'แสดงจำนวนตัวชี้วัดจริงแยกตามระดับคะแนน PMQA (คะแนนเต็ม 500)';
     tiles = [
-      { label: '470?500 (Significance)', value: m.count470, tone: 'success' },
+      { label: '470-500 (Significance)', value: m.count470, tone: 'success' },
       { label: '400–469 (Advance)', value: m.count400, tone: 'info' },
       { label: '300–399 (Basic)', value: m.count300, tone: 'warning' },
       { label: '100–299 (ต้องพัฒนา)', value: m.countLowPos, tone: 'orange' },
