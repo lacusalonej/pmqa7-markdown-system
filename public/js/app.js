@@ -5,6 +5,34 @@ window.PMQA = {
   data: null,
   currentView: 'home',
   notifFilter: 'all',
+  compareMode: 'score',
+  attentionTab: 'zero',
+  activityMode: 'all',
+  dashboardLogs: null,
+  dashboardLogsForUserId: null,
+  dashboardLogsLoading: false,
+  bookmarkDimFilter: 'all',
+  lastFocusedEl: null,
+  icons: {
+    layers: '<svg class="ef-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>',
+    folder: '<svg class="ef-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg>',
+    target: '<svg class="ef-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>',
+    trend: '<svg class="ef-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>',
+    lock: '<svg class="ef-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>',
+    logout: '<svg class="ef-icon ef-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>',
+    login: '<svg class="ef-icon ef-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg>',
+    check: '<svg class="ef-icon ef-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>',
+    alert: '<svg class="ef-icon ef-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9v4m0 4h.01"/><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>',
+    edit: '<svg class="ef-icon ef-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+    bell: '<svg class="ef-icon ef-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>',
+    user: '<svg class="ef-icon ef-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>',
+    database: '<svg class="ef-icon ef-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/><path d="M4 12c0 1.66 3.58 3 8 3s8-1.34 8-3"/></svg>',
+    download: '<svg class="ef-icon ef-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>',
+    eye: '<svg class="ef-icon ef-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>',
+    shield: '<svg class="ef-icon ef-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3Z"/></svg>',
+    inbox: '<svg class="ef-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>',
+    arrowUp: '<svg class="ef-icon ef-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>'
+  },
   api: async function (url, options = {}) {
     const res = await fetch(url, {
       credentials: 'same-origin',
@@ -28,6 +56,13 @@ window.PMQA = {
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;')
       .replace(/'/g, '&#39;');
+  },
+  getInitials: function (name) {
+    const clean = String(name || '').replace(/\(.*?\)/g, '').trim();
+    const parts = clean.split(/\s+/).filter(Boolean);
+    if (!parts.length) return 'PM';
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+    return (parts[0].charAt(0) + parts[1].charAt(0)).toUpperCase();
   },
   formatDate: function (iso) {
     if (!iso) return '-';
@@ -56,21 +91,31 @@ window.PMQA = {
   getStatusBadge: function (status) {
     switch (status) {
       case 'approved':
-        return '<span class="badge badge-emerald">✓ อนุมัติแล้ว</span>';
+        return '<span class="badge badge-emerald">อนุมัติแล้ว</span>';
       case 'needs_revision':
-        return '<span class="badge badge-rose">⚠ ต้องปรับปรุง</span>';
+        return '<span class="badge badge-rose">ต้องปรับปรุง</span>';
       case 'pending_review':
-        return '<span class="badge badge-amber">⏳ รอตรวจสอบ</span>';
+        return '<span class="badge badge-amber">รอตรวจสอบ</span>';
       default:
         return '<span class="badge badge-gray">ฉบับร่าง</span>';
     }
   }
 };
 
+const VIEW_META = {
+  home: { breadcrumb: 'ภาพรวมผู้บริหาร', title: 'ภาพรวมผลการดำเนินงาน PMQA หมวด 7' },
+  examples: { breadcrumb: 'ฐานข้อมูลตัวชี้วัด', title: 'ฐานข้อมูลและรายงานสรุปตัวชี้วัด' },
+  markdown: { breadcrumb: 'ฟอร์ม Markdown & AI', title: 'แบบฟอร์ม Markdown และวิเคราะห์ความเสี่ยง AI' },
+  admin: { breadcrumb: 'ระบบ Admin หลังบ้าน', title: 'บริหารจัดการระบบ PMQA7' }
+};
+
+/* ---------- Utility UI Controls ---------- */
 function showToast(msg, type = 'info') {
   const container = document.getElementById('toastContainer');
+  if (!container) return;
   const el = document.createElement('div');
   el.className = `toast toast-${type}`;
+  el.setAttribute('role', type === 'error' ? 'alert' : 'status');
   el.textContent = msg;
   container.appendChild(el);
   setTimeout(() => {
@@ -80,12 +125,48 @@ function showToast(msg, type = 'info') {
 
 function openModal(id) {
   const el = document.getElementById(id);
-  if (el) el.classList.add('open');
+  if (!el) return;
+  window.PMQA.lastFocusedEl = document.activeElement;
+  el.classList.add('open');
+  const firstInput = el.querySelector('input:not([type="hidden"]), select, textarea, button.btn-primary, button.modal-close');
+  if (firstInput) setTimeout(() => firstInput.focus({ preventScroll: true }), 40);
 }
 
 function closeModal(id) {
   const el = document.getElementById(id);
-  if (el) el.classList.remove('open');
+  if (!el) return;
+  el.classList.remove('open');
+  if (window.PMQA.lastFocusedEl && typeof window.PMQA.lastFocusedEl.focus === 'function') {
+    try { window.PMQA.lastFocusedEl.focus({ preventScroll: true }); } catch {}
+    window.PMQA.lastFocusedEl = null;
+  }
+}
+
+function setMobileSidebarOpen(open) {
+  const sidebar = document.getElementById('appSidebar');
+  const backdrop = document.getElementById('sidebarBackdrop');
+  const menuBtn = document.getElementById('mobileMenuBtn');
+  if (!sidebar || !backdrop) return;
+  sidebar.classList.toggle('mobile-open', open);
+  backdrop.classList.toggle('open', open);
+  if (menuBtn) menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+
+function applySidebarCollapsed(collapsed) {
+  const shell = document.getElementById('appShell');
+  const btn = document.getElementById('sidebarCollapseBtn');
+  if (!shell) return;
+  shell.classList.toggle('sidebar-collapsed', Boolean(collapsed));
+  localStorage.setItem('pmqa_sidebar_collapsed', collapsed ? '1' : '0');
+  if (btn) btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+}
+
+function updateTopbarMeta(viewName) {
+  const info = VIEW_META[viewName] || VIEW_META.home;
+  const bc = document.getElementById('topbarBreadcrumb');
+  const title = document.getElementById('topbarPageTitle');
+  if (bc) bc.textContent = info.breadcrumb;
+  if (title) title.textContent = info.title;
 }
 
 function switchView(viewName) {
@@ -97,22 +178,34 @@ function switchView(viewName) {
   }
   window.PMQA.currentView = viewName;
   document.querySelectorAll('.nav-tab').forEach((btn) => {
-    btn.classList.toggle('active', btn.dataset.view === viewName);
+    const active = btn.dataset.view === viewName;
+    btn.classList.toggle('active', active);
+    if (active) btn.setAttribute('aria-current', 'page');
+    else btn.removeAttribute('aria-current');
   });
   document.querySelectorAll('.view-section').forEach((sec) => {
     sec.classList.toggle('active', sec.id === `view-${viewName}`);
   });
+  updateTopbarMeta(viewName);
+  setMobileSidebarOpen(false);
+  efHideChartTip();
+
   if (viewName === 'admin' && typeof renderAdminView === 'function') {
     renderAdminView();
   }
   if (viewName === 'markdown' && typeof renderRiskAiView === 'function') {
     renderRiskAiView();
   }
+  if (viewName === 'home') {
+    ensureDashboardAuditLogs();
+  }
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function applyFontSize(size) {
-  const px = Number(size) || 17;
+  const allowed = [15, 16, 17, 18, 19, 20, 21];
+  const parsed = Number(size);
+  const px = allowed.includes(parsed) ? parsed : 16;
   document.documentElement.style.setProperty('--base-font-size', `${px}px`);
   localStorage.setItem('pmqa_font_size', String(px));
   document.querySelectorAll('.font-btn').forEach((btn) => {
@@ -120,13 +213,81 @@ function applyFontSize(size) {
   });
 }
 
+/* ---------- Chart Floating Tooltip Helpers ---------- */
+function efShowChartTip(event, htmlContent) {
+  const tip = document.getElementById('efChartTooltip');
+  if (!tip) return;
+  tip.innerHTML = htmlContent;
+  tip.classList.add('visible');
+  tip.setAttribute('aria-hidden', 'false');
+  efMoveChartTip(event);
+}
+
+function efMoveChartTip(event) {
+  const tip = document.getElementById('efChartTooltip');
+  if (!tip || !tip.classList.contains('visible')) return;
+  let clientX = 0;
+  let clientY = 0;
+  if (event && typeof event.clientX === 'number') {
+    clientX = event.clientX;
+    clientY = event.clientY;
+  } else if (event && event.target && typeof event.target.getBoundingClientRect === 'function') {
+    const rect = event.target.getBoundingClientRect();
+    clientX = rect.left + rect.width / 2;
+    clientY = rect.top;
+  }
+  const pad = 12;
+  const w = tip.offsetWidth || 200;
+  const h = tip.offsetHeight || 60;
+  let left = clientX + 14;
+  let top = clientY - h - 10;
+  if (left + w + pad > window.innerWidth) left = clientX - w - 14;
+  if (left < pad) left = pad;
+  if (top < pad) top = clientY + 18;
+  tip.style.left = `${left}px`;
+  tip.style.top = `${top}px`;
+}
+
+function efHideChartTip() {
+  const tip = document.getElementById('efChartTooltip');
+  if (!tip) return;
+  tip.classList.remove('visible');
+  tip.setAttribute('aria-hidden', 'true');
+}
+
+/* ---------- Data Bootstrap & Live Events ---------- */
 async function refreshBootstrap() {
+  const prevUserId = window.PMQA.data?.user?.id || null;
   const data = await window.PMQA.api('/api/bootstrap');
   window.PMQA.data = data;
+  if ((data.user?.id || null) !== prevUserId) {
+    window.PMQA.dashboardLogs = null;
+    window.PMQA.dashboardLogsForUserId = null;
+  }
   if (data.user) connectLiveEvents();
   else disconnectLiveEvents();
   renderAll();
+  ensureDashboardAuditLogs();
+}
 
+async function ensureDashboardAuditLogs() {
+  const user = window.PMQA.data?.user;
+  if (!user || user.role !== 'admin') return;
+  if (window.PMQA.dashboardLogsLoading) return;
+  if (window.PMQA.dashboardLogs && window.PMQA.dashboardLogsForUserId === user.id) return;
+  window.PMQA.dashboardLogsLoading = true;
+  try {
+    const res = await window.PMQA.api('/api/admin/audit-logs');
+    window.PMQA.dashboardLogs = res.logs || [];
+    window.PMQA.dashboardLogsForUserId = user.id;
+    renderRecentActivity();
+  } catch {
+    window.PMQA.dashboardLogs = [];
+    window.PMQA.dashboardLogsForUserId = user.id;
+    renderRecentActivity();
+  } finally {
+    window.PMQA.dashboardLogsLoading = false;
+  }
 }
 
 function connectLiveEvents() {
@@ -157,6 +318,11 @@ function disconnectLiveEvents() {
 }
 
 function renderAll() {
+  const fiscalYear = window.PMQA.data?.meta?.fiscalYear || '2569';
+  const fyEl = document.getElementById('topbarFiscalYear');
+  if (fyEl) fyEl.textContent = `ปีงบประมาณ ${fiscalYear}`;
+  updateTopbarMeta(window.PMQA.currentView);
+
   renderAuthHeader();
   renderNotifications();
   renderHomeView();
@@ -180,7 +346,10 @@ function applyRoleNavigation() {
     tab.hidden = !canAccessAdminViews;
   });
 
-  // Hide the homepage shortcut that opens the Markdown editor for Editor accounts.
+  const adminGroupLabel = document.getElementById('adminNavGroupLabel');
+  if (adminGroupLabel) adminGroupLabel.hidden = !canAccessAdminViews;
+
+  // Hide shortcuts that open the Markdown editor for non-Admin accounts.
   document.querySelectorAll('button[onclick]').forEach((button) => {
     const action = button.getAttribute('onclick') || '';
     if (action.includes("switchView('markdown')")) button.hidden = !canAccessAdminViews;
@@ -191,42 +360,92 @@ function applyRoleNavigation() {
   }
 }
 
+async function handleLogout() {
+  try {
+    await window.PMQA.api('/api/auth/logout', { method: 'POST' });
+    showToast('ออกจากระบบเรียบร้อยแล้ว', 'info');
+    await refreshBootstrap();
+  } catch (err) {
+    showToast(err.message, 'error');
+  }
+}
+
 function renderAuthHeader() {
   const slot = document.getElementById('authHeaderSlot');
+  const sidebarSlot = document.getElementById('sidebarUserSlot');
   const user = window.PMQA.data?.user;
-  const adminTab = document.getElementById('adminNavTab');
+  const esc = window.PMQA.escapeHtml;
   applyRoleNavigation();
-  if (!user) {
-    slot.innerHTML = `
-      <button type="button" class="btn btn-gold btn-sm" id="openLoginModalBtn">
-        🔐 เข้าสู่ระบบ
-      </button>
-    `;
-    document.getElementById('openLoginModalBtn').addEventListener('click', () => openModal('loginModal'));
-    if (adminTab) adminTab.innerHTML = '<span>🛡️ ระบบ Admin หลังบ้าน</span>';
-    return;
-  }
 
   const roleLabels = {
     admin: 'ผู้ดูแลระบบ (Admin)',
     editor: 'ผู้ประสานงาน (Editor)'
   };
-  slot.innerHTML = `
-    <div style="display:flex;align-items:center;gap:10px;background:rgba(255,255,255,0.12);padding:6px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.2);">
-      <div style="text-align:right;line-height:1.25;">
-        <div style="font-size:0.88rem;font-weight:700;">${window.PMQA.escapeHtml(user.fullName)}</div>
-        <div style="font-size:0.76rem;color:#fde68a;">${roleLabels[user.role] || user.role}</div>
+
+  if (!user) {
+    if (slot) {
+      slot.innerHTML = `
+        <button type="button" class="btn btn-primary btn-sm" id="openLoginModalBtn">
+          ${window.PMQA.icons.login}
+          <span>เข้าสู่ระบบ</span>
+        </button>
+      `;
+      document.getElementById('openLoginModalBtn').addEventListener('click', () => openModal('loginModal'));
+    }
+    if (sidebarSlot) {
+      sidebarSlot.innerHTML = `
+        <div class="sidebar-user-card">
+          <div class="sidebar-guest-note">โหมดผู้เยี่ยมชม • เข้าสู่ระบบเพื่อจัดการข้อมูล</div>
+          <button type="button" class="btn btn-gold btn-sm sidebar-login-btn" id="sidebarLoginBtn" style="width:100%;" title="เข้าสู่ระบบ">
+            ${window.PMQA.icons.login}
+            <span class="sidebar-btn-label">เข้าสู่ระบบ</span>
+          </button>
+        </div>
+      `;
+      document.getElementById('sidebarLoginBtn').addEventListener('click', () => {
+        setMobileSidebarOpen(false);
+        openModal('loginModal');
+      });
+    }
+    return;
+  }
+
+  const initials = esc(window.PMQA.getInitials(user.fullName || user.username));
+  const roleLabel = roleLabels[user.role] || user.role;
+
+  if (slot) {
+    slot.innerHTML = `
+      <div class="header-user-chip" title="${esc(user.fullName)} — ${esc(roleLabel)}">
+        <span class="user-avatar user-avatar-sm" aria-hidden="true">${initials}</span>
+        <div class="header-user-meta">
+          <div class="header-user-name">${esc(user.fullName)}</div>
+          <div class="header-user-role">${esc(roleLabel)}</div>
+        </div>
       </div>
-      <button type="button" class="btn btn-sm btn-ghost-light" id="logoutBtn">ออกจากระบบ</button>
-    </div>
-  `;
-  document.getElementById('logoutBtn').addEventListener('click', async () => {
-    await window.PMQA.api('/api/auth/logout', { method: 'POST' });
-    showToast('ออกจากระบบเรียบร้อยแล้ว', 'info');
-    await refreshBootstrap();
-  });
+    `;
+  }
+
+  if (sidebarSlot) {
+    sidebarSlot.innerHTML = `
+      <div class="sidebar-user-card">
+        <div class="sidebar-user-row">
+          <span class="user-avatar" aria-hidden="true">${initials}</span>
+          <div class="sidebar-user-meta">
+            <div class="sidebar-user-name" title="${esc(user.fullName)}">${esc(user.fullName)}</div>
+            <div class="sidebar-user-role">${esc(roleLabel)}</div>
+          </div>
+        </div>
+        <button type="button" class="btn sidebar-logout-btn" id="logoutBtn" title="ออกจากระบบ">
+          ${window.PMQA.icons.logout}
+          <span class="sidebar-btn-label">ออกจากระบบ</span>
+        </button>
+      </div>
+    `;
+    document.getElementById('logoutBtn').addEventListener('click', handleLogout);
+  }
 }
 
+/* ---------- Notifications ---------- */
 function renderNotifications() {
   const notifications = window.PMQA.data?.notifications || [];
   const user = window.PMQA.data?.user;
@@ -235,16 +454,25 @@ function renderNotifications() {
     : notifications.length;
 
   const badge = document.getElementById('notifCountBadge');
-  badge.textContent = String(unreadCount);
-  badge.classList.toggle('hidden', unreadCount === 0);
+  if (badge) {
+    badge.textContent = String(unreadCount);
+    badge.classList.toggle('hidden', unreadCount === 0);
+  }
 
   const listEl = document.getElementById('notifList');
+  if (!listEl) return;
   const filtered = window.PMQA.notifFilter === 'unread' && user
     ? notifications.filter((n) => !n.isRead)
     : notifications;
 
   if (!filtered.length) {
-    listEl.innerHTML = '<div style="text-align:center;padding:30px;color:var(--text-muted);">ไม่มีรายการแจ้งเตือน</div>';
+    listEl.innerHTML = `
+      <div class="empty-state" style="margin:8px;">
+        <div class="empty-state-icon">${window.PMQA.icons.bell}</div>
+        <h4>ไม่มีรายการแจ้งเตือน</h4>
+        <p>${user ? 'ยังไม่มีรายการแจ้งเตือนใหม่ในขณะนี้' : 'กรุณาเข้าสู่ระบบเพื่อดูการแจ้งเตือนภายใน'}</p>
+      </div>
+    `;
     return;
   }
 
@@ -272,9 +500,60 @@ async function markNotifRead(id) {
   }
 }
 
+/* ---------- Global Search ---------- */
+function renderGlobalSearchResults(query) {
+  const box = document.getElementById('globalSearchResults');
+  const input = document.getElementById('globalSearchInput');
+  if (!box || !input) return;
+  const q = String(query || '').trim().toLowerCase();
+  if (!q || !window.PMQA.data) {
+    box.hidden = true;
+    box.innerHTML = '';
+    input.setAttribute('aria-expanded', 'false');
+    return;
+  }
+
+  const user = window.PMQA.data.user;
+  const pool = (user && window.PMQA.data.indicators?.length)
+    ? window.PMQA.data.indicators
+    : (window.PMQA.data.homeIndicators || []);
+  const dims = window.PMQA.data.dimensions || [];
+
+  const matches = pool.filter((ind) => {
+    const dim = dims.find((d) => d.id === ind.dimensionId);
+    const hay = `${ind.number} ${ind.name} ${ind.agencyCode || ''} ${dim?.code || ''} ${dim?.shortTitle || ''}`.toLowerCase();
+    return hay.includes(q);
+  }).slice(0, 8);
+
+  if (!matches.length) {
+    box.innerHTML = '<div style="padding:12px;text-align:center;color:var(--ef-text-secondary);font-size:0.82rem;">ไม่พบตัวชี้วัดที่ตรงกับคำค้น</div>';
+    box.hidden = false;
+    input.setAttribute('aria-expanded', 'true');
+    return;
+  }
+
+  const esc = window.PMQA.escapeHtml;
+  box.innerHTML = matches.map((ind) => {
+    const dim = dims.find((d) => d.id === ind.dimensionId);
+    return `
+      <button type="button" class="search-result-item" role="option" data-search-ind-id="${esc(ind.id)}">
+        <span class="search-result-num">${esc(ind.number)}</span>
+        <span class="search-result-body">
+          <div class="search-result-name">${esc(ind.name)}</div>
+          <div class="search-result-meta">มิติ ${esc(dim?.code || '-')} • ${esc(ind.agencyCode || '-')} • ${esc(ind.score69 ?? '-')} คะแนน</div>
+        </span>
+      </button>
+    `;
+  }).join('');
+  box.hidden = false;
+  input.setAttribute('aria-expanded', 'true');
+}
+
+/* ---------- Shared Indicator Detail Sheet ---------- */
 function buildExampleSheetHtml(ind, dim, grp) {
   const esc = window.PMQA.escapeHtml;
   const tier = window.PMQA.getScoreTier(ind.score69);
+  const fiscalYear = window.PMQA.data?.meta?.fiscalYear || '2569';
   const coordsHtml = (ind.coordinators || []).map((c) => `
     <div style="margin-bottom:4px;">
       ${c.name ? `<strong>ชื่อ-นามสกุล:</strong> ${esc(c.name)} &nbsp;|&nbsp;` : ''}
@@ -286,17 +565,16 @@ function buildExampleSheetHtml(ind, dim, grp) {
 
   return `
     <div class="example-sheet-header">
-      <div>
-        <span class="badge badge-navy" style="margin-bottom:8px;">ฐานข้อมูลตัวชี้วัด หมวด 7 • ตัวชี้วัดที่ ${esc(ind.number)}</span>
-        <h4 style="margin:0;font-size:1.22rem;color:var(--navy-900);">${esc(ind.name)}</h4>
-        <div style="margin-top:6px;color:var(--text-muted);font-size:0.94rem;">
-          สำนักงานปลัดกระทรวงการคลัง ประจำปีงบประมาณ 2569
-        </div>
+      <div style="min-width:0;flex:1 1 280px;">
+        <span class="badge badge-navy">ฐานข้อมูลตัวชี้วัด หมวด 7 • ตัวชี้วัดที่ ${esc(ind.number)}</span>
+        <h4 class="example-sheet-title">${esc(ind.name)}</h4>
+        <div class="example-sheet-org">สำนักงานปลัดกระทรวงการคลัง ประจำปีงบประมาณ ${esc(fiscalYear)}</div>
       </div>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
         <span class="badge ${tier.cls}">${tier.label}</span>
         <button type="button" class="btn btn-sm btn-primary" onclick="downloadIndicatorFormXlsx('${esc(ind.id)}')">
-          ✏️ แก้ไขในฟอร์ม Markdown
+          ${window.PMQA.icons.download}
+          <span>ดาวน์โหลดฟอร์ม (.xlsx)</span>
         </button>
       </div>
     </div>
@@ -390,73 +668,736 @@ function buildExampleSheetHtml(ind, dim, grp) {
       </tr>
       <tr>
         <th>หน่วยงานรับผิดชอบ</th>
-        <td><span class="badge badge-navy">${esc(ind.agencyCode || '-')}</span></td>
+        <td><span class="badge badge-navy-soft">${esc(ind.agencyCode || '-')}</span></td>
       </tr>
     </table>
   `;
 }
 
-function renderHomeView() {
-  const { fieldDefinitions, dimensions, groups } = window.PMQA.data;
-  const indicators = window.PMQA.data.homeIndicators || window.PMQA.data.indicators || [];
-  const authorizedIndicators = window.PMQA.data.indicators || [];
-  const esc = window.PMQA.escapeHtml;
-  const sortedIndicators = [...indicators].sort((a, b) => Number(a.number) - Number(b.number));
-  const agencyCount = new Set(
-    indicators.map((i) => String(i.agencyCode || '').trim())
-      .filter((agency) => agency && agency !== 'ตัวชี้วัดบังคับในระบบ')
-  ).size;
+/* ---------- EXECUTIVE DASHBOARD (Real Data Analytics & SVG Charts) ---------- */
+function computeDashboardMetrics() {
+  const { dimensions = [], groups = [] } = window.PMQA.data || {};
+  const user = window.PMQA.data?.user;
+  const indicators = (user && window.PMQA.data?.indicators?.length)
+    ? window.PMQA.data.indicators
+    : (window.PMQA.data?.homeIndicators || window.PMQA.data?.indicators || []);
 
-  document.getElementById('navIndicatorCount').textContent = String(indicators.length);
-  document.getElementById('heroStatsGrid').innerHTML = `
-    <div class="stat-box">
-      <div class="stat-num">${indicators.length} ตัวชี้วัด</div>
-      <div class="stat-label">ฐานข้อมูลตัวชี้วัด ปีงบประมาณ 2569</div>
-    </div>
-    <div class="stat-box">
-      <div class="stat-num">${dimensions.length} มิติ</div>
-      <div class="stat-label">มิติ 7.1 – 7.6</div>
-    </div>
-    <div class="stat-box">
-      <div class="stat-num">${groups.length} กลุ่ม</div>
-      <div class="stat-label">กลุ่มตัวชี้วัดทั้งหมด</div>
-    </div>
-    <div class="stat-box">
-      <div class="stat-num">${agencyCount} หน่วยงาน</div>
-      <div class="stat-label">หน่วยงานรับผิดชอบ</div>
+  const totalInd = indicators.length;
+  const totalScore = indicators.reduce((s, i) => s + Number(i.score69 || 0), 0);
+  const avgScore = totalInd ? totalScore / totalInd : 0;
+  const avgPct = totalInd ? (avgScore / 500) * 100 : 0;
+
+  const agencySet = new Set(
+    indicators
+      .map((i) => String(i.agencyCode || '').trim())
+      .filter((a) => a && a !== 'ตัวชี้วัดบังคับในระบบ')
+  );
+
+  const count500 = indicators.filter((i) => Number(i.score69) === 500).length;
+  const count470 = indicators.filter((i) => Number(i.score69) >= 470 && Number(i.score69) <= 500).length;
+  const count400 = indicators.filter((i) => Number(i.score69) >= 400 && Number(i.score69) <= 469).length;
+  const count300 = indicators.filter((i) => Number(i.score69) >= 300 && Number(i.score69) <= 399).length;
+  const countLowPos = indicators.filter((i) => Number(i.score69) > 0 && Number(i.score69) < 300).length;
+  const countZero = indicators.filter((i) => Number(i.score69) === 0).length;
+  const countPass = indicators.filter((i) => Number(i.score69) >= 300).length;
+
+  const hasStatus = Boolean(user && indicators.some((i) => Boolean(i.status)));
+  const statusCounts = {
+    approved: indicators.filter((i) => i.status === 'approved').length,
+    pending_review: indicators.filter((i) => i.status === 'pending_review').length,
+    needs_revision: indicators.filter((i) => i.status === 'needs_revision').length,
+    draft: indicators.filter((i) => !['approved', 'pending_review', 'needs_revision'].includes(i.status)).length
+  };
+
+  const dimStats = dimensions.map((d) => {
+    const items = indicators.filter((i) => i.dimensionId === d.id);
+    const dAvg = items.length ? items.reduce((s, i) => s + Number(i.score69 || 0), 0) / items.length : 0;
+    return {
+      dim: d,
+      count: items.length,
+      avg: dAvg,
+      pct: (dAvg / 500) * 100,
+      max500: items.filter((i) => Number(i.score69) === 500).length,
+      zero: items.filter((i) => Number(i.score69) === 0).length,
+      pass300: items.filter((i) => Number(i.score69) >= 300).length,
+      below300: items.filter((i) => Number(i.score69) < 300).length,
+      approved: items.filter((i) => i.status === 'approved').length,
+      actionNeeded: items.filter((i) => i.status === 'needs_revision' || i.status === 'pending_review').length
+    };
+  });
+
+  return {
+    dimensions, groups, indicators, totalInd, totalScore, avgScore, avgPct,
+    agencyCount: agencySet.size,
+    count500, count470, count400, count300, countLowPos, countZero, countPass,
+    hasStatus, statusCounts, dimStats
+  };
+}
+
+function renderDimAvgBarChart(m) {
+  const el = document.getElementById('chartDimAvgBar');
+  if (!el) return;
+  if (!m.dimStats.length) {
+    el.innerHTML = '<div class="empty-state"><p>ไม่มีข้อมูลมิติสำหรับแสดงกราฟ</p></div>';
+    return;
+  }
+
+  const esc = window.PMQA.escapeHtml;
+  const W = 540, H = 250;
+  const pad = { top: 24, right: 20, bottom: 42, left: 44 };
+  const plotW = W - pad.left - pad.right;
+  const plotH = H - pad.top - pad.bottom;
+  const maxVal = 500;
+  const maxAvg = Math.max(...m.dimStats.map((d) => d.avg), 0);
+
+  const gridLines = [0, 100, 200, 300, 400, 500].map((val) => {
+    const y = pad.top + plotH - (val / maxVal) * plotH;
+    return `
+      <line x1="${pad.left}" y1="${y}" x2="${W - pad.right}" y2="${y}" stroke="#E3E8EF" stroke-width="1" />
+      <text x="${pad.left - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="#68758A" font-weight="500">${val}</text>
+    `;
+  }).join('');
+
+  const avgY = pad.top + plotH - (m.avgScore / maxVal) * plotH;
+  const slotW = plotW / m.dimStats.length;
+  const barW = Math.min(48, slotW * 0.56);
+
+  const bars = m.dimStats.map((d, idx) => {
+    const barH = Math.max(2, (d.avg / maxVal) * plotH);
+    const x = pad.left + slotW * idx + (slotW - barW) / 2;
+    const y = pad.top + plotH - barH;
+    const isTop = d.avg === maxAvg && maxAvg > 0;
+    const fill = isTop ? '#0B2044' : '#173D70';
+    const tip = esc(`<strong>มิติ ${d.dim.code} ${d.dim.shortTitle || ''}</strong>คะแนนเฉลี่ย: ${d.avg.toFixed(1)} / 500 (${d.pct.toFixed(1)}%)<br>เต็ม 500: ${d.max500} • 0 คะแนน: ${d.zero}`);
+    const safeDimId = esc(d.dim.id);
+    return `
+      <g class="chart-bar-interactive" tabindex="0" role="button" aria-label="มิติ ${esc(d.dim.code)} เฉลี่ย ${d.avg.toFixed(1)} คะแนน"
+         data-tip="${tip}"
+         onclick="handleChartDimClick('${safeDimId}')"
+         onmouseenter="efShowChartTip(event, this.dataset.tip)"
+         onmousemove="efMoveChartTip(event)"
+         onmouseleave="efHideChartTip()"
+         onfocus="efShowChartTip(event, this.dataset.tip)"
+         onblur="efHideChartTip()">
+        <rect x="${x}" y="${pad.top}" width="${barW}" height="${plotH}" rx="6" fill="#F3F5F9" opacity="0.65" />
+        <rect x="${x}" y="${y}" width="${barW}" height="${barH}" rx="6" fill="${fill}" />
+        ${isTop ? `<rect x="${x}" y="${y}" width="${barW}" height="5" rx="2.5" fill="#C9A45C" />` : ''}
+        <text x="${x + barW / 2}" y="${y - 7}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0B2044">${Math.round(d.avg)}</text>
+        <text x="${x + barW / 2}" y="${pad.top + plotH + 20}" text-anchor="middle" font-size="12" font-weight="700" fill="#18243A">${esc(d.dim.code)}</text>
+      </g>
+    `;
+  }).join('');
+
+  el.innerHTML = `
+    <svg class="chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="กราฟแท่งแสดงคะแนนเฉลี่ย PMQA แยกรายมิติ 7.1 ถึง 7.6">
+      ${gridLines}
+      ${bars}
+      <line x1="${pad.left}" y1="${avgY}" x2="${W - pad.right}" y2="${avgY}" stroke="#C9A45C" stroke-width="2" stroke-dasharray="6 4" />
+      <rect x="${W - pad.right - 92}" y="${Math.max(4, avgY - 21)}" width="92" height="17" rx="4" fill="#07172F" />
+      <text x="${W - pad.right - 46}" y="${Math.max(16, avgY - 9)}" text-anchor="middle" font-size="10" font-weight="700" fill="#E7D3A4">เฉลี่ย ${m.avgScore.toFixed(1)}</text>
+    </svg>
+    <div class="chart-legend" style="margin-top:8px;">
+      <span class="chart-legend-item"><span class="legend-dot" style="background:#0B2044;"></span>มิติคะแนนเฉลี่ยสูงสุด</span>
+      <span class="chart-legend-item"><span class="legend-dot" style="background:#173D70;"></span>คะแนนเฉลี่ยรายมิติ</span>
+      <span class="chart-legend-item"><span class="legend-line"></span>ค่าเฉลี่ยรวม (${m.avgScore.toFixed(1)} คะแนน)</span>
     </div>
   `;
+}
 
-  // Page 2: 11 Field Definitions
-  document.getElementById('fieldDefinitionsContainer').innerHTML = fieldDefinitions.map((f) => `
-    <article class="field-guide-card">
-      <div class="field-guide-top">
-        <span class="field-num">${esc(f.order)}</span>
-        <span class="field-cat-tag">${esc(f.category)}</span>
+function renderScoreDonutChart(m) {
+  const el = document.getElementById('chartScoreDonut');
+  if (!el) return;
+  const segments = [
+    { label: '470?500 (Significance)', value: m.count470, color: '#0B2044' },
+    { label: '400–469 (Advance)', value: m.count400, color: '#174B87' },
+    { label: '300–399 (Basic)', value: m.count300, color: '#C9A45C' },
+    { label: '100–299 (ต้องพัฒนา)', value: m.countLowPos, color: '#D9822B' },
+    { label: '0 คะแนน (ต้องปรับปรุง)', value: m.countZero, color: '#B42336' }
+  ];
+
+  const total = m.totalInd || 1;
+  const R = 68;
+  const C = 2 * Math.PI * R;
+  let offset = 0;
+  const esc = window.PMQA.escapeHtml;
+
+  const circles = segments.filter((s) => s.value > 0).map((s) => {
+    const frac = s.value / total;
+    const len = frac * C;
+    const dashOffset = -offset;
+    offset += len;
+    const pct = ((s.value / total) * 100).toFixed(1);
+    const tip = esc(`<strong>${s.label}</strong>${s.value} ตัวชี้วัด (${pct}%)`);
+    return `
+      <circle cx="93" cy="93" r="${R}" fill="none" stroke="${s.color}" stroke-width="24"
+              stroke-dasharray="${Math.max(1, len - 1.5)} ${C}" stroke-dashoffset="${dashOffset}"
+              class="chart-bar-interactive" tabindex="0"
+              data-tip="${tip}"
+              onmouseenter="efShowChartTip(event, this.dataset.tip)"
+              onmousemove="efMoveChartTip(event)"
+              onmouseleave="efHideChartTip()"
+              onfocus="efShowChartTip(event, this.dataset.tip)"
+              onblur="efHideChartTip()" />
+    `;
+  }).join('');
+
+  const legend = segments.map((s) => {
+    const pct = m.totalInd ? ((s.value / m.totalInd) * 100).toFixed(1) : '0.0';
+    return `
+      <div class="donut-legend-row">
+        <span class="donut-legend-left">
+          <span class="legend-dot" style="background:${s.color};"></span>
+          <span>${esc(s.label)}</span>
+        </span>
+        <span class="donut-legend-val">${s.value}<small>(${pct}%)</small></span>
       </div>
-      <h4 class="field-guide-title">${esc(f.title)}</h4>
-      <p class="field-guide-desc">${esc(f.description)}</p>
-    </article>
+    `;
+  }).join('');
+
+  el.innerHTML = `
+    <div class="donut-layout">
+      <div class="donut-svg-wrap">
+        <svg viewBox="0 0 186 186" class="chart-svg" style="transform:rotate(-90deg);" role="img" aria-label="กราฟโดนัทแสดงสัดส่วนระดับคะแนนตัวชี้วัด">
+          <circle cx="93" cy="93" r="${R}" fill="none" stroke="#EEF2F7" stroke-width="24" />
+          ${circles}
+        </svg>
+        <div class="donut-center">
+          <div class="donut-center-num">${m.totalInd}</div>
+          <div class="donut-center-lbl">ตัวชี้วัด</div>
+        </div>
+      </div>
+      <div class="donut-legend-list">${legend}</div>
+    </div>
+  `;
+}
+
+function renderDimProgressChart(m) {
+  const el = document.getElementById('chartDimProgress');
+  if (!el) return;
+  const esc = window.PMQA.escapeHtml;
+  if (!m.dimStats.length) {
+    el.innerHTML = '<div class="empty-state"><p>ไม่มีข้อมูลมิติ</p></div>';
+    return;
+  }
+
+  el.innerHTML = `
+    <div class="dim-progress-list">
+      ${m.dimStats.map((d) => {
+        const cls = d.avg >= 350 ? 'is-high' : (d.avg >= 280 ? 'is-mid' : 'is-low');
+        return `
+          <div class="dim-progress-item">
+            <div class="dim-progress-head">
+              <div class="dim-progress-name">
+                <span class="dim-progress-code">${esc(d.dim.code)}</span>
+                <span class="dim-progress-title" title="${esc(d.dim.title)}">${esc(d.dim.shortTitle || d.dim.title)}</span>
+              </div>
+              <div class="dim-progress-score">${Math.round(d.avg)}<small> / 500 (${d.pct.toFixed(0)}%)</small></div>
+            </div>
+            <div class="dim-progress-track" role="progressbar" aria-valuenow="${Math.round(d.pct)}" aria-valuemin="0" aria-valuemax="100" aria-label="ความก้าวหน้ามิติ ${esc(d.dim.code)}">
+              <div class="dim-progress-fill ${cls}" style="width:${Math.max(2, Math.min(100, d.pct)).toFixed(1)}%;"></div>
+            </div>
+            <div class="dim-progress-meta">
+              <span>จำนวน ${d.count}/${esc(d.dim.requiredTotal)} ตัวชี้วัด</span>
+              <span>เต็ม 500: ${d.max500} • 0 คะแนน: ${d.zero}</span>
+            </div>
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `;
+}
+
+function renderDimCompareChart(m) {
+  const el = document.getElementById('chartDimCompare');
+  const toggle = document.getElementById('chartCompareToggle');
+  const subtitle = document.getElementById('chartCompareSubtitle');
+  if (!el) return;
+
+  if (toggle) toggle.hidden = !m.hasStatus;
+  const mode = (m.hasStatus && window.PMQA.compareMode === 'status') ? 'status' : 'score';
+  if (subtitle) {
+    subtitle.textContent = mode === 'status'
+      ? 'จำนวนตัวชี้วัดที่อนุมัติแล้ว เทียบกับที่ต้องปรับปรุง/รอตรวจ'
+      : 'จำนวนตัวชี้วัดที่มีคะแนน ≥ 300 เทียบกับต่ำกว่า 300 คะแนน';
+  }
+
+  const labelA = mode === 'status' ? 'อนุมัติแล้ว' : 'คะแนน ≥ 300';
+  const labelB = mode === 'status' ? 'ต้องปรับปรุง / รอตรวจ' : 'คะแนน < 300';
+  const colorA = mode === 'status' ? '#0F6E52' : '#0B2044';
+  const colorB = mode === 'status' ? '#B42336' : '#C9A45C';
+
+  const maxCount = Math.max(5, ...m.dimStats.map((d) => {
+    const a = mode === 'status' ? d.approved : d.pass300;
+    const b = mode === 'status' ? d.actionNeeded : d.below300;
+    return Math.max(a, b);
+  }));
+
+  const esc = window.PMQA.escapeHtml;
+  const W = 540, H = 246;
+  const pad = { top: 22, right: 16, bottom: 40, left: 38 };
+  const plotW = W - pad.left - pad.right;
+  const plotH = H - pad.top - pad.bottom;
+
+  const yTicks = [];
+  for (let v = 0; v <= maxCount; v += Math.max(1, Math.ceil(maxCount / 5))) yTicks.push(v);
+  if (yTicks[yTicks.length - 1] !== maxCount) yTicks.push(maxCount);
+
+  const grid = yTicks.map((val) => {
+    const y = pad.top + plotH - (val / maxCount) * plotH;
+    return `
+      <line x1="${pad.left}" y1="${y}" x2="${W - pad.right}" y2="${y}" stroke="#E3E8EF" stroke-width="1" />
+      <text x="${pad.left - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="#68758A">${val}</text>
+    `;
+  }).join('');
+
+  const slotW = plotW / Math.max(1, m.dimStats.length);
+  const bw = Math.min(20, slotW * 0.28);
+
+  const groupsSvg = m.dimStats.map((d, idx) => {
+    const valA = mode === 'status' ? d.approved : d.pass300;
+    const valB = mode === 'status' ? d.actionNeeded : d.below300;
+    const hA = (valA / maxCount) * plotH;
+    const hB = (valB / maxCount) * plotH;
+    const cx = pad.left + slotW * idx + slotW / 2;
+    const tip = esc(`<strong>มิติ ${d.dim.code}</strong>${labelA}: ${valA} ตัวชี้วัด<br>${labelB}: ${valB} ตัวชี้วัด`);
+    return `
+      <g class="chart-bar-interactive" tabindex="0" data-tip="${tip}"
+         onmouseenter="efShowChartTip(event, this.dataset.tip)"
+         onmousemove="efMoveChartTip(event)"
+         onmouseleave="efHideChartTip()"
+         onfocus="efShowChartTip(event, this.dataset.tip)"
+         onblur="efHideChartTip()">
+        <rect x="${cx - bw - 2}" y="${pad.top + plotH - hA}" width="${bw}" height="${Math.max(valA ? 2 : 0, hA)}" rx="4" fill="${colorA}" />
+        ${valA > 0 ? `<text x="${cx - bw / 2 - 2}" y="${pad.top + plotH - hA - 5}" text-anchor="middle" font-size="10.5" font-weight="700" fill="${colorA}">${valA}</text>` : ''}
+        <rect x="${cx + 2}" y="${pad.top + plotH - hB}" width="${bw}" height="${Math.max(valB ? 2 : 0, hB)}" rx="4" fill="${colorB}" />
+        ${valB > 0 ? `<text x="${cx + bw / 2 + 2}" y="${pad.top + plotH - hB - 5}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#7A5A1B">${valB}</text>` : ''}
+        <text x="${cx}" y="${pad.top + plotH + 20}" text-anchor="middle" font-size="12" font-weight="700" fill="#18243A">${esc(d.dim.code)}</text>
+      </g>
+    `;
+  }).join('');
+
+  el.innerHTML = `
+    <svg class="chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="กราฟแท่งเปรียบเทียบผลการประเมินรายมิติ">
+      ${grid}
+      ${groupsSvg}
+    </svg>
+    <div class="chart-legend" style="margin-top:8px;">
+      <span class="chart-legend-item"><span class="legend-dot" style="background:${colorA};"></span>${esc(labelA)}</span>
+      <span class="chart-legend-item"><span class="legend-dot" style="background:${colorB};"></span>${esc(labelB)}</span>
+    </div>
+  `;
+}
+
+function handleChartDimClick(dimId) {
+  const user = window.PMQA.data?.user;
+  if (user && window.PMQA.data?.indicators?.length) {
+    window.PMQA.bookmarkDimFilter = dimId;
+    switchView('examples');
+    setTimeout(() => scrollToBookmarkId(`bm-dim-${dimId}`), 120);
+  } else {
+    const target = document.getElementById(`home-dim-${dimId}`);
+    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+}
+
+function renderIndicatorStatusSection(m) {
+  const grid = document.getElementById('indicatorStatusGrid');
+  const note = document.getElementById('indicatorStatusNote');
+  const heading = document.getElementById('indicatorStatusHeading');
+  const pill = document.getElementById('indicatorStatusPill');
+  const desc = document.getElementById('indicatorStatusDesc');
+  if (!grid) return;
+
+  const total = m.totalInd || 1;
+  let tiles = [];
+
+  if (m.hasStatus) {
+    if (heading) heading.textContent = 'สถานะตัวชี้วัดและผลการตรวจประเมิน';
+    if (pill) pill.textContent = 'สถานะจริงจากฐานข้อมูล';
+    if (desc) desc.textContent = 'สรุปจำนวนตัวชี้วัดตามขั้นตอนการอนุมัติและผลคะแนนปีงบประมาณปัจจุบัน';
+    tiles = [
+      { label: 'ผ่านการอนุมัติ', value: m.statusCounts.approved, tone: 'success', filterScore: 'all' },
+      { label: 'รอตรวจสอบ', value: m.statusCounts.pending_review, tone: 'info', filterScore: 'all' },
+      { label: 'ต้องปรับปรุง', value: m.statusCounts.needs_revision, tone: 'danger', filterScore: 'low' },
+      { label: 'ฉบับร่าง / อื่นๆ', value: m.statusCounts.draft, tone: 'neutral', filterScore: 'all' },
+      { label: 'คะแนนเต็ม 500', value: m.count500, tone: 'warning', filterScore: '500' }
+    ];
+    if (note) note.hidden = true;
+  } else {
+    if (heading) heading.textContent = 'สถานะระดับคะแนนตัวชี้วัด';
+    if (pill) pill.textContent = 'ข้อมูลเผยแพร่สาธารณะ';
+    if (desc) desc.textContent = 'แสดงจำนวนตัวชี้วัดจริงแยกตามระดับคะแนน PMQA (คะแนนเต็ม 500)';
+    tiles = [
+      { label: '470?500 (Significance)', value: m.count470, tone: 'success' },
+      { label: '400–469 (Advance)', value: m.count400, tone: 'info' },
+      { label: '300–399 (Basic)', value: m.count300, tone: 'warning' },
+      { label: '100–299 (ต้องพัฒนา)', value: m.countLowPos, tone: 'orange' },
+      { label: '0 คะแนน (ต้องปรับปรุง)', value: m.countZero, tone: 'danger' }
+    ];
+    if (note) {
+      note.innerHTML = `${window.PMQA.icons.lock}<span>สถานะขั้นตอนการอนุมัติภายใน (อนุมัติแล้ว / รอตรวจสอบ / ต้องปรับปรุง) จะแสดงเมื่อเข้าสู่ระบบ</span>`;
+      note.hidden = false;
+    }
+  }
+
+  grid.innerHTML = tiles.map((t) => {
+    const pct = ((t.value / total) * 100).toFixed(1);
+    const clickable = Boolean(t.filterScore);
+    const clickAttr = clickable ? `onclick="jumpToFilteredSummary('${t.filterScore}')"` : '';
+    return `
+      <div class="status-tile tone-${t.tone} ${clickable ? 'is-clickable' : ''}" ${clickAttr}>
+        <div class="status-tile-label">${window.PMQA.escapeHtml(t.label)}</div>
+        <div class="status-tile-val">
+          <strong>${t.value}</strong>
+          <span>${pct}%</span>
+        </div>
+        <div class="status-tile-bar"><span style="width:${Math.max(t.value ? 3 : 0, Math.min(100, Number(pct)))}%;"></span></div>
+      </div>
+    `;
+  }).join('');
+}
+
+function jumpToFilteredSummary(scoreVal) {
+  const sel = document.getElementById('filterScore');
+  if (sel) sel.value = scoreVal || 'all';
+  switchView('examples');
+  renderSummaryTable();
+  setTimeout(() => scrollToBookmarkId('summary-last-year'), 100);
+}
+
+function renderExecutiveAttention(m) {
+  const tabsEl = document.getElementById('execAttentionTabs');
+  const listEl = document.getElementById('execAttentionList');
+  const totalBadge = document.getElementById('execAttentionTotalBadge');
+  if (!tabsEl || !listEl) return;
+
+  const zeroItems = m.indicators.filter((i) => Number(i.score69) === 0).sort((a, b) => a.number - b.number);
+  const lowItems = m.indicators.filter((i) => Number(i.score69) > 0 && Number(i.score69) < 300).sort((a, b) => a.number - b.number);
+  const tabs = [
+    { id: 'zero', label: '0 คะแนน', items: zeroItems },
+    { id: 'low', label: 'ต่ำกว่า 300 คะแนน', items: lowItems }
+  ];
+
+  if (m.hasStatus) {
+    const revItems = m.indicators.filter((i) => i.status === 'needs_revision').sort((a, b) => a.number - b.number);
+    const pendItems = m.indicators.filter((i) => i.status === 'pending_review').sort((a, b) => a.number - b.number);
+    tabs.push({ id: 'needs_revision', label: 'ต้องปรับปรุง', items: revItems });
+    tabs.push({ id: 'pending_review', label: 'รอตรวจสอบ', items: pendItems });
+  }
+
+  if (!tabs.some((t) => t.id === window.PMQA.attentionTab)) {
+    window.PMQA.attentionTab = tabs[0].id;
+  }
+
+  const activeTab = tabs.find((t) => t.id === window.PMQA.attentionTab) || tabs[0];
+  const uniqueAttentionCount = new Set(
+    tabs.flatMap((t) => t.items.map((i) => i.id))
+  ).size;
+  if (totalBadge) totalBadge.textContent = `${uniqueAttentionCount} รายการ`;
+
+  const esc = window.PMQA.escapeHtml;
+  tabsEl.innerHTML = tabs.map((t) => `
+    <button type="button" role="tab" aria-selected="${t.id === activeTab.id}" class="attention-tab-btn ${t.id === activeTab.id ? 'active' : ''}" data-att-tab="${t.id}">
+      <span>${esc(t.label)}</span>
+      <span class="attention-tab-count">${t.items.length}</span>
+    </button>
   `).join('');
 
-  // Group indicators by their recorded 2569 score.
+  tabsEl.querySelectorAll('[data-att-tab]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      window.PMQA.attentionTab = btn.dataset.attTab;
+      renderExecutiveAttention(computeDashboardMetrics());
+    });
+  });
+
+  if (!activeTab.items.length) {
+    listEl.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-state-icon">${window.PMQA.icons.check}</div>
+        <h4>ไม่มีรายการในหมวด "${esc(activeTab.label)}"</h4>
+        <p>ไม่พบตัวชี้วัดที่เข้าเงื่อนไขนี้ในฐานข้อมูลปัจจุบัน</p>
+      </div>
+    `;
+    return;
+  }
+
+  const user = window.PMQA.data?.user;
+  listEl.innerHTML = activeTab.items.map((ind) => {
+    const dim = m.dimensions.find((d) => d.id === ind.dimensionId);
+    const tier = window.PMQA.getScoreTier(ind.score69);
+    const itemCls = Number(ind.score69) === 0 ? 'is-zero' : (Number(ind.score69) < 300 ? 'is-low' : '');
+    const actionBtn = user
+      ? `<button type="button" class="btn btn-sm btn-outline" onclick="openIndicatorDetail('${esc(ind.id)}')">ดูรายละเอียด</button>`
+      : '';
+    return `
+      <div class="attention-item ${itemCls}">
+        <span class="attention-num">${esc(ind.number)}</span>
+        <div class="attention-info">
+          <div class="attention-name">${esc(ind.name)}</div>
+          <div class="attention-meta">
+            <span>มิติ ${esc(dim?.code || '-')}</span>
+            <span>หน่วยงาน ${esc(ind.agencyCode || '-')}</span>
+            ${m.hasStatus && ind.status ? `<span>${ind.status === 'needs_revision' ? 'ต้องปรับปรุง' : ind.status === 'pending_review' ? 'รอตรวจสอบ' : 'อนุมัติแล้ว'}</span>` : ''}
+          </div>
+        </div>
+        <div class="attention-right">
+          <span class="badge ${tier.cls}">${esc(ind.score69)} คะแนน</span>
+          ${actionBtn}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function getAuditActionMeta(action) {
+  const act = String(action || '').toUpperCase();
+  if (act.includes('DELETE') || act.includes('RETIRE')) return { tone: 'danger', label: act, icon: 'alert' };
+  if (act.includes('RESTORE') || act.includes('BACKUP') || act.includes('SNAPSHOT')) return { tone: 'gold', label: act, icon: 'database' };
+  if (act.includes('CREATE') || act.includes('ADD') || act.includes('UPDATE') || act.includes('EDIT') || act.includes('REVIEW')) return { tone: 'success', label: act, icon: 'edit' };
+  if (act.includes('NOTIF')) return { tone: 'warning', label: act, icon: 'bell' };
+  if (act.includes('LOGIN') || act.includes('LOGOUT') || act.includes('PASSWORD')) return { tone: 'info', label: act, icon: 'shield' };
+  return { tone: 'info', label: act || 'SYSTEM', icon: 'database' };
+}
+
+function renderRecentActivity() {
+  const listEl = document.getElementById('recentActivityList');
+  const toggle = document.getElementById('activityFilterToggle');
+  const sub = document.getElementById('recentActivitySubtitle');
+  if (!listEl) return;
+
+  const user = window.PMQA.data?.user;
+  const esc = window.PMQA.escapeHtml;
+
+  if (!user) {
+    if (toggle) toggle.hidden = true;
+    if (sub) sub.textContent = 'ข้อมูลประวัติการใช้งานสงวนสิทธิ์สำหรับผู้ที่เข้าสู่ระบบ';
+    listEl.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-state-icon">${window.PMQA.icons.lock}</div>
+        <h4>เข้าสู่ระบบเพื่อดูกิจกรรมล่าสุด</h4>
+        <p>บันทึกประวัติการแก้ไข การส่งตรวจ และการแจ้งเตือนจะแสดงเฉพาะบัญชีที่ได้รับอนุญาต</p>
+        <button type="button" class="btn btn-sm btn-primary" onclick="openModal('loginModal')">เข้าสู่ระบบ</button>
+      </div>
+    `;
+    return;
+  }
+
+  if (user.role === 'admin') {
+    if (toggle) toggle.hidden = false;
+    if (sub) sub.textContent = 'บันทึกจริงจากระบบ Audit Logs ล่าสุด';
+    if (window.PMQA.dashboardLogsLoading && !window.PMQA.dashboardLogs) {
+      listEl.innerHTML = '<div style="padding:20px;text-align:center;color:var(--ef-text-secondary);font-size:0.84rem;">กำลังโหลดประวัติกิจกรรมล่าสุด...</div>';
+      return;
+    }
+    const allLogs = window.PMQA.dashboardLogs || [];
+    const logs = window.PMQA.activityMode === 'changes'
+      ? allLogs.filter((l) => !['LOGIN', 'LOGOUT'].includes(String(l.action || '').toUpperCase()))
+      : allLogs;
+    const shown = logs.slice(0, 8);
+    if (!shown.length) {
+      listEl.innerHTML = `
+        <div class="empty-state">
+          <div class="empty-state-icon">${window.PMQA.icons.inbox}</div>
+          <h4>ไม่พบรายการในตัวกรองนี้</h4>
+          <p>${window.PMQA.activityMode === 'changes' ? 'ยังไม่มีบันทึกการแก้ไขข้อมูลนอกเหนือจากการเข้า-ออกระบบ' : 'ยังไม่มีประวัติการใช้งาน'}</p>
+        </div>
+      `;
+      return;
+    }
+    listEl.innerHTML = shown.map((l) => {
+      const meta = getAuditActionMeta(l.action);
+      return `
+        <div class="activity-item">
+          <span class="activity-icon tone-${meta.tone}">${window.PMQA.icons[meta.icon] || window.PMQA.icons.database}</span>
+          <div class="activity-body">
+            <div class="activity-title">${esc(l.actorName || l.actor)} <span class="badge badge-gray" style="margin-left:4px;font-size:0.66rem;padding:1px 6px;">${esc(meta.label)}</span></div>
+            <div class="activity-detail">${esc(l.detail)}</div>
+            <div class="activity-time">${esc(window.PMQA.formatDate(l.createdAt))}</div>
+          </div>
+        </div>
+      `;
+    }).join('');
+    return;
+  }
+
+  // Editor view: real notifications + recently updated indicators from /api/bootstrap
+  if (toggle) toggle.hidden = true;
+  if (sub) sub.textContent = 'อัปเดตตัวชี้วัดและการแจ้งเตือนที่เกี่ยวข้องกับบัญชีของคุณ';
+  const events = [];
+  (window.PMQA.data?.notifications || []).forEach((n) => {
+    events.push({
+      tone: n.type === 'warning' ? 'warning' : (n.type === 'success' ? 'success' : (n.type === 'danger' ? 'danger' : 'info')),
+      icon: 'bell',
+      title: n.title,
+      detail: n.message,
+      time: n.createdAt
+    });
+  });
+  (window.PMQA.data?.indicators || []).forEach((i) => {
+    if (i.updatedAt) {
+      events.push({
+        tone: i.status === 'approved' ? 'success' : 'gold',
+        icon: 'edit',
+        title: `ตัวชี้วัดที่ ${i.number}: ${i.name}`,
+        detail: `สถานะ: ${i.status === 'approved' ? 'อนุมัติแล้ว' : i.status === 'needs_revision' ? 'ต้องปรับปรุง' : i.status === 'pending_review' ? 'รอตรวจสอบ' : 'ฉบับร่าง'} • ${i.agencyCode || '-'}`,
+        time: i.updatedAt
+      });
+    }
+  });
+  events.sort((a, b) => new Date(b.time || 0) - new Date(a.time || 0));
+  const shown = events.slice(0, 7);
+  if (!shown.length) {
+    listEl.innerHTML = '<div class="empty-state"><p>ยังไม่มีกิจกรรมล่าสุด</p></div>';
+    return;
+  }
+  listEl.innerHTML = shown.map((ev) => `
+    <div class="activity-item">
+      <span class="activity-icon tone-${ev.tone}">${window.PMQA.icons[ev.icon]}</span>
+      <div class="activity-body">
+        <div class="activity-title">${esc(ev.title)}</div>
+        <div class="activity-detail">${esc(ev.detail)}</div>
+        <div class="activity-time">${esc(window.PMQA.formatDate(ev.time))}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderHomeView() {
+  const { fieldDefinitions = [], dimensions = [], groups = [] } = window.PMQA.data || {};
+  const m = computeDashboardMetrics();
+  const esc = window.PMQA.escapeHtml;
+  const fiscalYear = window.PMQA.data?.meta?.fiscalYear || '2569';
+  const sortedIndicators = [...m.indicators].sort((a, b) => Number(a.number) - Number(b.number));
+
+  const navBadge = document.getElementById('navIndicatorCount');
+  if (navBadge) navBadge.textContent = String(m.totalInd);
+
+  // Section 1: Executive Overview Banner
+  const eyebrow = document.getElementById('execOverviewEyebrow');
+  if (eyebrow) eyebrow.textContent = `สำนักงานปลัดกระทรวงการคลัง • หมวด 7 • ปีงบประมาณ ${fiscalYear}`;
+
+  const descEl = document.getElementById('execOverviewDesc');
+  if (descEl) {
+    descEl.textContent = `สรุปผลการดำเนินงานตัวชี้วัดจำนวน ${m.totalInd} รายการ ครอบคลุม ${dimensions.length} มิติ (7.1–7.6) และ ${groups.length} กลุ่มตัวชี้วัด จาก ${m.agencyCount} หน่วยงานรับผิดชอบ — มีตัวชี้วัดที่ได้คะแนน ≥ 300 จำนวน ${m.countPass} รายการ (${m.totalInd ? ((m.countPass / m.totalInd) * 100).toFixed(1) : '0.0'}%)`;
+  }
+
+  const ringEl = document.getElementById('execScoreRingCard');
+  if (ringEl) {
+    const r = 34;
+    const circ = 2 * Math.PI * r;
+    const dash = (Math.max(0, Math.min(100, m.avgPct)) / 100) * circ;
+    ringEl.innerHTML = `
+      <div class="exec-ring-wrap">
+        <svg viewBox="0 0 82 82" role="img" aria-label="คะแนนเฉลี่ยรวม ${m.avgPct.toFixed(1)} เปอร์เซ็นต์">
+          <circle cx="41" cy="41" r="${r}" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="8" />
+          <circle cx="41" cy="41" r="${r}" fill="none" stroke="#C9A45C" stroke-width="8" stroke-linecap="round"
+                  stroke-dasharray="${dash.toFixed(1)} ${circ.toFixed(1)}" />
+        </svg>
+        <div class="exec-ring-center">
+          <span class="exec-ring-pct">${m.avgPct.toFixed(1)}%</span>
+          <span class="exec-ring-sub">เฉลี่ย</span>
+        </div>
+      </div>
+      <div class="exec-score-meta">
+        <div class="exec-score-label">คะแนนเฉลี่ยรวม ปี ${esc(fiscalYear)}</div>
+        <div class="exec-score-value">${m.avgScore.toFixed(1)} <small>/ 500</small></div>
+        <div class="exec-score-note">คะแนนเต็ม 500: ${m.count500} รายการ</div>
+      </div>
+    `;
+  }
+
+  // Section 2: 4 Executive KPI Cards
+  const kpiGrid = document.getElementById('heroStatsGrid');
+  if (kpiGrid) {
+    const progressFoot = `<span>คะแนนเฉลี่ย ${m.avgScore.toFixed(1)} / 500</span><span>คะแนน ≥ 300: ${m.countPass}/${m.totalInd}</span>`;
+
+    kpiGrid.innerHTML = `
+      <article class="exec-kpi-card">
+        <div class="exec-kpi-top">
+          <span class="exec-kpi-title">จำนวนมิติการประเมิน</span>
+          <span class="exec-kpi-icon">${window.PMQA.icons.layers}</span>
+        </div>
+        <div class="exec-kpi-number">${dimensions.length}<small>มิติ</small></div>
+        <div class="exec-kpi-foot"><span>โครงสร้างมิติ 7.1 – 7.6</span><span class="badge badge-navy-soft">ครบเกณฑ์</span></div>
+      </article>
+
+      <article class="exec-kpi-card accent-royal">
+        <div class="exec-kpi-top">
+          <span class="exec-kpi-title">กลุ่มตัวชี้วัดทั้งหมด</span>
+          <span class="exec-kpi-icon">${window.PMQA.icons.folder}</span>
+        </div>
+        <div class="exec-kpi-number">${groups.length}<small>กลุ่ม</small></div>
+        <div class="exec-kpi-foot"><span>ครอบคลุม ${dimensions.length} มิติ</span><span>เฉลี่ย ${(dimensions.length ? groups.length / dimensions.length : 0).toFixed(1)}/มิติ</span></div>
+      </article>
+
+      <article class="exec-kpi-card accent-gold">
+        <div class="exec-kpi-top">
+          <span class="exec-kpi-title">จำนวนตัวชี้วัดรวม</span>
+          <span class="exec-kpi-icon">${window.PMQA.icons.target}</span>
+        </div>
+        <div class="exec-kpi-number">${m.totalInd}<small>ตัวชี้วัด</small></div>
+        <div class="exec-kpi-foot"><span>${m.agencyCount} หน่วยงานรับผิดชอบ</span><span class="badge badge-gold">ปี ${esc(fiscalYear)}</span></div>
+      </article>
+
+      <article class="exec-kpi-card accent-success">
+        <div class="exec-kpi-top">
+          <span class="exec-kpi-title">คะแนนเฉลี่ยเทียบคะแนนเต็ม</span>
+          <span class="exec-kpi-icon">${window.PMQA.icons.trend}</span>
+        </div>
+        <div class="exec-kpi-number">${m.avgPct.toFixed(1)}<small>%</small></div>
+        <div>
+          <div class="exec-kpi-progress" aria-hidden="true"><span style="width:${Math.max(0, Math.min(100, m.avgPct)).toFixed(1)}%;"></span></div>
+          <div class="exec-kpi-foot" style="margin-top:6px;">${progressFoot}</div>
+        </div>
+      </article>
+    `;
+  }
+
+  // Sections 3, 4, 5, 6
+  renderDimAvgBarChart(m);
+  renderScoreDonutChart(m);
+  renderDimProgressChart(m);
+  renderDimCompareChart(m);
+  renderIndicatorStatusSection(m);
+  renderExecutiveAttention(m);
+  renderRecentActivity();
+
+  // Page 2: 11 Field Definitions
+  const fieldContainer = document.getElementById('fieldDefinitionsContainer');
+  if (fieldContainer) {
+    fieldContainer.innerHTML = fieldDefinitions.map((f) => `
+      <article class="field-guide-card">
+        <div class="field-guide-top">
+          <span class="field-num">${esc(f.order)}</span>
+          <span class="field-cat-tag">${esc(f.category)}</span>
+        </div>
+        <h4 class="field-guide-title">${esc(f.title)}</h4>
+        <p class="field-guide-desc">${esc(f.description)}</p>
+      </article>
+    `).join('');
+  }
+
+  // Preserved Section: Score Bands (0, 100-400, 500)
   const scoreBands = [
     {
       key: 'zero',
       title: '0 คะแนน',
-      description: 'ตัวชี้วัดที่มีผลคะแนนเป็นศูนย์',
+      description: 'ตัวชี้วัดที่มีผลคะแนนเป็นศูนย์ — ควรเร่งติดตามและปรับปรุง',
+      badgeCls: 'badge-rose',
       items: sortedIndicators.filter((i) => Number(i.score69) === 0)
     },
     {
       key: 'mid',
       title: '100–400 คะแนน',
       description: 'ตัวชี้วัดที่มีคะแนนตั้งแต่ 100 ถึง 400 คะแนน',
+      badgeCls: 'badge-amber',
       items: sortedIndicators.filter((i) => Number(i.score69) >= 100 && Number(i.score69) <= 400)
     },
     {
       key: 'max',
       title: '500 คะแนน',
-      description: 'ตัวชี้วัดที่ได้คะแนนเต็ม',
+      description: 'ตัวชี้วัดที่ได้คะแนนเต็มตามเกณฑ์ PMQA',
+      badgeCls: 'badge-emerald',
       items: sortedIndicators.filter((i) => Number(i.score69) === 500)
     }
   ];
@@ -468,11 +1409,13 @@ function renderHomeView() {
         const dim = dimensions.find((d) => d.id === ind.dimensionId);
         const grp = groups.find((g) => g.id === ind.groupId);
         return `
-          <div class="home-score-indicator">
+          <div class="home-score-indicator" id="home-ind-${esc(ind.id)}">
             <span class="home-score-indicator-number">${esc(ind.number)}</span>
-            <span class="home-score-indicator-name">${esc(ind.name)}</span>
-            <span class="home-score-indicator-meta">มิติ ${esc(dim?.code || '-')} · ${esc(grp?.code || '')}</span>
-            <span class="badge badge-gray home-score-indicator-value">${esc(ind.score69)} คะแนน</span>
+            <div class="home-score-indicator-content">
+              <div class="home-score-indicator-name">${esc(ind.name)}</div>
+              <div class="home-score-indicator-meta">มิติ ${esc(dim?.code || '-')} · ${esc(grp?.code || '-')} · ${esc(ind.agencyCode || '-')}</div>
+            </div>
+            <span class="badge ${band.badgeCls} home-score-indicator-value">${esc(ind.score69)} คะแนน</span>
           </div>
         `;
       }).join('');
@@ -497,80 +1440,63 @@ function renderHomeView() {
     }).join('');
   }
 
-  // Render all 30 indicators as stacked strips, sorted by indicator number.
-  const homeAllIndicatorsContainer = document.getElementById('homeAllIndicatorsContainer');
-  if (homeAllIndicatorsContainer) {
-    homeAllIndicatorsContainer.innerHTML = sortedIndicators.map((ind) => {
-      const dim = dimensions.find((d) => d.id === ind.dimensionId);
-      const grp = groups.find((g) => g.id === ind.groupId);
-      const tier = window.PMQA.getScoreTier(ind.score69);
-      const target2569 = String(ind.targets?.['2569'] ?? '').trim();
-      const performance2569 = String(ind.performance?.['2569'] ?? '').trim();
-      const year69Details = [
-        target2569 ? `เป้าหมาย 2569: ${esc(target2569)}` : '',
-        performance2569 ? `ผลการดำเนินงาน 2569: ${esc(performance2569)}` : ''
-      ].filter(Boolean).join(' · ');
+  // Preserved Featured Example on Page 2
+  const authorizedIndicators = window.PMQA.data?.indicators || [];
+  const ex7 = authorizedIndicators.find((i) => i.isExampleFeatured) || authorizedIndicators.find((i) => i.number === 7) || authorizedIndicators[0];
+  const featuredExamplePage2Container = document.getElementById('featuredExamplePage3');
+  if (featuredExamplePage2Container) {
+    if (ex7) {
+      const dim = dimensions.find((d) => d.id === ex7.dimensionId);
+      const grp = groups.find((g) => g.id === ex7.groupId);
+      featuredExamplePage2Container.innerHTML = buildExampleSheetHtml(ex7, dim, grp);
+      featuredExamplePage2Container.style.display = 'block';
+    } else {
+      featuredExamplePage2Container.innerHTML = '';
+      featuredExamplePage2Container.style.display = 'none';
+    }
+  }
 
+  // Dimensions Overview Cards with real score bar
+  const dimContainer = document.getElementById('dimensionsOverviewContainer');
+  if (dimContainer) {
+    dimContainer.innerHTML = m.dimStats.map(({ dim, count, avg, pct }) => {
+      const dimGroups = groups.filter((g) => g.dimensionId === dim.id);
       return `
-        <article class="home-indicator-strip">
-          <div class="home-indicator-number">${esc(ind.number)}</div>
-          <div class="home-indicator-content">
-            <div class="home-indicator-name">${esc(ind.name)}</div>
-            <div class="home-indicator-meta">
-              <span>มิติ ${esc(dim?.code || '-')} ${esc(dim?.shortTitle || dim?.title || '')}</span>
-              <span>กลุ่ม ${esc(grp?.code || '-')} ${esc(grp?.name || '')}</span>
-              <span>หน่วยงาน ${esc(ind.agencyCode || '-')}</span>
-              ${year69Details ? `<span>${year69Details}</span>` : ''}
+        <div class="dim-card" id="home-dim-${esc(dim.id)}">
+          <div class="dim-card-head">
+            <span class="dim-code-badge">มิติ ${esc(dim.code)}</span>
+            <span class="badge badge-navy-soft">${dimGroups.length} กลุ่ม • ${count} / ${esc(dim.requiredTotal)} ตัวชี้วัด</span>
+          </div>
+          <h4 class="dim-card-title">${esc(dim.title)}</h4>
+          <p class="dim-card-desc">${esc(dim.description)}</p>
+          <div class="dim-card-score-bar">
+            <div class="dim-card-score-row">
+              <span>คะแนนเฉลี่ยประจำมิติ</span>
+              <span>${avg.toFixed(1)} / 500 (${pct.toFixed(1)}%)</span>
+            </div>
+            <div class="dim-progress-track">
+              <div class="dim-progress-fill ${avg >= 350 ? 'is-high' : avg >= 280 ? 'is-mid' : 'is-low'}" style="width:${Math.max(2, Math.min(100, pct)).toFixed(1)}%;"></div>
             </div>
           </div>
-          <div class="home-indicator-score">
-            <span class="badge ${esc(tier.cls)}">${esc(ind.score69)} คะแนน</span>
+          <div class="dim-card-criteria">
+            <strong>เกณฑ์ประจำมิติ:</strong> ${esc(dim.criteria)}
           </div>
-        </article>
+          <div class="dim-groups-list">
+            ${dimGroups.map((g) => `
+              <div class="dim-group-pill">
+                <strong>${esc(g.code)} ${esc(g.name)}</strong>
+                ${g.isMandatory ? '<span class="badge badge-gold" style="margin-left:6px;">* กลุ่มบังคับ</span>' : ''}
+                <div class="dim-group-rule">${esc(g.rule)}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
       `;
     }).join('');
   }
-
-  // Page 2: Keep the featured example on its original page.
-  const ex7 = authorizedIndicators.find((i) => i.isExampleFeatured) || authorizedIndicators.find((i) => i.number === 7) || authorizedIndicators[0];
-  const featuredExamplePage2Container = document.getElementById('featuredExamplePage3');
-  if (ex7 && featuredExamplePage2Container) {
-    const dim = dimensions.find((d) => d.id === ex7.dimensionId);
-    const grp = groups.find((g) => g.id === ex7.groupId);
-    featuredExamplePage2Container.innerHTML = buildExampleSheetHtml(ex7, dim, grp);
-  }
-
-  // Dimensions Overview
-  document.getElementById('dimensionsOverviewContainer').innerHTML = dimensions.map((dim) => {
-    const dimGroups = groups.filter((g) => g.dimensionId === dim.id);
-    const dimIndCount = indicators.filter((i) => i.dimensionId === dim.id).length;
-    return `
-      <div class="dim-card">
-        <div class="dim-card-head">
-          <span class="dim-code-badge">มิติ ${esc(dim.code)}</span>
-          <span class="badge badge-navy">${dimGroups.length} กลุ่ม | ${dimIndCount} / ${esc(dim.requiredTotal)} ตัวชี้วัด</span>
-        </div>
-        <h4 style="margin:0;color:var(--navy-900);font-size:1.08rem;">${esc(dim.title)}</h4>
-        <p style="margin:0;color:var(--text-muted);font-size:0.93rem;">${esc(dim.description)}</p>
-        <div style="background:var(--gold-100);border-left:4px solid var(--gold-500);padding:10px 12px;border-radius:8px;font-size:0.9rem;">
-          <strong>เกณฑ์ประจำมิติ:</strong> ${esc(dim.criteria)}
-        </div>
-        <div class="dim-groups-list">
-          ${dimGroups.map((g) => `
-            <div class="dim-group-pill">
-              <strong>${esc(g.code)} ${esc(g.name)}</strong>
-              ${g.isMandatory ? '<span class="badge badge-amber" style="margin-left:6px;">* กลุ่มบังคับ</span>' : ''}
-              <div style="font-size:0.84rem;color:var(--text-muted);margin-top:2px;">${esc(g.rule)}</div>
-            </div>
-          `).join('')}
-        </div>
-      </div>
-    `;
-  }).join('');
 }
 
-window.PMQA.bookmarkDimFilter = 'all';
-
+/* ---------- Bookmark & Examples View ---------- */
 function scrollToBookmarkId(id) {
   const el = document.getElementById(id);
   if (el) {
@@ -603,8 +1529,8 @@ function buildDimensionRuleTableHtml(dim) {
   const esc = window.PMQA.escapeHtml;
   if (dim.code === '7.2') {
     return `
-      <div class="card" style="margin-bottom:16px;">
-        <h4 style="margin:0 0 10px;color:var(--navy-900);">เกณฑ์ตัวชี้วัดในมิติ 7.2 (ต้องนำเสนอตัววัดบังคับ 2 ตัวชี้วัด)</h4>
+      <div class="card" style="margin-bottom:14px;">
+        <h4 class="card-title" style="margin-bottom:10px;">เกณฑ์ตัวชี้วัดในมิติ 7.2 (ต้องนำเสนอตัววัดบังคับ 2 ตัวชี้วัด)</h4>
         <div class="table-wrap">
           <table class="summary-table">
             <thead>
@@ -616,19 +1542,19 @@ function buildDimensionRuleTableHtml(dim) {
               </tr>
             </thead>
             <tbody>
-              <tr>
+              <tr class="data-row">
                 <td><strong>ตัววัดที่ 1</strong></td>
                 <td>ทุกหน่วยงานจำเป็นต้องนำเสนอตัววัดบังคับตัวนี้</td>
                 <td>ร้อยละความพึงพอใจของผู้ใช้บริการและผู้มีส่วนได้ส่วนเสียต่อหน่วยงาน</td>
                 <td>ความพึงพอใจของลูกค้ากลุ่มหลัก</td>
               </tr>
-              <tr>
+              <tr class="data-row">
                 <td><strong>ตัววัดที่ 2</strong></td>
                 <td>กรณีเป็นกรม/หน่วยงานบริการ</td>
                 <td>ร้อยละของการให้บริการที่ปรับสู่ดิจิทัลเต็มรูปแบบ</td>
                 <td>นวัตกรรมการปรับปรุงการบริการ</td>
               </tr>
-              <tr>
+              <tr class="data-row">
                 <td><strong>ตัววัดที่ 2</strong></td>
                 <td>กรณีเป็นกรม/หน่วยงานนโยบาย</td>
                 <td>ร้อยละความสำเร็จของโครงการ/กิจกรรมที่เกิดขึ้นจากความร่วมมือ</td>
@@ -637,15 +1563,15 @@ function buildDimensionRuleTableHtml(dim) {
             </tbody>
           </table>
         </div>
-        <div class="form-hint" style="margin-top:10px;">ตัวชี้วัดในกลุ่มอื่น ๆ กลุ่มละไม่เกิน 2 ตัวชี้วัด • รวมทั้งมิติต้องมี 5 ตัวชี้วัด</div>
+        <div class="form-hint" style="margin-top:8px;">ตัวชี้วัดในกลุ่มอื่น ๆ กลุ่มละไม่เกิน 2 ตัวชี้วัด • รวมทั้งมิติต้องมี 5 ตัวชี้วัด</div>
       </div>
     `;
   }
 
   if (dim.code === '7.6') {
     return `
-      <div class="card" style="margin-bottom:16px;">
-        <h4 style="margin:0 0 10px;color:var(--navy-900);">เกณฑ์ตัวชี้วัดในมิติ 7.6 (ต้องนำเสนอตัววัดบังคับ จำนวน 3 ตัววัด)</h4>
+      <div class="card" style="margin-bottom:14px;">
+        <h4 class="card-title" style="margin-bottom:10px;">เกณฑ์ตัวชี้วัดในมิติ 7.6 (ต้องนำเสนอตัววัดบังคับ จำนวน 3 ตัววัด)</h4>
         <div class="table-wrap">
           <table class="summary-table">
             <thead>
@@ -657,19 +1583,19 @@ function buildDimensionRuleTableHtml(dim) {
               </tr>
             </thead>
             <tbody>
-              <tr>
+              <tr class="data-row">
                 <td><strong>ตัววัดที่ 1</strong></td>
                 <td>ระดับความพร้อมรัฐบาลดิจิทัลหน่วยงานภาครัฐ</td>
                 <td>นวัตกรรมการปรับปรุงกระบวนการ</td>
                 <td>ดำเนินการสำรวจโดย สพร.</td>
               </tr>
-              <tr>
+              <tr class="data-row">
                 <td><strong>ตัววัดที่ 2</strong></td>
                 <td>ร้อยละของชุดข้อมูลดิจิทัลที่เปิดเผยต่อสาธารณะ (Open Data)</td>
                 <td>กลุ่มประสิทธิภาพของกระบวนการ</td>
                 <td>-</td>
               </tr>
-              <tr>
+              <tr class="data-row">
                 <td><strong>ตัววัดที่ 3</strong></td>
                 <td>ร้อยละของฐานข้อมูลที่ได้รับการพัฒนาในรูปแบบ Digitized</td>
                 <td>กลุ่มประสิทธิภาพของกระบวนการ</td>
@@ -678,15 +1604,15 @@ function buildDimensionRuleTableHtml(dim) {
             </tbody>
           </table>
         </div>
-        <div class="form-hint" style="margin-top:10px;">ตัวชี้วัดในแต่ละกลุ่ม กลุ่มละ 1–2 ตัววัด • รวมทั้งมิติต้องมี 5 ตัวชี้วัด</div>
+        <div class="form-hint" style="margin-top:8px;">ตัวชี้วัดในแต่ละกลุ่ม กลุ่มละ 1–2 ตัววัด • รวมทั้งมิติต้องมี 5 ตัวชี้วัด</div>
       </div>
     `;
   }
 
   return `
-    <div class="card" style="margin-bottom:16px;background:var(--gold-100);border-color:#f5d68a;">
-      <strong style="color:var(--navy-900);">เกณฑ์ตัวชี้วัดในมิติ ${esc(dim.code)}:</strong>
-      <div style="margin-top:4px;">${esc(dim.criteria)}</div>
+    <div class="card bookmark-criteria-box">
+      <strong style="color:var(--ef-navy);">เกณฑ์ตัวชี้วัดในมิติ ${esc(dim.code)}:</strong>
+      <div style="margin-top:4px;font-size:0.86rem;">${esc(dim.criteria)}</div>
       ${dim.mandatoryNote ? `<div class="form-hint" style="margin-top:6px;">หมายเหตุ: ${esc(dim.mandatoryNote)}</div>` : ''}
     </div>
   `;
@@ -694,17 +1620,17 @@ function buildDimensionRuleTableHtml(dim) {
 
 function buildProposedIndicatorsTableHtml(dim, dimIndicators, groups) {
   const esc = window.PMQA.escapeHtml;
-  const renderIndicatorRow = (ind) => {
+  const renderRow = (ind) => {
     const grp = groups.find((g) => g.id === ind.groupId);
     const tier = window.PMQA.getScoreTier(ind.score69);
     const ruleText = ind.mandatoryLevel === 'system'
       ? 'ตัวชี้วัดบังคับ (ห้ามเปลี่ยน)'
       : (grp?.rule || 'เลือกได้ไม่เกิน 2 ตัวชี้วัด');
     return `
-      <tr>
+      <tr class="data-row">
         <td><strong>${esc(ind.number)}</strong></td>
         <td>
-          <a href="#bm-ind-${esc(ind.id)}" onclick="event.preventDefault();scrollToBookmarkId('bm-ind-${esc(ind.id)}');" style="font-weight:700;color:var(--navy-800);text-decoration:underline;">
+          <a href="#bm-ind-${esc(ind.id)}" onclick="event.preventDefault();scrollToBookmarkId('bm-ind-${esc(ind.id)}');" style="font-weight:700;color:var(--ef-royal);text-decoration:none;">
             ${esc(ind.name)}
           </a>
         </td>
@@ -712,10 +1638,10 @@ function buildProposedIndicatorsTableHtml(dim, dimIndicators, groups) {
           <div style="font-weight:600;">${esc(grp ? `${grp.code} ${grp.name}` : '-')}</div>
           <div class="form-hint">${esc(ruleText)}</div>
         </td>
-        <td style="color:var(--text-muted);">${esc(ind.inspectorComment || '-')}</td>
+        <td style="color:var(--ef-text-muted);">${esc(ind.inspectorComment || '-')}</td>
         <td>
-          <div style="margin-bottom:6px;"><span class="badge ${tier.cls}">${tier.label}</span></div>
-          <div style="font-size:0.88rem;">${esc(ind.secretaryNote || '-')}</div>
+          <div style="margin-bottom:5px;"><span class="badge ${tier.cls}">${tier.label}</span></div>
+          <div style="font-size:0.82rem;">${esc(ind.secretaryNote || '-')}</div>
         </td>
         <td><span class="badge badge-gray">${esc(ind.agencyCode || '-')}</span></td>
       </tr>
@@ -725,12 +1651,12 @@ function buildProposedIndicatorsTableHtml(dim, dimIndicators, groups) {
   const dimensionGroups = groups.filter((g) => g.dimensionId === dim.id);
   const groupedRowsHtml = dimensionGroups.map((grp) => {
     const groupIndicators = dimIndicators.filter((ind) => ind.groupId === grp.id);
-    const indicatorRows = groupIndicators.map(renderIndicatorRow).join('');
+    const indicatorRows = groupIndicators.map(renderRow).join('');
     return `
       <tr id="bm-group-${esc(grp.id)}" class="grp-row">
         <td colspan="6">
           <strong>${esc(grp.code)} ${esc(grp.name)}</strong>
-          ${grp.isMandatory ? '<span class="badge badge-amber" style="margin-left:6px;">* กลุ่มบังคับ</span>' : ''}
+          ${grp.isMandatory ? '<span class="badge badge-gold" style="margin-left:6px;">* กลุ่มบังคับ</span>' : ''}
           <div class="form-hint">${esc(grp.rule || '')}</div>
         </td>
       </tr>
@@ -740,22 +1666,23 @@ function buildProposedIndicatorsTableHtml(dim, dimIndicators, groups) {
 
   const unmatchedRows = dimIndicators
     .filter((ind) => !dimensionGroups.some((grp) => grp.id === ind.groupId))
-    .map(renderIndicatorRow)
+    .map(renderRow)
     .join('');
 
   return `
-    <div class="card" style="margin-bottom:18px;">
-      <h4 style="margin:0 0 10px;color:var(--navy-900);">ตัวชี้วัดมิติ ${esc(dim.code)} ที่นำเสนอในปีงบประมาณ 2569 (ครบทุกองค์ประกอบ)</h4>
+    <div class="card" style="margin-bottom:16px;">
+      <h4 class="card-title" style="margin-bottom:10px;">ตัวชี้วัดมิติ ${esc(dim.code)} ที่นำเสนอในปีงบประมาณ 2569 (ครบทุกองค์ประกอบ)</h4>
+      <div class="table-scroll-hint" aria-hidden="true">เลื่อนตารางซ้าย-ขวาเพื่อดูข้อมูลครบทุกคอลัมน์</div>
       <div class="table-wrap">
         <table class="summary-table">
           <thead>
             <tr>
-              <th style="width:68px;">ลำดับ</th>
-              <th style="min-width:230px;">ตัวชี้วัด</th>
-              <th style="min-width:170px;">กลุ่ม &amp; เกณฑ์</th>
-              <th style="min-width:200px;">ความเห็นจากผู้ตรวจ</th>
-              <th style="min-width:220px;">ผลคะแนนปี 69 (500 คะแนน) และข้อเสนอแนะจากฝ่ายเลขาฯ</th>
-              <th style="width:140px;">หน่วยงานรับผิดชอบ</th>
+              <th style="width:64px;">ลำดับ</th>
+              <th style="min-width:220px;">ตัวชี้วัด</th>
+              <th style="min-width:165px;">กลุ่ม &amp; เกณฑ์</th>
+              <th style="min-width:190px;">ความเห็นจากผู้ตรวจ</th>
+              <th style="min-width:210px;">ผลคะแนนปี 69 และข้อเสนอแนะจากฝ่ายเลขาฯ</th>
+              <th style="width:120px;">หน่วยงาน</th>
             </tr>
           </thead>
           <tbody>
@@ -769,7 +1696,7 @@ function buildProposedIndicatorsTableHtml(dim, dimIndicators, groups) {
 }
 
 function renderBookmarkTablesSection() {
-  const { dimensions, groups, indicators } = window.PMQA.data;
+  const { dimensions = [], groups = [], indicators = [] } = window.PMQA.data || {};
   const esc = window.PMQA.escapeHtml;
   const container = document.getElementById('bookmarkTablesContainer');
   if (!container) return;
@@ -782,8 +1709,8 @@ function renderBookmarkTablesSection() {
   const navHtml = `
     <div class="bookmark-nav-card">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-        <strong style="color:var(--navy-900);font-size:1.05rem;">🔖 สารบัญ Bookmark มิติ 7.1 – 7.6 และกลุ่มตัวชี้วัด</strong>
-        <span class="badge badge-navy">${groups.length} กลุ่ม • คลิกเพื่อข้ามไปยังกลุ่มในตาราง</span>
+        <strong style="color:var(--ef-navy);font-size:0.96rem;">สารบัญ Bookmark มิติ 7.1 – 7.6 และกลุ่มตัวชี้วัด</strong>
+        <span class="badge badge-navy-soft">${groups.length} กลุ่ม • คลิกเพื่อข้ามไปยังกลุ่มในตาราง</span>
       </div>
       <div class="bookmark-dim-pills">
         <button type="button" class="btn btn-sm ${activeDim === 'all' ? 'btn-primary' : 'btn-outline'}" onclick="setBookmarkDimFilter('all')">
@@ -795,7 +1722,7 @@ function renderBookmarkTablesSection() {
           </button>
         `).join('')}
       </div>
-      <div style="margin-top:14px;font-size:0.9rem;color:var(--text-muted);font-weight:700;">กลุ่มตัวชี้วัดแยกตามมิติ:</div>
+      <div style="margin-top:14px;font-size:0.82rem;color:var(--ef-text-muted);font-weight:700;">กลุ่มตัวชี้วัดแยกตามมิติ:</div>
       <div class="bookmark-indicator-groups">
         ${visibleDims.map((dim) => {
           const dimGroups = groups.filter((grp) => grp.dimensionId === dim.id);
@@ -804,7 +1731,7 @@ function renderBookmarkTablesSection() {
               <span class="bookmark-indicator-number">${esc(grp.code)}</span>
               <span class="bookmark-indicator-name">${esc(grp.name)}</span>
             </button>
-          `).join("");
+          `).join('');
           return `
             <section class="bookmark-indicator-group" aria-label="กลุ่มตัวชี้วัดในมิติ ${esc(dim.code)}">
               <div class="bookmark-indicator-group-title">
@@ -814,7 +1741,7 @@ function renderBookmarkTablesSection() {
               <div class="bookmark-indicator-items">${groupLinks || '<span class="form-hint">ยังไม่มีกลุ่มตัวชี้วัดในมิตินี้</span>'}</div>
             </section>
           `;
-        }).join("")}
+        }).join('')}
       </div>
     </div>
   `;
@@ -828,7 +1755,8 @@ function renderBookmarkTablesSection() {
           ${buildExampleSheetHtml(ind, dim, grp)}
           <div class="back-to-top-bar">
             <button type="button" class="btn btn-sm btn-outline" onclick="scrollToBookmarkId('bookmark-top')">
-              🏛️ กลับด้านบน
+              ${window.PMQA.icons.arrowUp}
+              <span>กลับด้านบน</span>
             </button>
           </div>
         </div>
@@ -852,52 +1780,75 @@ function renderBookmarkTablesSection() {
 }
 
 function renderExamplesView() {
-  const { dimensions, groups, indicators } = window.PMQA.data;
+  const { dimensions = [], indicators = [], user } = window.PMQA.data || {};
   const esc = window.PMQA.escapeHtml;
+
+  const guestGate = document.getElementById('examplesGuestGate');
+  if (guestGate) {
+    if (!user && !indicators.length) {
+      guestGate.style.display = 'block';
+      guestGate.innerHTML = `
+        <div class="empty-state">
+          <div class="empty-state-icon">${window.PMQA.icons.lock}</div>
+          <h4>รายละเอียดตัวชี้วัดฉบับเต็มสงวนสิทธิ์สำหรับผู้ที่เข้าสู่ระบบ</h4>
+          <p>ท่านสามารถศึกษาคำอธิบายองค์ประกอบ 11 รายการ และโครงสร้างเกณฑ์มิติ 7.1–7.6 ได้ทันที หรือเข้าสู่ระบบเพื่อดูข้อมูลตัวชี้วัดฉบับเต็ม ความเห็นผู้ตรวจ และดาวน์โหลดแบบฟอร์ม Excel</p>
+          <button type="button" class="btn btn-primary btn-sm" onclick="openModal('loginModal')">เข้าสู่ระบบ</button>
+        </div>
+      `;
+    } else {
+      guestGate.style.display = 'none';
+      guestGate.innerHTML = '';
+    }
+  }
 
   renderBookmarkTablesSection();
 
   const dimSelect = document.getElementById('filterDimension');
-  const currentDim = dimSelect.value || 'all';
-  dimSelect.innerHTML = '<option value="all">ทุกมิติ (7.1 – 7.6)</option>' +
-    dimensions.map((d) => `<option value="${esc(d.id)}">มิติ ${esc(d.code)} ${esc(d.shortTitle || d.title)}</option>`).join('');
-  dimSelect.value = currentDim;
+  if (dimSelect) {
+    const currentDim = dimSelect.value || 'all';
+    dimSelect.innerHTML = '<option value="all">ทุกมิติ (7.1 – 7.6)</option>' +
+      dimensions.map((d) => `<option value="${esc(d.id)}">มิติ ${esc(d.code)} ${esc(d.shortTitle || d.title)}</option>`).join('');
+    dimSelect.value = currentDim;
+  }
 
   const agencySelect = document.getElementById('filterAgency');
-  const currentAgency = agencySelect.value || 'all';
-  const agencies = Array.from(new Set(indicators.map((i) => i.agencyCode).filter(Boolean)));
-  agencySelect.innerHTML = '<option value="all">ทุกหน่วยงานรับผิดชอบ</option>' +
-    agencies.map((a) => `<option value="${esc(a)}">${esc(a)}</option>`).join('');
-  agencySelect.value = currentAgency;
+  if (agencySelect) {
+    const currentAgency = agencySelect.value || 'all';
+    const agencies = Array.from(new Set(indicators.map((i) => i.agencyCode).filter(Boolean)));
+    agencySelect.innerHTML = '<option value="all">ทุกหน่วยงานรับผิดชอบ</option>' +
+      agencies.map((a) => `<option value="${esc(a)}">${esc(a)}</option>`).join('');
+    agencySelect.value = currentAgency;
+  }
 
   renderSummaryTable();
 }
 
 function renderSummaryTable() {
-  const { dimensions, groups, indicators } = window.PMQA.data;
+  const { dimensions = [], groups = [], indicators = [], user } = window.PMQA.data || {};
   const esc = window.PMQA.escapeHtml;
-  const q = (document.getElementById('filterSearch').value || '').trim().toLowerCase();
-  const dimFilter = document.getElementById('filterDimension').value;
-  const agencyFilter = document.getElementById('filterAgency').value;
-  const scoreFilter = document.getElementById('filterScore').value;
+  const q = (document.getElementById('filterSearch')?.value || '').trim().toLowerCase();
+  const dimFilter = document.getElementById('filterDimension')?.value || 'all';
+  const agencyFilter = document.getElementById('filterAgency')?.value || 'all';
+  const scoreFilter = document.getElementById('filterScore')?.value || 'all';
 
   const filtered = indicators.filter((ind) => {
     if (dimFilter !== 'all' && ind.dimensionId !== dimFilter) return false;
     if (agencyFilter !== 'all' && ind.agencyCode !== agencyFilter) return false;
-    if (scoreFilter === '500' && ind.score69 !== 500) return false;
-    if (scoreFilter === '400' && ind.score69 !== 400) return false;
-    if (scoreFilter === '300' && ind.score69 !== 300) return false;
-    if (scoreFilter === 'low' && ind.score69 >= 300) return false;
+    if (scoreFilter === '500' && Number(ind.score69) !== 500) return false;
+    if (scoreFilter === '400' && Number(ind.score69) !== 400) return false;
+    if (scoreFilter === '300' && Number(ind.score69) !== 300) return false;
+    if (scoreFilter === 'low' && Number(ind.score69) >= 300) return false;
     if (q) {
-      const hay = `${ind.number} ${ind.name} ${ind.inspectorComment} ${ind.secretaryNote} ${ind.agencyCode}`.toLowerCase();
+      const hay = `${ind.number} ${ind.name} ${ind.inspectorComment || ''} ${ind.secretaryNote || ''} ${ind.agencyCode || ''}`.toLowerCase();
       if (!hay.includes(q)) return false;
     }
     return true;
   });
 
   const tbody = document.getElementById('summaryTableBody');
+  if (!tbody) return;
   if (!filtered.length) {
-    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:30px;color:var(--text-muted);">ไม่พบตัวชี้วัดที่ตรงตามเงื่อนไข</td></tr>';
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:30px;color:var(--ef-text-secondary);">${!user && !indicators.length ? 'กรุณาเข้าสู่ระบบเพื่อดูตารางสรุปตัวชี้วัดฉบับเต็ม' : 'ไม่พบตัวชี้วัดที่ตรงตามเงื่อนไขการค้นหา'}</td></tr>`;
     return;
   }
 
@@ -913,13 +1864,12 @@ function renderSummaryTable() {
     dimGroups.forEach((grp) => {
       const grpItems = dimItems.filter((i) => i.groupId === grp.id);
       if (!grpItems.length) return;
-      html += `<tr class="grp-row"><td colspan="6">${esc(grp.code)} ${esc(grp.name)} ${grp.isMandatory ? '⭐ (กลุ่มบังคับ *)' : ''}</td></tr>`;
+      html += `<tr class="grp-row"><td colspan="6">${esc(grp.code)} ${esc(grp.name)} ${grp.isMandatory ? '<span class="badge badge-gold" style="margin-left:6px;">* กลุ่มบังคับ</span>' : ''}</td></tr>`;
       grpItems.forEach((ind) => {
         html += renderIndicatorRow(ind);
       });
     });
 
-    // Any unmatched group
     dimItems.filter((i) => !knownGroupIds.has(i.groupId)).forEach((ind) => {
       html += renderIndicatorRow(ind);
     });
@@ -931,24 +1881,34 @@ function renderSummaryTable() {
 function renderIndicatorRow(ind) {
   const esc = window.PMQA.escapeHtml;
   const tier = window.PMQA.getScoreTier(ind.score69);
-  const star = ind.mandatoryLevel === 'system' ? ' <span class="badge badge-navy">** บังคับ</span>' : ind.mandatoryLevel === 'group' ? ' <span class="badge badge-amber">* กลุ่มบังคับ</span>' : '';
+  const star = ind.mandatoryLevel === 'system'
+    ? ' <span class="badge badge-navy">** บังคับ</span>'
+    : ind.mandatoryLevel === 'group'
+      ? ' <span class="badge badge-gold">* กลุ่มบังคับ</span>'
+      : '';
   return `
     <tr class="data-row">
       <td><strong>${esc(ind.number)}</strong></td>
       <td>
-        <div style="font-weight:700;color:var(--navy-900);">${esc(ind.name)}</div>
-        <div style="margin-top:4px;">${star}</div>
+        <div style="font-weight:700;color:var(--ef-navy);">${esc(ind.name)}</div>
+        ${star ? `<div style="margin-top:4px;">${star}</div>` : ''}
       </td>
-      <td style="color:var(--text-muted);">${esc(ind.inspectorComment || '-')}</td>
+      <td style="color:var(--ef-text-muted);">${esc(ind.inspectorComment || '-')}</td>
       <td>
-        <div style="margin-bottom:6px;"><span class="badge ${tier.cls}">${tier.label}</span></div>
-        <div style="font-size:0.9rem;">${esc(ind.secretaryNote || '-')}</div>
+        <div style="margin-bottom:5px;"><span class="badge ${tier.cls}">${tier.label}</span></div>
+        <div style="font-size:0.82rem;">${esc(ind.secretaryNote || '-')}</div>
       </td>
       <td><span class="badge badge-gray">${esc(ind.agencyCode || '-')}</span></td>
       <td>
-        <div style="display:flex;flex-direction:column;gap:6px;">
-          <button type="button" class="btn btn-sm btn-outline" onclick="openIndicatorDetail('${esc(ind.id)}')">👁️ ดูรายละเอียด</button>
-          <button type="button" class="btn btn-sm btn-primary" onclick="downloadIndicatorFormXlsx('${esc(ind.id)}')">⬇️ ดาวน์โหลดฟอร์ม</button>
+        <div class="table-action-stack">
+          <button type="button" class="btn btn-sm btn-outline" onclick="openIndicatorDetail('${esc(ind.id)}')">
+            ${window.PMQA.icons.eye}
+            <span>ดูรายละเอียด</span>
+          </button>
+          <button type="button" class="btn btn-sm btn-primary" onclick="downloadIndicatorFormXlsx('${esc(ind.id)}')">
+            ${window.PMQA.icons.download}
+            <span>ดาวน์โหลดฟอร์ม</span>
+          </button>
         </div>
       </td>
     </tr>
@@ -956,7 +1916,7 @@ function renderIndicatorRow(ind) {
 }
 
 function openIndicatorDetail(indId) {
-  const { indicators, dimensions, groups } = window.PMQA.data;
+  const { indicators = [], dimensions = [], groups = [] } = window.PMQA.data || {};
   const ind = indicators.find((i) => i.id === indId);
   if (!ind) return;
   const dim = dimensions.find((d) => d.id === ind.dimensionId);
@@ -966,10 +1926,48 @@ function openIndicatorDetail(indId) {
   openModal('indicatorModal');
 }
 
-// Initialization
+/* ---------- Initialization ---------- */
 document.addEventListener('DOMContentLoaded', async () => {
-  const savedFont = localStorage.getItem('pmqa_font_size') || '17';
+  const savedFont = localStorage.getItem('pmqa_font_size') || '16';
   applyFontSize(savedFont);
+
+  const savedCollapsed = localStorage.getItem('pmqa_sidebar_collapsed') === '1';
+  if (savedCollapsed && window.innerWidth > 1024) {
+    applySidebarCollapsed(true);
+  }
+
+  // Sidebar collapse & mobile drawer controls
+  const collapseBtn = document.getElementById('sidebarCollapseBtn');
+  if (collapseBtn) {
+    collapseBtn.addEventListener('click', () => {
+      const shell = document.getElementById('appShell');
+      applySidebarCollapsed(!shell.classList.contains('sidebar-collapsed'));
+    });
+  }
+  const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+  if (mobileMenuBtn) {
+    mobileMenuBtn.addEventListener('click', () => setMobileSidebarOpen(true));
+  }
+  const closeMobileBtn = document.getElementById('sidebarCloseMobileBtn');
+  if (closeMobileBtn) {
+    closeMobileBtn.addEventListener('click', () => setMobileSidebarOpen(false));
+  }
+  const sidebarBackdrop = document.getElementById('sidebarBackdrop');
+  if (sidebarBackdrop) {
+    sidebarBackdrop.addEventListener('click', () => setMobileSidebarOpen(false));
+  }
+
+  // Font size popover toggle
+  const fontBtn = document.getElementById('fontPopoverBtn');
+  const fontPopover = document.getElementById('fontPopover');
+  if (fontBtn && fontPopover) {
+    fontBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const willOpen = fontPopover.hidden;
+      fontPopover.hidden = !willOpen;
+      fontBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+    });
+  }
 
   document.querySelectorAll('.font-btn').forEach((btn) => {
     btn.addEventListener('click', () => applyFontSize(btn.dataset.font));
@@ -979,6 +1977,110 @@ document.addEventListener('DOMContentLoaded', async () => {
     btn.addEventListener('click', () => switchView(btn.dataset.view));
   });
 
+  // Comparative chart mode toggle
+  document.querySelectorAll('[data-compare-mode]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      window.PMQA.compareMode = btn.dataset.compareMode;
+      document.querySelectorAll('[data-compare-mode]').forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+      if (window.PMQA.data) renderDimCompareChart(computeDashboardMetrics());
+    });
+  });
+
+  // Recent Activity filter toggle (Admin)
+  document.querySelectorAll('[data-activity-mode]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      window.PMQA.activityMode = btn.dataset.activityMode;
+      document.querySelectorAll('[data-activity-mode]').forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+      renderRecentActivity();
+    });
+  });
+
+  // Global search bindings
+  const searchInput = document.getElementById('globalSearchInput');
+  const searchResults = document.getElementById('globalSearchResults');
+  if (searchInput && searchResults) {
+    searchInput.addEventListener('input', (e) => renderGlobalSearchResults(e.target.value));
+    searchInput.addEventListener('focus', () => {
+      if (searchInput.value.trim()) renderGlobalSearchResults(searchInput.value);
+    });
+    searchInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        const q = searchInput.value.trim();
+        if (!q) return;
+        searchResults.hidden = true;
+        searchInput.setAttribute('aria-expanded', 'false');
+        if (window.PMQA.data?.user) {
+          const filterInput = document.getElementById('filterSearch');
+          if (filterInput) filterInput.value = q;
+          switchView('examples');
+          renderSummaryTable();
+          setTimeout(() => scrollToBookmarkId('summary-last-year'), 100);
+        } else {
+          const firstMatch = searchResults.querySelector('[data-search-ind-id]');
+          if (firstMatch) firstMatch.click();
+        }
+      }
+    });
+    searchResults.addEventListener('click', (e) => {
+      const item = e.target.closest('[data-search-ind-id]');
+      if (!item) return;
+      const indId = item.getAttribute('data-search-ind-id');
+      searchResults.hidden = true;
+      searchInput.setAttribute('aria-expanded', 'false');
+      if (window.PMQA.data?.user && window.PMQA.data?.indicators?.some((i) => i.id === indId)) {
+        openIndicatorDetail(indId);
+      } else {
+        switchView('home');
+        setTimeout(() => {
+          const target = document.getElementById(`home-ind-${indId}`);
+          if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 80);
+      }
+    });
+  }
+
+  // Close popovers on outside click
+  document.addEventListener('click', (e) => {
+    if (fontPopover && fontBtn && !fontPopover.hidden && !fontPopover.contains(e.target) && !fontBtn.contains(e.target)) {
+      fontPopover.hidden = true;
+      fontBtn.setAttribute('aria-expanded', 'false');
+    }
+    if (searchResults && searchInput && !searchResults.hidden && !searchResults.contains(e.target) && !searchInput.contains(e.target)) {
+      searchResults.hidden = true;
+      searchInput.setAttribute('aria-expanded', 'false');
+    }
+  });
+
+  // Escape key closes modals, drawers, popovers & mobile sidebar
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    document.querySelectorAll('.modal-backdrop.open').forEach((m) => closeModal(m.id));
+    const drawer = document.getElementById('notifDrawer');
+    const bell = document.getElementById('notifBellBtn');
+    if (drawer && drawer.classList.contains('open')) {
+      drawer.classList.remove('open');
+      if (bell) bell.setAttribute('aria-expanded', 'false');
+    }
+    if (fontPopover && !fontPopover.hidden) {
+      fontPopover.hidden = true;
+      if (fontBtn) fontBtn.setAttribute('aria-expanded', 'false');
+    }
+    if (searchResults && !searchResults.hidden) {
+      searchResults.hidden = true;
+      if (searchInput) searchInput.setAttribute('aria-expanded', 'false');
+    }
+    setMobileSidebarOpen(false);
+    efHideChartTip();
+  });
+
   // Close modal buttons
   document.querySelectorAll('[data-close-modal]').forEach((btn) => {
     btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
@@ -986,18 +2088,26 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   document.querySelectorAll('.modal-backdrop').forEach((backdrop) => {
     backdrop.addEventListener('click', (e) => {
-      if (e.target === backdrop) backdrop.classList.remove('open');
+      if (e.target === backdrop) closeModal(backdrop.id);
     });
   });
 
   // Notification Drawer
   const drawer = document.getElementById('notifDrawer');
-  document.getElementById('notifBellBtn').addEventListener('click', () => {
-    drawer.classList.toggle('open');
-  });
-  document.getElementById('closeNotifDrawer').addEventListener('click', () => {
-    drawer.classList.remove('open');
-  });
+  const bellBtn = document.getElementById('notifBellBtn');
+  if (bellBtn && drawer) {
+    bellBtn.addEventListener('click', () => {
+      const open = drawer.classList.toggle('open');
+      bellBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  }
+  const closeNotifBtn = document.getElementById('closeNotifDrawer');
+  if (closeNotifBtn && drawer) {
+    closeNotifBtn.addEventListener('click', () => {
+      drawer.classList.remove('open');
+      if (bellBtn) bellBtn.setAttribute('aria-expanded', 'false');
+    });
+  }
   document.querySelectorAll('[data-notif-filter]').forEach((btn) => {
     btn.addEventListener('click', () => {
       window.PMQA.notifFilter = btn.dataset.notifFilter;
@@ -1005,18 +2115,21 @@ document.addEventListener('DOMContentLoaded', async () => {
       renderNotifications();
     });
   });
-  document.getElementById('markAllReadBtn').addEventListener('click', async () => {
-    if (!window.PMQA.data?.user) {
-      openModal('loginModal');
-      showToast('กรุณาเข้าสู่ระบบเพื่อบันทึกสถานะการอ่านแจ้งเตือน', 'warning');
-      return;
-    }
-    await window.PMQA.api('/api/notifications/read-all', { method: 'POST' });
-    showToast('ทำเครื่องหมายอ่านทั้งหมดแล้ว', 'success');
-    await refreshBootstrap();
-  });
+  const markAllReadBtn = document.getElementById('markAllReadBtn');
+  if (markAllReadBtn) {
+    markAllReadBtn.addEventListener('click', async () => {
+      if (!window.PMQA.data?.user) {
+        openModal('loginModal');
+        showToast('กรุณาเข้าสู่ระบบเพื่อบันทึกสถานะการอ่านแจ้งเตือน', 'warning');
+        return;
+      }
+      await window.PMQA.api('/api/notifications/read-all', { method: 'POST' });
+      showToast('ทำเครื่องหมายอ่านทั้งหมดแล้ว', 'success');
+      await refreshBootstrap();
+    });
+  }
 
-  // Quick login buttons for the public Staging demo accounts.
+  // Quick login buttons for Staging demo accounts (preserved intact)
   document.querySelectorAll('.quick-login-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       document.getElementById('loginUsername').value = btn.dataset.u || '';
@@ -1030,13 +2143,19 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   });
 
-  // Login submit
+  // Login submit with Loading State
   document.getElementById('loginForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const errEl = document.getElementById('loginErrorMsg');
+    const submitBtn = document.getElementById('loginSubmitBtn');
+    const origText = submitBtn ? submitBtn.textContent : '';
     errEl.style.display = 'none';
     const username = document.getElementById('loginUsername').value.trim();
     const password = document.getElementById('loginPassword').value;
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'กำลังเข้าสู่ระบบ...';
+    }
     try {
       const res = await window.PMQA.api('/api/auth/login', {
         method: 'POST',
@@ -1048,6 +2167,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     } catch (err) {
       errEl.textContent = err.message;
       errEl.style.display = 'block';
+    } finally {
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = origText;
+      }
     }
   });
 
@@ -1057,17 +2181,17 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (el) el.addEventListener(id === 'filterSearch' ? 'input' : 'change', renderSummaryTable);
   });
 
-  const loadExample7ToFormBtn = document.getElementById('loadExample7ToFormBtn');
-  if (loadExample7ToFormBtn) {
-    loadExample7ToFormBtn.addEventListener('click', () => {
-      const ex7 = window.PMQA.data?.indicators.find((i) => i.number === 7);
-      if (ex7) downloadIndicatorFormXlsx(ex7.id);
+  const jumpBtn = document.getElementById('jumpExample7Btn');
+  if (jumpBtn) {
+    jumpBtn.addEventListener('click', () => {
+      const target = document.getElementById('featuredExamplePage3');
+      if (target && target.style.display !== 'none') {
+        target.scrollIntoView({ behavior: 'smooth' });
+      } else {
+        openModal('loginModal');
+      }
     });
   }
-
-  document.getElementById('jumpExample7Btn').addEventListener('click', () => {
-    document.getElementById('featuredExamplePage3').scrollIntoView({ behavior: 'smooth' });
-  });
 
   try {
     await refreshBootstrap();

@@ -40,11 +40,11 @@ async function riskAiLoadStatus() {
     const modelText = status.modelConfigured
       ? 'เชื่อมต่อโมเดล AI: ' + riskAiEscape(status.modelProvider) + ' / ' + riskAiEscape(status.modelName)
       : 'ยังไม่ได้ตั้งค่าโมเดล AI สำหรับสร้างบทวิเคราะห์ (ค้นหลักฐานจาก Vector DB ได้แล้ว)';
-    target.innerHTML =
-      '<div class="admin-kpi-grid">' +
-        '<div class="kpi-card"><div class="kpi-value">' + Number(status.documentCount || 0).toLocaleString('th-TH') + '</div><div class="kpi-label">ระเบียนความรู้</div></div>' +
-        '<div class="kpi-card"><div class="kpi-value">' + Number(status.fileCount || 0).toLocaleString('th-TH') + '</div><div class="kpi-label">ไฟล์ที่นำเข้าแล้ว</div></div>' +
-      '</div>' +
+      target.innerHTML =
+        '<div class="admin-kpi-grid">' +
+          '<div class="kpi-card"><div class="kpi-val">' + Number(status.documentCount || 0).toLocaleString('th-TH') + '</div><div class="kpi-lbl">ระเบียนความรู้</div></div>' +
+          '<div class="kpi-card"><div class="kpi-val">' + Number(status.fileCount || 0).toLocaleString('th-TH') + '</div><div class="kpi-lbl">ไฟล์ที่นำเข้าแล้ว</div></div>' +
+        '</div>' +
       '<div style="margin-top:10px;">' + riskAiEscape(modelText) + '</div>' +
       '<div class="form-hint" style="margin-top:6px;">Vectorizer: ' + riskAiEscape(status.embeddingModel || '-') + ' — ' + riskAiEscape(status.embeddingNote || '') + '</div>' +
       (status.lastImportAt ? '<div class="form-hint">นำเข้าล่าสุด: ' + riskAiEscape(status.lastImportAt) + '</div>' : '');
@@ -54,8 +54,8 @@ async function riskAiLoadStatus() {
       analyzeBtn.disabled = riskAiBusy || !status.modelConfigured;
       analyzeBtn.title = status.modelConfigured ? 'สร้างบทวิเคราะห์โดยอ้างอิงแหล่งข้อมูล' : 'ต้องตั้งค่าโมเดล AI ก่อน';
       analyzeBtn.textContent = status.modelConfigured
-        ? '🧠 สร้างบทวิเคราะห์ความเสี่ยง'
-        : '🧠 สร้างบทวิเคราะห์ความเสี่ยง (ยังไม่ตั้งค่าโมเดล AI)';
+        ? 'สร้างบทวิเคราะห์ความเสี่ยง'
+        : 'สร้างบทวิเคราะห์ความเสี่ยง (ยังไม่ตั้งค่าโมเดล AI)';
     }
     const notice = document.getElementById('riskAiAnalysisNotice');
     if (notice) {
@@ -216,7 +216,7 @@ function riskAiRenderUploadedFiles() {
     item.sheets.add(source.sheetName);
   });
   target.innerHTML = [...grouped.entries()].map(([uploadId, item]) =>
-    '<div class="risk-ai-upload-item"><div><strong>📄 ' + riskAiEscape(item.file) + '</strong>' +
+    '<div class="risk-ai-upload-item"><div><strong>' + riskAiEscape(item.file) + '</strong>' +
     '<div class="form-hint">' + item.count + ' ส่วนข้อมูล • ' + riskAiEscape([...item.sheets].slice(0, 3).join(', ')) +
     (item.sheets.size > 3 ? ' และอีก ' + (item.sheets.size - 3) + ' ชีต' : '') + '</div></div>' +
     '<button type="button" class="btn btn-sm btn-outline" data-risk-remove-upload="' + riskAiEscape(uploadId) + '">นำออก</button></div>'
@@ -299,7 +299,7 @@ function riskAiRenderSources(sources) {
     html += '<div style="white-space:pre-wrap;margin-top:6px;">' + riskAiEscape(source.content) + '</div></div>';
     return html;
   });
-  target.innerHTML = '<h4 style="margin:0 0 10px;color:var(--navy-900);">หลักฐานอ้างอิงจากเอกสาร (' + sources.length + ' รายการ)</h4>' +
+  target.innerHTML = '<h4 style="margin:0 0 10px;color:var(--ef-navy);">หลักฐานอ้างอิงจากเอกสาร (' + sources.length + ' รายการ)</h4>' +
     '<div style="display:flex;flex-direction:column;gap:10px;">' + cards.join('') + '</div>';
 }
 
@@ -345,8 +345,8 @@ async function riskAiAnalyze() {
     });
     if (result.answer) {
       document.getElementById('riskAiAnswer').innerHTML =
-        '<div class="card" style="border-left:4px solid var(--navy-700);">' +
-        '<h4 style="margin-top:0;color:var(--navy-900);">ผลการวิเคราะห์</h4>' +
+        '<div class="card" style="border-left:4px solid var(--ef-royal);">' +
+        '<h4 style="margin-top:0;color:var(--ef-navy);">ผลการวิเคราะห์</h4>' +
         '<div style="white-space:pre-wrap;line-height:1.75;">' + riskAiEscape(result.answer) + '</div></div>';
     } else {
       document.getElementById('riskAiAnswer').innerHTML =
@@ -381,9 +381,9 @@ async function riskAiPreview() {
     riskAiPreviewData = result;
     summary.innerHTML =
       '<div class="admin-kpi-grid">' +
-      '<div class="kpi-card"><div class="kpi-value">' + result.totalFiles + '</div><div class="kpi-label">ไฟล์ XLSX ที่พบ</div></div>' +
-      '<div class="kpi-card"><div class="kpi-value">' + result.eligibleFiles + '</div><div class="kpi-label">พร้อมนำเข้า</div></div>' +
-      '<div class="kpi-card"><div class="kpi-value">' + result.excludedFiles + '</div><div class="kpi-label">อยู่ในรายการยกเว้น</div></div></div>' +
+      '<div class="kpi-card"><div class="kpi-val">' + result.totalFiles + '</div><div class="kpi-lbl">ไฟล์ XLSX ที่พบ</div></div>' +
+      '<div class="kpi-card"><div class="kpi-val">' + result.eligibleFiles + '</div><div class="kpi-lbl">พร้อมนำเข้า</div></div>' +
+      '<div class="kpi-card"><div class="kpi-val">' + result.excludedFiles + '</div><div class="kpi-lbl">อยู่ในรายการยกเว้น</div></div></div>' +
       '<div class="form-hint" style="margin-top:8px;">' + riskAiEscape(result.note || '') + ' • ที่มา: ' + riskAiEscape(result.sourceRoot || '') + '</div>';
     const rows = (result.files || []).map((file) => {
       const action = file.status === 'eligible'

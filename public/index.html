@@ -3,886 +3,1095 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>ระบบฐานข้อมูลตัวชี้วัด หมวด 7 (PMQA) — สำนักงานปลัดกระทรวงการคลัง</title>
+  <meta name="theme-color" content="#0B2044" />
+  <title>PMQA7 — ระบบฐานข้อมูลตัวชี้วัด หมวด 7 สำนักงานปลัดกระทรวงการคลัง</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/css/styles.css?v=20261218-responsive-ipad-iphone-1" />
+  <link rel="stylesheet" href="/css/styles.css?v=20261220-executive-finance-polish-1" />
 </head>
 <body>
-  <!-- Top Bar -->
-  <header class="topbar">
-    <div class="topbar-inner">
-      <div class="brand">
-        <img src="/images/logo.svg" alt="โลโก้กระทรวงการคลัง" class="brand-logo" />
-        <div class="brand-text">
-          <h1>ระบบฐานข้อมูลตัวชี้วัด หมวด 7 ผลลัพธ์การดำเนินการ (PMQA)</h1>
-          <p>สำนักงานปลัดกระทรวงการคลัง (สป.กค.) • ปีงบประมาณ 2569</p>
+  <a class="skip-link" href="#mainContent">ข้ามไปยังเนื้อหาหลัก</a>
+
+  <div class="app-shell" id="appShell">
+    <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+
+    <!-- Executive Navy Sidebar -->
+    <aside class="sidebar" id="appSidebar" aria-label="แถบเมนูนำทางหลัก">
+      <div class="sidebar-brand">
+        <div class="sidebar-logo-wrap">
+          <img src="/images/logo.svg" alt="ตราสัญลักษณ์กระทรวงการคลัง" class="brand-logo" />
         </div>
+        <div class="sidebar-brand-text">
+          <div class="sidebar-app-name">PMQA7</div>
+          <div class="sidebar-org-name">กระทรวงการคลัง</div>
+          <div class="sidebar-org-sub">สำนักงานปลัดกระทรวงการคลัง • หมวด 7</div>
+        </div>
+        <button type="button" class="sidebar-collapse-btn" id="sidebarCollapseBtn" aria-label="ย่อหรือขยายแถบเมนู" title="ย่อ/ขยายเมนู">
+          <svg class="ef-icon ef-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>
+        </button>
+        <button type="button" class="sidebar-close-mobile" id="sidebarCloseMobileBtn" aria-label="ปิดเมนู">
+          <svg class="ef-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12" /></svg>
+        </button>
       </div>
 
-      <div class="topbar-actions">
-        <!-- Font Size Control -->
-        <div class="font-control" title="ปรับขนาดตัวอักษรให้อ่านสบายตา">
-          <span>ขนาดอักษร:</span>
-          <button type="button" class="font-btn" data-font="16">ปกติ</button>
-          <button type="button" class="font-btn active" data-font="17">สบายตา</button>
-          <button type="button" class="font-btn" data-font="19">ใหญ่</button>
-          <button type="button" class="font-btn" data-font="21">ใหญ่มาก</button>
-        </div>
+      <nav class="sidebar-nav" aria-label="เมนูหลัก">
+        <div class="sidebar-nav-label">ระบบหลัก</div>
 
-        <!-- Notifications Bell -->
-        <div class="notif-wrapper">
-          <button type="button" id="notifBellBtn" class="notif-bell-btn">
-            <span>🔔 แจ้งเตือน</span>
-            <span id="notifCountBadge" class="notif-count hidden">0</span>
+        <button type="button" class="nav-tab active" data-view="home" title="หน้าแรก: ภาพรวมผู้บริหาร" aria-current="page">
+          <span class="nav-icon" aria-hidden="true">
+            <svg class="ef-icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></svg>
+          </span>
+          <span class="nav-label">ภาพรวมผู้บริหาร</span>
+        </button>
+
+        <button type="button" class="nav-tab" data-view="examples" title="ตัวชี้วัดและรายงานสรุป (หน้า 2)">
+          <span class="nav-icon" aria-hidden="true">
+            <svg class="ef-icon" viewBox="0 0 24 24"><path d="M4 19.5V4.5A1.5 1.5 0 0 1 5.5 3h13A1.5 1.5 0 0 1 20 4.5v15a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19.5z" /><path d="M8 8h8M8 12h8M8 16h5" /></svg>
+          </span>
+          <span class="nav-label">ฐานข้อมูลตัวชี้วัด</span>
+          <span class="nav-badge" id="navIndicatorCount">0</span>
+        </button>
+
+        <div class="sidebar-nav-label" id="adminNavGroupLabel">การจัดการและวิเคราะห์</div>
+
+        <button type="button" class="nav-tab" data-view="markdown" title="ฟอร์ม Markdown และ AI วิเคราะห์ความเสี่ยง">
+          <span class="nav-icon" aria-hidden="true">
+            <svg class="ef-icon" viewBox="0 0 24 24"><path d="M12 20h9" /><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z" /></svg>
+          </span>
+          <span class="nav-label">ฟอร์ม Markdown &amp; AI</span>
+        </button>
+
+        <button type="button" class="nav-tab" data-view="admin" id="adminNavTab" title="ระบบ Admin หลังบ้าน">
+          <span class="nav-icon" aria-hidden="true">
+            <svg class="ef-icon" viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3Z" /><path d="M9.5 12l1.8 1.8 3.7-3.8" /></svg>
+          </span>
+          <span class="nav-label">ระบบ Admin หลังบ้าน</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer" id="sidebarUserSlot">
+        <div class="sidebar-user-card">
+          <div class="sidebar-guest-note">โหมดผู้เยี่ยมชม • เข้าสู่ระบบเพื่อจัดการข้อมูล</div>
+          <button type="button" class="btn btn-gold btn-sm sidebar-login-btn" onclick="openModal('loginModal')" style="width:100%;">
+            <svg class="ef-icon ef-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" /><path d="M10 17l5-5-5-5" /><path d="M15 12H3" /></svg>
+            <span class="sidebar-btn-label">เข้าสู่ระบบ</span>
           </button>
         </div>
-
-        <!-- User / Auth Controls -->
-        <div id="authHeaderSlot"></div>
       </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="app-main">
+      <!-- Slim Top Navigation Bar -->
+      <header class="topbar">
+        <div class="topbar-inner">
+          <div class="topbar-left">
+            <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="เปิดเมนูนำทาง" aria-controls="appSidebar" aria-expanded="false">
+              <svg class="ef-icon ef-icon-md" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
+            </button>
+            <div class="topbar-title-block">
+              <nav class="breadcrumb" aria-label="เส้นทางหน้าเว็บ">
+                <span>PMQA7</span>
+                <span class="breadcrumb-sep" aria-hidden="true">/</span>
+                <span class="breadcrumb-current" id="topbarBreadcrumb">ภาพรวมผู้บริหาร</span>
+              </nav>
+              <h1 class="topbar-page-title" id="topbarPageTitle">ภาพรวมผลการดำเนินงาน</h1>
+            </div>
+          </div>
+
+          <div class="topbar-actions">
+            <div class="global-search" role="search">
+              <span class="global-search-icon" aria-hidden="true">
+                <svg class="ef-icon ef-icon-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
+              </span>
+              <input type="search" id="globalSearchInput" class="global-search-input" placeholder="ค้นหาตัวชี้วัด หน่วยงาน..." autocomplete="off" aria-label="ค้นหาตัวชี้วัดและหน่วยงาน" aria-controls="globalSearchResults" aria-expanded="false" />
+              <div id="globalSearchResults" class="global-search-results" hidden role="listbox" aria-label="ผลการค้นหาตัวชี้วัด"></div>
+            </div>
+
+            <span class="fiscal-year-pill" id="topbarFiscalYear">ปีงบประมาณ —</span>
+
+            <!-- Accessibility Font Size Popover -->
+            <div class="font-popover-wrap">
+              <button type="button" class="icon-action-btn" id="fontPopoverBtn" aria-label="ปรับขนาดตัวอักษร" aria-expanded="false" aria-controls="fontPopover" title="ปรับขนาดตัวอักษร">
+                <svg class="ef-icon ef-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19L9 5l5 14M6 15h6" /><path d="M16 19v-7m-3 3.5h6" /></svg>
+                <span class="sr-only">ขนาดอักษร</span>
+              </button>
+              <div class="font-popover" id="fontPopover" hidden>
+                <div class="font-popover-title">ปรับขนาดตัวอักษร</div>
+                <div class="font-control" role="group" aria-label="เลือกขนาดตัวอักษร">
+                  <button type="button" class="font-btn" data-font="15">ปกติ</button>
+                  <button type="button" class="font-btn active" data-font="16">มาตรฐาน</button>
+                  <button type="button" class="font-btn" data-font="18">ใหญ่</button>
+                  <button type="button" class="font-btn" data-font="20">ใหญ่มาก</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Notifications Bell -->
+            <div class="notif-wrapper">
+              <button type="button" id="notifBellBtn" class="notif-bell-btn" aria-label="การแจ้งเตือน" aria-expanded="false" aria-controls="notifDrawer">
+                <svg class="ef-icon ef-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" /><path d="M13.73 21a2 2 0 0 1-3.46 0" /></svg>
+                <span class="notif-label-text">แจ้งเตือน</span>
+                <span id="notifCountBadge" class="notif-count hidden">0</span>
+              </button>
+            </div>
+
+            <!-- User / Auth Controls -->
+            <div id="authHeaderSlot"></div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Content -->
+      <main class="container" id="mainContent">
+        <!-- VIEW 1: EXECUTIVE DASHBOARD -->
+        <section id="view-home" class="view-section active" aria-label="ภาพรวมผู้บริหาร PMQA หมวด 7">
+          <!-- Section 1: Executive Overview Banner -->
+          <div class="exec-overview">
+            <div class="exec-overview-grid">
+              <div>
+                <div class="exec-eyebrow" id="execOverviewEyebrow">สำนักงานปลัดกระทรวงการคลัง • หมวด 7 ผลลัพธ์การดำเนินการ</div>
+                <h2>PMQA PERFORMANCE OVERVIEW</h2>
+                <p class="exec-overview-desc" id="execOverviewDesc">
+                  กำลังโหลดสรุปผลการดำเนินงานฐานข้อมูลตัวชี้วัดจากระบบ...
+                </p>
+                <div class="exec-overview-actions">
+                  <button type="button" class="btn btn-gold" onclick="switchView('examples')">
+                    <svg class="ef-icon ef-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18" /><path d="M7 15l4-4 3 3 5-6" /></svg>
+                    <span>ดูฐานข้อมูลตัวชี้วัด</span>
+                  </button>
+                  <button type="button" class="btn btn-ghost-light" onclick="switchView('markdown')">
+                    <svg class="ef-icon ef-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9" /><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z" /></svg>
+                    <span>เปิดฟอร์ม Markdown &amp; AI</span>
+                  </button>
+                </div>
+              </div>
+              <div class="exec-score-summary" id="execScoreRingCard"></div>
+            </div>
+          </div>
+
+          <!-- Section 2: KPI Cards (real data computed in app.js) -->
+          <div class="exec-kpi-grid" id="heroStatsGrid" aria-label="ตัวชี้วัดภาพรวมสำคัญ"></div>
+
+          <!-- Section 3: Performance Analytics (Pure Inline SVG Charts) -->
+          <div class="section-header">
+            <div>
+              <h3>
+                <span>การวิเคราะห์ผลการดำเนินงาน (Performance Analytics)</span>
+                <span class="page-pill">มิติ 7.1 – 7.6</span>
+              </h3>
+              <p>แสดงผลการวิเคราะห์จากฐานข้อมูลจริง แยกตามมิติ ระดับคะแนน และเกณฑ์มาตรฐาน PMQA หมวด 7</p>
+            </div>
+          </div>
+
+          <div class="analytics-grid">
+            <article class="chart-card">
+              <div class="chart-card-head">
+                <div>
+                  <h4 class="card-title">คะแนนเฉลี่ยรายมิติ (7.1 – 7.6)</h4>
+                  <p class="card-subtitle">เปรียบเทียบคะแนนเฉลี่ยกับคะแนนเต็ม 500 และค่าเฉลี่ยรวมทั้งหมวด</p>
+                </div>
+                <span class="badge badge-gold">Bar Chart</span>
+              </div>
+              <div class="chart-body" id="chartDimAvgBar"></div>
+            </article>
+
+            <article class="chart-card">
+              <div class="chart-card-head">
+                <div>
+                  <h4 class="card-title">สัดส่วนระดับคะแนนตัวชี้วัด</h4>
+                  <p class="card-subtitle">การกระจายตัวตามคะแนน PMQA ที่บันทึกไว้จริงในฐานข้อมูล</p>
+                </div>
+                <span class="badge badge-navy-soft">Donut Chart</span>
+              </div>
+              <div class="chart-body" id="chartScoreDonut"></div>
+            </article>
+
+            <article class="chart-card">
+              <div class="chart-card-head">
+                <div>
+                  <h4 class="card-title">คะแนนเฉลี่ยรายมิติเทียบคะแนนเต็ม</h4>
+                  <p class="card-subtitle">ร้อยละคะแนนเฉลี่ยเทียบคะแนนเต็ม 500 พร้อมจำนวนที่ได้เต็มและศูนย์</p>
+                </div>
+                <span class="badge badge-navy-soft">Progress Chart</span>
+              </div>
+              <div class="chart-body" id="chartDimProgress"></div>
+            </article>
+
+            <article class="chart-card">
+              <div class="chart-card-head">
+                <div>
+                  <h4 class="card-title">เปรียบเทียบผลการประเมินรายมิติ</h4>
+                  <p class="card-subtitle" id="chartCompareSubtitle">จำนวนตัวชี้วัดที่มีคะแนน ≥ 300 เทียบกับต่ำกว่า 300 คะแนน</p>
+                </div>
+                <div class="mini-toggle" id="chartCompareToggle" hidden role="tablist" aria-label="เลือกมุมมองกราฟเปรียบเทียบ">
+                  <button type="button" class="mini-toggle-btn active" data-compare-mode="score" role="tab" aria-selected="true">ตามคะแนน</button>
+                  <button type="button" class="mini-toggle-btn" data-compare-mode="status" role="tab" aria-selected="false">ตามสถานะ</button>
+                </div>
+              </div>
+              <div class="chart-body" id="chartDimCompare"></div>
+            </article>
+          </div>
+
+          <!-- Section 4: Indicator Status -->
+          <div class="section-header">
+            <div>
+              <h3>
+                <span id="indicatorStatusHeading">สถานะตัวชี้วัด</span>
+                <span class="page-pill" id="indicatorStatusPill">ข้อมูลจริงจากระบบ</span>
+              </h3>
+              <p id="indicatorStatusDesc">สรุปจำนวนตัวชี้วัดแยกตามสถานะการดำเนินงานและระดับคะแนน</p>
+            </div>
+          </div>
+          <div class="status-strip-grid" id="indicatorStatusGrid"></div>
+          <div id="indicatorStatusNote" class="status-privacy-note" hidden></div>
+
+          <!-- Section 5 & 6: Executive Attention + Recent Activity -->
+          <div class="exec-split-grid">
+            <article class="card">
+              <div class="chart-card-head" style="margin-bottom:12px;">
+                <div>
+                  <h4 class="card-title">เรื่องที่ผู้บริหารควรให้ความสนใจ (Executive Attention)</h4>
+                  <p class="card-subtitle">คัดกรองเฉพาะรายการที่มีอยู่ในฐานข้อมูลจริงเท่านั้น</p>
+                </div>
+                <span class="badge badge-rose" id="execAttentionTotalBadge">0 รายการ</span>
+              </div>
+              <div class="attention-tabs" id="execAttentionTabs" role="tablist" aria-label="หมวดรายการที่ต้องติดตาม"></div>
+              <div class="attention-list" id="execAttentionList"></div>
+            </article>
+
+            <article class="card">
+              <div class="chart-card-head" style="margin-bottom:12px;">
+                <div>
+                  <h4 class="card-title">กิจกรรมล่าสุด (Recent Activity)</h4>
+                  <p class="card-subtitle" id="recentActivitySubtitle">รายการเปลี่ยนแปลงและการดำเนินการล่าสุดในระบบ</p>
+                </div>
+                <div class="mini-toggle" id="activityFilterToggle" hidden role="tablist" aria-label="กรองกิจกรรมล่าสุด">
+                  <button type="button" class="mini-toggle-btn active" data-activity-mode="all" role="tab" aria-selected="true">ทั้งหมด</button>
+                  <button type="button" class="mini-toggle-btn" data-activity-mode="changes" role="tab" aria-selected="false">แก้ไขข้อมูล</button>
+                </div>
+              </div>
+              <div class="activity-list" id="recentActivityList"></div>
+            </article>
+          </div>
+
+          <!-- Preserved Section: Summary by actual score bands -->
+          <div class="section-header">
+            <div>
+              <h3>
+                <span>สรุปจำนวนตัวชี้วัดแยกตามกลุ่มคะแนน</span>
+                <span class="page-pill">คะแนนเต็ม 500 คะแนน</span>
+              </h3>
+              <p>แสดงจำนวนและรายชื่อตัวชี้วัดตามคะแนนที่บันทึกไว้ แบ่งเป็น 0 คะแนน, 100–400 คะแนน และ 500 คะแนน</p>
+            </div>
+          </div>
+          <div id="homeScoreBandsContainer" class="home-score-bands"></div>
+
+          <!-- Preserved Section: Dimensions Overview -->
+          <div class="section-header">
+            <div>
+              <h3>
+                <span>โครงสร้างหัวข้อมิติ (7.1 – 7.6) และกลุ่มตัวชี้วัด</span>
+                <span class="page-pill">เกณฑ์คัดเลือกตัวชี้วัดรายมิติ</span>
+              </h3>
+              <p>สรุปเกณฑ์การนำเสนอตัวชี้วัดบังคับและกลุ่มตัวชี้วัดทั้ง 6 มิติ พร้อมค่าเฉลี่ยคะแนนรายมิติ</p>
+            </div>
+            <div class="section-actions">
+              <button type="button" class="btn btn-outline" onclick="switchView('markdown')">
+                + สร้าง/แก้ไข Markdown หัวข้อมิติและกลุ่ม
+              </button>
+            </div>
+          </div>
+          <div id="dimensionsOverviewContainer" class="dim-cards-grid"></div>
+        </section>
+
+        <!-- VIEW 2: BLANK MARKDOWN FORM & RISK AI -->
+        <section id="view-markdown" class="view-section" aria-label="ฟอร์มเปล่าแก้ไข Markdown และ AI วิเคราะห์ความเสี่ยง">
+          <div class="section-header first">
+            <div>
+              <h3>ฟอร์มเปล่าสำหรับแก้ไขและสร้าง Markdown หัวข้อมิติและกลุ่ม</h3>
+              <p>เริ่มต้นด้วยฟอร์มเปล่าเพื่อกรอกหัวข้อมิติ กลุ่ม และรายละเอียดตัวชี้วัด หรือตรวจสอบผลวิเคราะห์ความเสี่ยงด้วย AI</p>
+            </div>
+            <div class="section-actions">
+              <button type="button" class="btn btn-outline" id="resetBlankFormBtn">ล้างเป็นฟอร์มเปล่า</button>
+              <button type="button" class="btn btn-gold" id="loadSample7FormBtn">โหลดตัวอย่างตัวชี้วัดที่ 7</button>
+              <select id="loadExistingIndicatorSelect" class="select" style="width:auto;max-width:280px;" aria-label="เลือกโหลดตัวชี้วัดที่มีอยู่">
+                <option value="">-- หรือโหลดจากตัวชี้วัดที่มีอยู่ --</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="formula-callout">
+            <strong>หลักเกณฑ์การกำหนดค่าเป้าหมายที่ท้าทาย (ปี 2569)</strong>
+            <div style="margin-top:4px;">
+              ค่าเป้าหมายที่ท้าทายจะต้องมีผลดีกว่าค่าที่ได้จากการคำนวณค่าเฉลี่ยผลลัพธ์การดำเนินงานของตัวชี้วัดนั้น 2 ปีย้อนหลัง คือ
+              <strong>(ผลการดำเนินงานปี 2567 + ผลการดำเนินงานปี 2568) ÷ 2 = A</strong>
+              ดังนั้น ค่าเป้าหมายที่ท้าทายปี 2569 ควรมีผลดีกว่าค่า <strong>A</strong> (ทศนิยม 2 ตำแหน่ง)
+            </div>
+          </div>
+
+          <div class="md-workspace">
+            <!-- Left: Blank Editable Form -->
+            <div class="md-panel">
+              <div class="form-section-box">
+                <div class="form-section-title">
+                  <span>1. หัวข้อมิติและกลุ่ม (กำหนดเองหรือเลือกจากฐานข้อมูล)</span>
+                  <span class="badge badge-navy-soft">โครงสร้าง Markdown</span>
+                </div>
+
+                <div class="form-grid-2">
+                  <div class="form-field">
+                    <label for="mdDimSelect">เลือกมิติที่มีอยู่ (6 มิติ)</label>
+                    <select id="mdDimSelect" class="select"></select>
+                    <div id="mdDimGroupSummaryHint" class="form-hint"></div>
+                  </div>
+                  <div class="form-field">
+                    <label for="mdGrpSelect">เลือกกลุ่มที่มีอยู่ (หรือเลือก "กำหนดเอง")</label>
+                    <select id="mdGrpSelect" class="select"></select>
+                    <div id="mdGrpCountHint" class="form-hint"></div>
+                  </div>
+                </div>
+
+                <div class="form-grid-2">
+                  <div class="form-field">
+                    <label for="mdDimCode">รหัสมิติ (เช่น 7.1, 7.2)</label>
+                    <input type="text" id="mdDimCode" class="input" placeholder="เช่น 7.2" />
+                  </div>
+                  <div class="form-field">
+                    <label for="mdDimTitle">ชื่อหัวข้อมิติ</label>
+                    <input type="text" id="mdDimTitle" class="input" placeholder="ระบุชื่อหัวข้อมิติ..." />
+                  </div>
+                </div>
+
+                <div class="form-field">
+                  <label for="mdDimDesc">คำอธิบายมิติ</label>
+                  <textarea id="mdDimDesc" class="textarea" rows="2" placeholder="ระบุความหมายและขอบเขตของมิติ (ไม่บังคับ)..."></textarea>
+                </div>
+
+                <div class="form-field">
+                  <label for="mdDimCriteria">เกณฑ์ตัวชี้วัดในมิติ</label>
+                  <input type="text" id="mdDimCriteria" class="input" placeholder="เช่น ตัวชี้วัดในแต่ละกลุ่ม กลุ่มละไม่เกิน 2 ตัววัด รวมทั้งมิติต้องมี 5 ตัวชี้วัด" />
+                </div>
+
+                <div class="form-grid-2">
+                  <div class="form-field">
+                    <label for="mdGrpCode">รหัสกลุ่ม (เช่น กลุ่ม 1)</label>
+                    <input type="text" id="mdGrpCode" class="input" placeholder="เช่น กลุ่ม 1" />
+                  </div>
+                  <div class="form-field">
+                    <label for="mdGrpName">ชื่อกลุ่มตัวชี้วัด</label>
+                    <input type="text" id="mdGrpName" class="input" placeholder="ระบุชื่อกลุ่มตัวชี้วัด..." />
+                  </div>
+                </div>
+
+                <div class="form-grid-2">
+                  <div class="form-field">
+                    <label for="mdGrpRule">เกณฑ์ของกลุ่ม</label>
+                    <input type="text" id="mdGrpRule" class="input" placeholder="เช่น เลือกได้ไม่เกิน 2 ตัวชี้วัด" />
+                  </div>
+                  <div class="form-field" style="display:flex;align-items:center;padding-top:24px;">
+                    <label class="form-checkbox-label">
+                      <input type="checkbox" id="mdGrpMandatory" />
+                      <span>เป็นกลุ่มตัวชี้วัดบังคับ (*)</span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-section-box">
+                <div class="form-section-title">
+                  <span>2. รายละเอียดตัวชี้วัด (11 องค์ประกอบมาตรฐาน)</span>
+                  <span class="badge badge-amber" id="mdFormModeBadge">ฟอร์มเปล่า</span>
+                </div>
+
+                <div class="form-grid-2">
+                  <div class="form-field">
+                    <label for="mdIndNum">ลำดับตัวชี้วัดที่</label>
+                    <input type="number" id="mdIndNum" class="input" placeholder="เช่น 1" min="1" />
+                  </div>
+                  <div class="form-field">
+                    <label for="mdMandatoryLevel">ประเภทการบังคับ</label>
+                    <select id="mdMandatoryLevel" class="select">
+                      <option value="none">ตัวชี้วัดทั่วไป</option>
+                      <option value="group">* ตัวชี้วัดในกลุ่มบังคับ</option>
+                      <option value="system">** ตัวชี้วัดบังคับของทุกหน่วยงาน</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="form-field">
+                  <label for="mdIndName">ชื่อตัวชี้วัด</label>
+                  <input type="text" id="mdIndName" class="input" placeholder="ตั้งชื่อตัวชี้วัดเชิงปริมาณให้ชัดเจน..." />
+                </div>
+
+                <div class="form-field">
+                  <label for="mdDefinition">คำนิยาม</label>
+                  <textarea id="mdDefinition" class="textarea" rows="3" placeholder="อธิบายความหมายหรือขยายความของคำสำคัญในตัวชี้วัด..."></textarea>
+                </div>
+
+                <div class="form-field">
+                  <label for="mdObjective">วัตถุประสงค์</label>
+                  <textarea id="mdObjective" class="textarea" rows="2" placeholder="เลือกตัวชี้วัดนี้เพื่อวัดอะไร และนำผลไปใช้ประโยชน์อย่างไร..."></textarea>
+                </div>
+
+                <div class="form-field">
+                  <label for="mdCollectionMethod">วิธีการเก็บข้อมูล</label>
+                  <textarea id="mdCollectionMethod" class="textarea" rows="2" placeholder="วิธีการเก็บข้อมูลและเครื่องมือที่ใช้ เช่น แบบประเมิน/ระบบสารสนเทศ..."></textarea>
+                </div>
+
+                <div class="form-field">
+                  <label for="mdDataSource">แหล่งข้อมูล</label>
+                  <textarea id="mdDataSource" class="textarea" rows="2" placeholder="ระบุรายงาน เว็บไซต์ หรือฐานข้อมูลที่มาของตัวเลข..."></textarea>
+                </div>
+
+                <div class="form-field">
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px;flex-wrap:wrap;">
+                    <label style="margin:0;">ผู้ประสานงานตัวชี้วัด</label>
+                    <button type="button" class="btn btn-sm btn-outline" id="addCoordRowBtn">+ เพิ่มผู้ประสานงาน</button>
+                  </div>
+                  <div id="coordinatorsContainer"></div>
+                </div>
+
+                <div class="form-grid-2">
+                  <div class="form-field">
+                    <label for="mdUnit">หน่วยวัด</label>
+                    <input type="text" id="mdUnit" class="input" placeholder="เช่น ร้อยละ, ครั้ง, ราย, คะแนน" />
+                  </div>
+                  <div class="form-field">
+                    <label for="mdAgencyCode">หน่วยงานรับผิดชอบ (ตัวย่อ)</label>
+                    <input type="text" id="mdAgencyCode" class="input" placeholder="เช่น กพร., ศทส., สบก., สนย." />
+                  </div>
+                </div>
+
+                <div class="form-field">
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:6px;">
+                    <label style="margin:0;">เกณฑ์เป้าหมายแต่ละปี (2566 – 2569)</label>
+                    <button type="button" class="btn btn-sm btn-outline" id="calcChallengeTargetBtn">
+                      คำนวณค่าเฉลี่ย (2567+2568)÷2
+                    </button>
+                  </div>
+                  <div class="form-grid-4">
+                    <input type="text" id="mdTarget2566" class="input" placeholder="ปี 2566" aria-label="เกณฑ์เป้าหมายปี 2566" />
+                    <input type="text" id="mdTarget2567" class="input" placeholder="ปี 2567" aria-label="เกณฑ์เป้าหมายปี 2567" />
+                    <input type="text" id="mdTarget2568" class="input" placeholder="ปี 2568" aria-label="เกณฑ์เป้าหมายปี 2568" />
+                    <input type="text" id="mdTarget2569" class="input" placeholder="ปี 2569" aria-label="เกณฑ์เป้าหมายปี 2569" />
+                  </div>
+                  <div id="calcChallengeHint" class="form-hint"></div>
+                </div>
+
+                <div class="form-field">
+                  <label for="mdFormula">สูตรการคำนวณตัวชี้วัด (1. สูตร 2. ตัวแปร 3. เงื่อนไข)</label>
+                  <textarea id="mdFormula" class="textarea" rows="3" placeholder="ระบุสูตรการคำนวณ ตัวแปรที่ใช้ และเงื่อนไขเพิ่มเติม..."></textarea>
+                </div>
+
+                <div class="form-field">
+                  <label>ผลการดำเนินงาน (2566 – 2569)</label>
+                  <div class="form-grid-4">
+                    <input type="text" id="mdPerf2566" class="input" placeholder="ผลปี 2566" aria-label="ผลการดำเนินงานปี 2566" />
+                    <input type="text" id="mdPerf2567" class="input" placeholder="ผลปี 2567" aria-label="ผลการดำเนินงานปี 2567" />
+                    <input type="text" id="mdPerf2568" class="input" placeholder="ผลปี 2568" aria-label="ผลการดำเนินงานปี 2568" />
+                    <input type="text" id="mdPerf2569" class="input" placeholder="ผลปี 2569" aria-label="ผลการดำเนินงานปี 2569" />
+                  </div>
+                </div>
+
+                <div class="form-grid-2">
+                  <div class="form-field">
+                    <label for="mdScore69">ผลคะแนน PMQA ปี 69 (เต็ม 500)</label>
+                    <input type="number" id="mdScore69" class="input" placeholder="0 - 500" min="0" max="500" />
+                  </div>
+                  <div class="form-field">
+                    <label>ระดับคะแนน PMQA อัตโนมัติ</label>
+                    <div id="mdScoreTierPreview" style="padding-top:6px;">
+                      <span class="badge badge-gray">ยังไม่ได้ระบุคะแนน</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;">
+                  <button type="button" class="btn btn-primary" id="saveIndicatorFromFormBtn">บันทึกตัวชี้วัดเข้าฐานข้อมูล</button>
+                  <button type="button" class="btn btn-outline" id="saveMarkdownDocBtn">บันทึกเป็นเอกสาร Markdown</button>
+                </div>
+                <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--ef-border);">
+                  <button type="button" class="btn btn-gold" id="mdFormAnalyzeBtn" style="width:100%;">
+                    ให้ AI วิเคราะห์ผลจากฟอร์มนี้
+                  </button>
+                  <div id="mdFormAnalyzeStatus" class="form-hint" aria-live="polite" style="margin-top:8px;">
+                    AI จะตรวจความครบถ้วน ความสอดคล้องของตัวชี้วัด เป้าหมาย ผลการดำเนินงาน และข้อเสนอแนะ โดยใช้ฐานความรู้ PMQA ประกอบ
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: AI Risk Analysis & Markdown Preview -->
+            <div class="md-panel md-sticky risk-ai-host-panel">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+                <div class="sub-tabs" role="tablist" aria-label="สลับมุมมอง AI และตัวอย่าง Markdown">
+                  <button type="button" class="sub-tab-btn active" data-md-tab="edit" role="tab">AI วิเคราะห์ความเสี่ยง</button>
+                  <button type="button" class="sub-tab-btn" data-md-tab="preview" role="tab">ดูตัวอย่างผลลัพธ์ Markdown</button>
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                  <div id="mdActionsToolbar" style="display:none;gap:7px;flex-wrap:wrap;align-items:center;">
+                    <button type="button" class="btn btn-sm btn-outline" id="syncFormToMdBtn">สร้าง Markdown จากฟอร์ม</button>
+                    <button type="button" class="btn btn-sm btn-outline" id="copyMdBtn">คัดลอก</button>
+                    <button type="button" class="btn btn-sm btn-gold" id="downloadMdBtn">ดาวน์โหลด .md</button>
+                    <button type="button" class="btn btn-sm btn-primary" id="ocrUploadBtn" title="อัปโหลดไฟล์รูปภาพ, PDF, Word (.docx), .md หรือ .txt เพื่อ Scan OCR แล้วกรอกลงฟอร์มเปล่าอัตโนมัติ">Scan OCR เข้าแบบฟอร์ม</button>
+                  </div>
+                  <input type="file" id="ocrFileUploadInput" accept=".png,.jpg,.jpeg,.webp,.bmp,.pdf,.docx,.md,.txt" style="display:none;" />
+                </div>
+              </div>
+
+              <!-- OCR Progress & Result Banner -->
+              <div id="ocrStatusBanner" class="ocr-status-banner" style="display:none;">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <strong id="ocrStatusTitle" style="color:var(--ef-navy);font-size:0.88rem;">กำลังเตรียม Scan OCR...</strong>
+                  <button type="button" class="btn btn-sm btn-outline" id="toggleOcrRawBtn" style="display:none;">ดูข้อความที่สแกนได้</button>
+                </div>
+                <div id="ocrStatusDetail" class="form-hint" style="margin-top:4px;"></div>
+                <pre id="ocrRawPreview" class="ocr-raw-preview" style="display:none;"></pre>
+              </div>
+
+              <div class="form-field" id="mdDocTitleField" style="margin-bottom:10px;display:none;">
+                <label for="mdDocTitle">ชื่อเอกสาร Markdown</label>
+                <input type="text" id="mdDocTitle" class="input" placeholder="ตั้งชื่อเอกสาร Markdown สำหรับบันทึก..." />
+              </div>
+
+              <!-- AI Risk Analysis Pane -->
+              <div id="mdRawPane" class="risk-ai-embedded">
+                <div class="section-header first">
+                  <div>
+                    <h3>AI วิเคราะห์ความเสี่ยงจากกระบวนงาน</h3>
+                    <p>ค้นคืนหลักฐานจากฐานความรู้ PMQA และแนบ Excel, CSV หรือ Word เพื่อประกอบการวิเคราะห์ พร้อมอ้างอิงชื่อไฟล์ ชีต และแถวต้นฉบับ</p>
+                    <p class="form-hint">วิเคราะห์ด้วยโมเดล AI ภายในเครื่อง พร้อมแยกข้อเท็จจริง ความเสี่ยงที่อนุมาน และข้อมูลที่ยังต้องตรวจสอบ</p>
+                  </div>
+                </div>
+
+                <div id="riskAiGate" class="card">
+                  <div class="empty-state">
+                    <div class="empty-state-icon" aria-hidden="true">
+                      <svg class="ef-icon" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="10" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>
+                    </div>
+                    <h4>ต้องเข้าสู่ระบบก่อนใช้งาน</h4>
+                    <p>กรุณาเข้าสู่ระบบเพื่อเข้าถึงฐานความรู้และเครื่องมือวิเคราะห์ความเสี่ยง</p>
+                    <button type="button" class="btn btn-primary btn-sm" onclick="openModal('loginModal')">เข้าสู่ระบบ</button>
+                  </div>
+                </div>
+
+                <div id="riskAiWorkspace" style="display:none;">
+                  <div id="riskAiStatusCard" class="card" style="margin-bottom:14px;">
+                    <h4 class="card-title" style="margin-bottom:10px;">สถานะฐานความรู้ AI</h4>
+                    <div id="riskAiStatusText">กำลังตรวจสอบฐานข้อมูล...</div>
+                  </div>
+
+                  <div id="mdFormAnalysisCard" class="card" style="display:none;margin-bottom:14px;border-left:4px solid var(--ef-navy);">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+                      <h4 class="card-title">ผล AI วิเคราะห์จากฟอร์มฝั่งซ้าย</h4>
+                      <span id="mdFormAnalysisMeta" class="badge badge-gray">ยังไม่มีผลวิเคราะห์</span>
+                    </div>
+                    <div id="mdFormAnalysisProgress" class="form-hint" aria-live="polite" style="margin-top:8px;"></div>
+                    <div id="mdFormAnalysisAnswer" class="md-preview-box" style="margin-top:12px;"></div>
+                    <div id="mdFormAnalysisSources" style="margin-top:12px;"></div>
+                  </div>
+
+                  <div class="card" style="margin-bottom:14px;">
+                    <h4 class="card-title">ค้นหลักฐานเพื่อประกอบการวิเคราะห์</h4>
+                    <p class="form-hint" style="margin-bottom:12px;">ตัวอย่าง: ความเสี่ยงของงานฟ้องคดีคืออะไร, ขั้นตอนใดมีโอกาสล่าช้า, มีการควบคุมการตรวจสอบข้อเท็จจริงอย่างไร</p>
+                    <form id="riskAiSearchForm">
+                      <div class="form-field">
+                        <label for="riskAiQuestion">ขั้นตอนที่ 1 — ระบุคำถามหรือกระบวนงานที่ต้องการประเมิน</label>
+                        <textarea id="riskAiQuestion" class="textarea" rows="3" maxlength="2000" placeholder="พิมพ์ประเด็นความเสี่ยงหรือชื่อกระบวนงานที่ต้องการค้น..." required></textarea>
+                      </div>
+                      <div class="risk-ai-upload-box">
+                        <div class="risk-ai-step-heading">
+                          <span>2</span>
+                          <div>
+                            <strong>แนบเอกสารประกอบ (ไม่บังคับ)</strong>
+                            <div class="form-hint">ระบบจะอ่านข้อความจากไฟล์ที่เลือกเพื่อใช้กับคำถามนี้เท่านั้น</div>
+                          </div>
+                        </div>
+                        <input type="file" id="riskAiUploadInput" accept=".xlsx,.xls,.xlsm,.csv,.docx" multiple hidden />
+                        <div class="risk-ai-upload-actions">
+                          <button type="button" class="btn btn-outline btn-sm" id="riskAiUploadBtn">แนบไฟล์ Excel / CSV / Word</button>
+                          <button type="button" class="btn btn-sm btn-outline" id="riskAiClearUploadsBtn" disabled>ล้างไฟล์แนบ</button>
+                        </div>
+                        <div id="riskAiUploadStatus" class="form-hint" aria-live="polite" style="margin-top:8px;">รองรับ Excel (.xlsx, .xls, .xlsm), CSV (.csv) และ Word (.docx) ขนาดไม่เกิน 10 MB ต่อไฟล์ • ใช้ข้อมูลรวมไม่เกิน 120 ส่วน / 160,000 ตัวอักษรต่อคำถาม • ไฟล์แนบไม่ถูกบันทึกเข้า Vector DB อัตโนมัติ</div>
+                        <div id="riskAiUploadedFiles" class="risk-ai-upload-list"></div>
+                      </div>
+                      <div class="risk-ai-step-heading" style="margin-top:16px;">
+                        <span>3</span>
+                        <div>
+                          <strong>เลือกวิธีดำเนินการ</strong>
+                          <div class="form-hint">ค้นหลักฐานก่อน หรือให้ AI สร้างบทวิเคราะห์พร้อมเอกสารอ้างอิง</div>
+                        </div>
+                      </div>
+                      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                        <button type="submit" class="btn btn-primary" id="riskAiSearchBtn">ค้นหลักฐาน</button>
+                        <button type="button" class="btn btn-gold" id="riskAiAnalyzeBtn" disabled>วิเคราะห์ความเสี่ยง</button>
+                      </div>
+                    </form>
+                    <div id="riskAiAnalysisNotice" class="form-hint" style="margin-top:12px;"></div>
+                    <div id="riskAiAnswer" style="margin-top:14px;"></div>
+                    <div id="riskAiSources" style="margin-top:14px;"></div>
+                  </div>
+
+                  <div id="riskAiAdminPanel" style="display:none;">
+                    <details class="risk-ai-admin-details">
+                      <summary>จัดการไฟล์ฐานความรู้และรายการยกเว้น (Admin)</summary>
+                      <div class="card" style="margin-bottom:0;">
+                        <h4 class="card-title" style="margin-bottom:6px;">จัดการไฟล์ Excel แบบชุด (Admin)</h4>
+                        <p class="form-hint" style="margin-bottom:12px;">ไฟล์ Excel ทั่วไปจะอ่านเฉพาะ Worksheet ลำดับที่ 2 ส่วนไฟล์ แบบฟอร์ม 2-4 กตน.xlsx จะอ่านเฉพาะชีตลำดับที่ 3 (กตน. 3), 7 (กตน. 3 (2 ปี)) และ 10 (กตน. 3 (5 ปี)) เท่านั้น ชีตอื่นในไฟล์ กตน. จะไม่ถูกอ่าน ส่วนไฟล์ที่อยู่ในรายการยกเว้นจะถูกข้ามก่อนเปิดอ่านเนื้อหา</p>
+                        <div class="form-field">
+                          <label for="riskAiExclusions">รายการไฟล์ที่ห้ามนำเข้า — หนึ่งรายการต่อหนึ่งบรรทัด</label>
+                          <textarea id="riskAiExclusions" class="textarea" rows="6" spellcheck="false" placeholder="ตัวอย่าง:&#10;แบบฟอร์ม 2-4 กกม.xlsx&#10;*confidential*.xlsx"></textarea>
+                          <div class="form-hint">ใส่ชื่อไฟล์, เส้นทางสัมพัทธ์จาก C:\PMQA7, เส้นทางเต็ม หรือ wildcard ได้ บรรทัดที่ขึ้นต้นด้วย # เป็นหมายเหตุ</div>
+                        </div>
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                          <button type="button" class="btn btn-outline" id="riskAiPreviewBtn">1. ตรวจรายการไฟล์ (Preview)</button>
+                          <button type="button" class="btn btn-primary" id="riskAiSaveExclusionsBtn">บันทึกรายการยกเว้น</button>
+                        </div>
+                        <div id="riskAiPreviewSummary" style="margin-top:14px;"></div>
+                        <div id="riskAiPreviewList" class="table-wrap" style="margin-top:12px;"></div>
+                        <div class="form-section-box" style="margin-top:14px;margin-bottom:0;">
+                          <label class="form-checkbox-label" style="align-items:flex-start;">
+                            <input type="checkbox" id="riskAiConfirmBulk" style="margin-top:2px;" />
+                            <span style="font-size:0.82rem;font-weight:500;">ฉันตรวจสอบรายการ Preview และบันทึกรายการไฟล์ที่ห้ามนำเข้าเรียบร้อยแล้ว อนุญาตให้นำเข้าไฟล์ .xlsx ที่เหลือตามขอบเขตชีตที่แสดงใน Preview (ไฟล์ กตน. อ่านเฉพาะชีตลำดับ 3, 7 และ 10)</span>
+                          </label>
+                          <button type="button" class="btn btn-gold" id="riskAiImportBtn" disabled style="margin-top:12px;">2. ยืนยันนำเข้าไฟล์ที่ไม่ถูกยกเว้นทั้งหมด</button>
+                          <div id="riskAiImportResult" style="margin-top:12px;"></div>
+                        </div>
+                      </div>
+                    </details>
+                  </div>
+                </div>
+
+                <textarea id="mdRawInput" aria-hidden="true" tabindex="-1" style="display:none;"></textarea>
+              </div>
+
+              <!-- Rendered Preview Pane -->
+              <div id="mdPreviewPane" class="md-preview-box" style="display:none;"></div>
+
+              <!-- Saved Markdown Docs -->
+              <div style="margin-top:18px;border-top:1px solid var(--ef-border);padding-top:16px;">
+                <h4 class="card-title" style="margin-bottom:10px;">เอกสาร Markdown ที่บันทึกไว้ในระบบ</h4>
+                <div id="savedMdDocsList" style="display:flex;flex-direction:column;gap:8px;max-height:240px;overflow-y:auto;"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 3: EXAMPLES, BOOKMARK TABLES & 30 INDICATORS DATABASE -->
+        <section id="view-examples" class="view-section" aria-label="ฐานข้อมูลตัวชี้วัดและรายงานสรุป">
+          <div class="section-header first">
+            <div>
+              <h3>
+                <span>ส่วนที่ 1: คำอธิบายองค์ประกอบของฐานข้อมูลรายละเอียดตัวชี้วัด</span>
+                <span class="page-pill">เนื้อหาหน้า 2</span>
+              </h3>
+              <p>คำอธิบายมาตรฐาน 11 องค์ประกอบ สำหรับใช้กรอกและจัดทำเอกสารฐานข้อมูลตัวชี้วัด หมวด 7 ผลลัพธ์การดำเนินการ</p>
+            </div>
+          </div>
+          <div id="fieldDefinitionsContainer" class="fields-grid"></div>
+
+          <div class="section-header">
+            <div>
+              <h3>ตัวอย่างการใช้งานและฐานข้อมูลตัวชี้วัด</h3>
+              <p>ตัวอย่างการกรอกรายละเอียดตัวชี้วัด ตารางแบบฟอร์ม Bookmark ครบทุกมิติ (7.1 – 7.6) และตารางสรุปผลลัพธ์การดำเนินการ</p>
+            </div>
+            <div class="section-actions">
+              <button type="button" class="btn btn-gold" id="jumpExample7Btn">ตัวอย่างตัวชี้วัดที่ 7</button>
+              <button type="button" class="btn btn-outline" onclick="scrollToBookmarkId('bookmark-top')">ตาราง Bookmark</button>
+              <button type="button" class="btn btn-outline" onclick="scrollToBookmarkId('summary-last-year')">สรุปผลปีที่ผ่านมา</button>
+            </div>
+          </div>
+
+          <div id="examplesGuestGate" class="card" style="display:none;margin-bottom:24px;"></div>
+
+          <div id="featuredExamplePage3" class="example-sheet" style="margin-bottom:24px;"></div>
+
+          <div id="bookmark-top" class="section-header">
+            <div>
+              <h3>
+                <span>แบบฟอร์มฐานข้อมูลตัวชี้วัด หมวด 7 ผลลัพธ์การดำเนินการ</span>
+                <span class="page-pill">ตาราง Bookmark (หน้า 5–12)</span>
+              </h3>
+              <p>แสดงเกณฑ์ตัวชี้วัดในแต่ละมิติ (7.1 – 7.6) ตารางตัวชี้วัดที่นำเสนอ และแบบฟอร์มตัวชี้วัดครบทุกมิติพร้อมปุ่มกลับด้านบน</p>
+            </div>
+          </div>
+          <div id="bookmarkTablesContainer"></div>
+
+          <div id="summary-last-year" class="section-header" style="margin-top:32px;">
+            <div>
+              <h3>
+                <span>สรุปผลลัพธ์การดำเนินการ ปีที่ผ่านมา</span>
+                <span class="page-pill">มิติ 7.1 – 7.6</span>
+              </h3>
+              <p>ตารางสรุปตัวชี้วัด ความเห็นจากผู้ตรวจ ผลคะแนนปี 69 ข้อเสนอแนะจากฝ่ายเลขาฯ และหน่วยงานรับผิดชอบ</p>
+            </div>
+            <button type="button" class="btn btn-sm btn-outline" onclick="scrollToBookmarkId('bookmark-top')">กลับไปตาราง Bookmark</button>
+          </div>
+
+          <div class="filter-bar">
+            <input type="search" id="filterSearch" class="input" placeholder="ค้นหาชื่อตัวชี้วัด, ความเห็น, ข้อเสนอแนะ..." aria-label="ค้นหาในตารางสรุป" />
+            <select id="filterDimension" class="select" aria-label="กรองตามมิติ">
+              <option value="all">ทุกมิติ (7.1 – 7.6)</option>
+            </select>
+            <select id="filterAgency" class="select" aria-label="กรองตามหน่วยงาน">
+              <option value="all">ทุกหน่วยงานรับผิดชอบ</option>
+            </select>
+            <select id="filterScore" class="select" aria-label="กรองตามระดับคะแนน">
+              <option value="all">ทุกระดับคะแนน</option>
+              <option value="500">500 คะแนน (Significance)</option>
+              <option value="400">400 คะแนน (Advance)</option>
+              <option value="300">300 คะแนน (Basic)</option>
+              <option value="low">ต่ำกว่า 300 / 0 คะแนน (ต้องปรับปรุง)</option>
+            </select>
+          </div>
+
+          <div class="table-scroll-hint" aria-hidden="true">เลื่อนตารางซ้าย-ขวาเพื่อดูข้อมูลครบทุกคอลัมน์</div>
+          <div class="table-wrap">
+            <table class="summary-table">
+              <thead>
+                <tr>
+                  <th style="width:68px;">ลำดับ</th>
+                  <th style="min-width:250px;">ตัวชี้วัด</th>
+                  <th style="min-width:220px;">ความเห็นจากผู้ตรวจ</th>
+                  <th style="min-width:240px;">ผลคะแนนปี 69 และข้อเสนอแนะจากฝ่ายเลขาฯ</th>
+                  <th style="width:120px;">หน่วยงาน</th>
+                  <th style="width:165px;">จัดการ</th>
+                </tr>
+              </thead>
+              <tbody id="summaryTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- VIEW 4: ADMIN BACKEND -->
+        <section id="view-admin" class="view-section" aria-label="ระบบ Admin หลังบ้าน">
+          <div id="adminAccessGate"></div>
+          <div id="adminWorkspace" style="display:none;">
+            <div class="section-header first">
+              <div>
+                <h3>ระบบ Admin หลังบ้าน — จัดการโครงสร้าง ตัวชี้วัด ผู้ใช้ และการแจ้งเตือน</h3>
+                <p>บริหารจัดการหัวข้อมิติและกลุ่ม ตรวจประเมินและอนุมัติตัวชี้วัด ส่งแจ้งเตือน สำรองข้อมูล และติดตามประวัติการใช้งาน</p>
+              </div>
+            </div>
+
+            <div id="adminKpiGrid" class="admin-kpi-grid"></div>
+
+            <div class="admin-subnav" role="tablist" aria-label="เมนูย่อยระบบ Admin">
+              <button type="button" class="btn btn-primary" data-admin-pane="dashboard">Dashboard ติดตามงาน</button>
+              <button type="button" class="btn btn-outline" data-admin-pane="dims">จัดการมิติ &amp; กลุ่ม</button>
+              <button type="button" class="btn btn-outline" data-admin-pane="indicators">ตรวจประเมินตัวชี้วัด</button>
+              <button type="button" class="btn btn-outline" data-admin-pane="notifications">ส่ง &amp; จัดการแจ้งเตือน</button>
+              <button type="button" class="btn btn-outline" data-admin-pane="users">จัดการผู้ใช้งาน</button>
+              <button type="button" class="btn btn-outline" data-admin-pane="backups">สำรอง / กู้คืนข้อมูล</button>
+              <button type="button" class="btn btn-outline" data-admin-pane="logs">ประวัติการใช้งาน</button>
+            </div>
+
+            <div id="admin-pane-dashboard" class="admin-pane active">
+              <div class="card">
+                <h4 class="card-title" style="margin-bottom:14px;">ภาพรวมสถานะและผู้รับผิดชอบ Process</h4>
+                <div id="adminWorkflowSummary" class="admin-kpi-grid"></div>
+                <div class="table-scroll-hint" aria-hidden="true">เลื่อนตารางซ้าย-ขวาเพื่อดูข้อมูลครบทุกคอลัมน์</div>
+                <div class="table-wrap">
+                  <table class="summary-table">
+                    <thead><tr><th>ตัวชี้วัด</th><th>ขั้นตอนปัจจุบัน</th><th>ผู้รับผิดชอบ</th><th>อัปเดตล่าสุด</th></tr></thead>
+                    <tbody id="adminWorkflowBody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <div id="admin-pane-dims" class="admin-pane">
+              <div class="form-grid-2">
+                <div class="card">
+                  <h4 class="card-title" style="margin-bottom:14px;">เพิ่มหัวข้อมิติใหม่</h4>
+                  <form id="adminAddDimForm">
+                    <div class="form-grid-2">
+                      <div class="form-field">
+                        <label for="adminDimCodeInput">รหัสมิติ</label>
+                        <input type="text" id="adminDimCodeInput" name="code" class="input" placeholder="เช่น 7.7" required />
+                      </div>
+                      <div class="form-field">
+                        <label for="adminDimTotalInput">จำนวนตัวชี้วัดเป้าหมาย</label>
+                        <input type="number" id="adminDimTotalInput" name="requiredTotal" class="input" value="5" min="1" />
+                      </div>
+                    </div>
+                    <div class="form-field">
+                      <label for="adminDimTitleInput">ชื่อหัวข้อมิติ</label>
+                      <input type="text" id="adminDimTitleInput" name="title" class="input" placeholder="ระบุชื่อมิติ..." required />
+                    </div>
+                    <div class="form-field">
+                      <label for="adminDimDescInput">คำอธิบายมิติ</label>
+                      <textarea id="adminDimDescInput" name="description" class="textarea" rows="2"></textarea>
+                    </div>
+                    <div class="form-field">
+                      <label for="adminDimCriteriaInput">เกณฑ์ตัวชี้วัดในมิติ</label>
+                      <input type="text" id="adminDimCriteriaInput" name="criteria" class="input" value="ตัวชี้วัดในแต่ละกลุ่ม กลุ่มละไม่เกิน 2 ตัววัด รวมทั้งมิติต้องมี 5 ตัวชี้วัด" />
+                    </div>
+                    <button type="submit" class="btn btn-primary">บันทึกมิติใหม่</button>
+                  </form>
+                </div>
+
+                <div class="card">
+                  <h4 class="card-title" style="margin-bottom:14px;">เพิ่มกลุ่มตัวชี้วัดใหม่</h4>
+                  <form id="adminAddGrpForm">
+                    <div class="form-field">
+                      <label for="adminGrpDimSelect">สังกัดมิติ</label>
+                      <select name="dimensionId" id="adminGrpDimSelect" class="select" required></select>
+                    </div>
+                    <div class="form-grid-2">
+                      <div class="form-field">
+                        <label for="adminGrpCodeInput">รหัสกลุ่ม</label>
+                        <input type="text" id="adminGrpCodeInput" name="code" class="input" placeholder="เช่น กลุ่ม 5" required />
+                      </div>
+                      <div class="form-field">
+                        <label for="adminGrpNameInput">ชื่อกลุ่ม</label>
+                        <input type="text" id="adminGrpNameInput" name="name" class="input" placeholder="ระบุชื่อกลุ่ม..." required />
+                      </div>
+                    </div>
+                    <div class="form-field">
+                      <label for="adminGrpRuleInput">เกณฑ์ของกลุ่ม</label>
+                      <input type="text" id="adminGrpRuleInput" name="rule" class="input" value="เลือกตัวชี้วัดจากกลุ่มนี้ได้ไม่เกิน 2 ตัวชี้วัด" />
+                    </div>
+                    <div class="form-field">
+                      <label class="form-checkbox-label">
+                        <input type="checkbox" name="isMandatory" />
+                        <span>กำหนดเป็นกลุ่มตัวชี้วัดบังคับ (*)</span>
+                      </label>
+                    </div>
+                    <button type="submit" class="btn btn-primary">บันทึกกลุ่มใหม่</button>
+                  </form>
+                </div>
+              </div>
+
+              <div class="card" style="margin-top:18px;">
+                <h4 class="card-title" style="margin-bottom:14px;">โครงสร้างมิติและกลุ่มในระบบปัจจุบัน</h4>
+                <div id="adminDimsList"></div>
+              </div>
+            </div>
+
+            <div id="admin-pane-indicators" class="admin-pane">
+              <div class="card">
+                <h4 class="card-title" style="margin-bottom:14px;">ตรวจประเมิน ปรับคะแนน และให้ข้อเสนอแนะตัวชี้วัด</h4>
+                <div class="table-scroll-hint" aria-hidden="true">เลื่อนตารางซ้าย-ขวาเพื่อดูข้อมูลครบทุกคอลัมน์</div>
+                <div class="table-wrap">
+                  <table class="summary-table">
+                    <thead>
+                      <tr>
+                        <th style="width:64px;">ที่</th>
+                        <th>ชื่อตัวชี้วัด / หน่วยงาน</th>
+                        <th>คะแนนปี 69</th>
+                        <th>สถานะ</th>
+                        <th>การดำเนินการ</th>
+                      </tr>
+                    </thead>
+                    <tbody id="adminIndicatorsBody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <div id="admin-pane-notifications" class="admin-pane">
+              <div class="form-grid-2">
+                <div class="card">
+                  <h4 class="card-title" style="margin-bottom:14px;">ส่งประกาศ / แจ้งเตือนเข้าสู่ระบบ</h4>
+                  <form id="adminSendNotifForm">
+                    <div class="form-field">
+                      <label for="adminNotifTitleInput">หัวข้อแจ้งเตือน</label>
+                      <input type="text" id="adminNotifTitleInput" name="title" class="input" placeholder="เช่น แจ้งเตือนกำหนดส่งตัวชี้วัด PMQA ปี 2569" required />
+                    </div>
+                    <div class="form-grid-2">
+                      <div class="form-field">
+                        <label for="adminNotifTypeInput">ประเภทแจ้งเตือน</label>
+                        <select id="adminNotifTypeInput" name="type" class="select">
+                          <option value="info">ข้อมูลทั่วไป (Info)</option>
+                          <option value="warning">แจ้งเตือน / ต้องปรับปรุง (Warning)</option>
+                          <option value="success">อนุมัติ / สำเร็จ (Success)</option>
+                          <option value="danger">เร่งด่วน (Urgent)</option>
+                        </select>
+                      </div>
+                      <div class="form-field">
+                        <label for="adminNotifRoleInput">ผู้รับแจ้งเตือน</label>
+                        <select id="adminNotifRoleInput" name="targetRole" class="select">
+                          <option value="all">ผู้ใช้งานทุกคน</option>
+                          <option value="editor">ผู้ประสานงาน (Editor)</option>
+                          <option value="admin">ผู้ดูแลระบบ (Admin)</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div class="form-field">
+                      <label for="adminNotifMsgInput">รายละเอียดข้อความ</label>
+                      <textarea id="adminNotifMsgInput" name="message" class="textarea" rows="3" placeholder="ระบุรายละเอียดแจ้งเตือน..." required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">ส่งแจ้งเตือนทันที</button>
+                  </form>
+                </div>
+                <div class="card">
+                  <h4 class="card-title" style="margin-bottom:14px;">รายการแจ้งเตือนทั้งหมดในระบบ</h4>
+                  <div id="adminNotifList" style="display:flex;flex-direction:column;gap:10px;max-height:440px;overflow-y:auto;"></div>
+                </div>
+              </div>
+            </div>
+
+            <div id="admin-pane-users" class="admin-pane">
+              <div class="form-grid-2">
+                <div class="card">
+                  <h4 class="card-title" style="margin-bottom:14px;">เพิ่มผู้ใช้งานใหม่</h4>
+                  <form id="adminAddUserForm">
+                    <div class="form-grid-2">
+                      <div class="form-field">
+                        <label for="adminUsernameInput">ชื่อผู้ใช้ (Username)</label>
+                        <input type="text" id="adminUsernameInput" name="username" class="input" required />
+                      </div>
+                      <div class="form-field">
+                        <label for="adminPasswordInput">รหัสผ่านเริ่มต้น</label>
+                        <input type="password" id="adminPasswordInput" name="password" class="input" minlength="4" required />
+                      </div>
+                    </div>
+                    <div class="form-field">
+                      <label for="adminFullNameInput">ชื่อ-นามสกุล</label>
+                      <input type="text" id="adminFullNameInput" name="fullName" class="input" required />
+                    </div>
+                    <div class="form-grid-2">
+                      <div class="form-field">
+                        <label for="adminUserRoleInput">สิทธิ์การใช้งาน (Role)</label>
+                        <select id="adminUserRoleInput" name="role" class="select">
+                          <option value="editor">Editor (ผู้ประสานงาน)</option>
+                          <option value="admin">Admin (ผู้ดูแลระบบ)</option>
+                        </select>
+                      </div>
+                      <div class="form-field">
+                        <label for="adminUserAgency">หน่วยงาน</label>
+                        <select name="agency" id="adminUserAgency" class="select" required></select>
+                      </div>
+                    </div>
+                    <div class="form-field">
+                      <label for="adminUserPositionInput">ตำแหน่ง</label>
+                      <input type="text" id="adminUserPositionInput" name="position" class="input" placeholder="ตำแหน่งงาน" />
+                    </div>
+                    <button type="submit" class="btn btn-primary">สร้างบัญชีผู้ใช้</button>
+                  </form>
+                </div>
+
+                <div class="card">
+                  <h4 class="card-title" style="margin-bottom:14px;">รายชื่อผู้ใช้งานทั้งหมด</h4>
+                  <div id="adminUsersList" style="display:flex;flex-direction:column;gap:10px;"></div>
+                </div>
+              </div>
+            </div>
+
+            <div id="admin-pane-backups" class="admin-pane">
+              <div class="card">
+                <h4 class="card-title" style="margin-bottom:6px;">สำรองและกู้คืนฐานข้อมูล</h4>
+                <p class="card-subtitle">
+                  ระบบสำรองฐานข้อมูลอัตโนมัติเมื่อมีการบันทึกข้อมูล โดยเว้นระยะอย่างน้อย 10 นาที และเก็บไฟล์ล่าสุดไม่เกิน 48 ชุด
+                  คุณสามารถสร้างไฟล์สำรองก่อนเริ่มงานสำคัญ และกู้คืนได้เฉพาะ Admin
+                </p>
+                <div style="display:flex;gap:10px;flex-wrap:wrap;margin:16px 0;">
+                  <button id="adminCreateSnapshotBtn" type="button" class="btn btn-primary" onclick="adminCreateSnapshot()">+ สำรองข้อมูลตอนนี้</button>
+                  <button type="button" class="btn btn-outline" onclick="adminReloadSnapshots()">โหลดรายการใหม่</button>
+                </div>
+                <div id="adminBackupsList"></div>
+                <div class="admin-warning-box">
+                  ข้อควรระวัง: การกู้คืนจะย้อนข้อมูลทั้งหมดไปตามวันที่ของไฟล์สำรอง รวมถึงผู้ใช้และเอกสารที่สร้างหลังวันนั้น
+                  ทุกครั้งระบบจะเก็บฐานข้อมูลก่อนกู้คืนเป็นไฟล์ฉุกเฉินไว้ก่อน
+                </div>
+              </div>
+            </div>
+
+            <div id="admin-pane-logs" class="admin-pane">
+              <div class="card">
+                <h4 class="card-title" style="margin-bottom:14px;">ประวัติการใช้งานระบบล่าสุด</h4>
+                <div class="table-scroll-hint" aria-hidden="true">เลื่อนตารางซ้าย-ขวาเพื่อดูข้อมูลครบทุกคอลัมน์</div>
+                <div class="table-wrap">
+                  <table class="summary-table">
+                    <thead>
+                      <tr>
+                        <th>เวลา</th>
+                        <th>ผู้ดำเนินการ</th>
+                        <th>กิจกรรม</th>
+                        <th>รายละเอียด</th>
+                      </tr>
+                    </thead>
+                    <tbody id="adminLogsBody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
     </div>
-
-    <!-- Navigation Tabs -->
-    <nav class="main-nav" aria-label="เมนูหลัก">
-      <div class="main-nav-inner">
-        <button type="button" class="nav-tab active" data-view="home">
-          <span>🏠 หน้าแรก: คู่มือ &amp; ภาพรวม (หน้า 1)</span>
-        </button>
-        <button type="button" class="nav-tab" data-view="examples">
-          <span>📊 ตัวอย่างการใช้งาน (หน้า 2)</span>
-          <span class="nav-badge" id="navIndicatorCount">30</span>
-        </button>
-        <button type="button" class="nav-tab" data-view="markdown">
-          <span>📝 ฟอร์มเปล่าแก้ไข Markdown (มิติ &amp; กลุ่ม)</span>
-        </button>
-<button type="button" class="nav-tab" data-view="admin" id="adminNavTab">
-          <span>🛡️ ระบบ Admin หลังบ้าน</span>
-        </button>
-      </div>
-    </nav>
-  </header>
+  </div>
 
   <!-- Notification Drawer -->
   <aside id="notifDrawer" class="notif-drawer" aria-label="กล่องแจ้งเตือน">
     <div class="notif-drawer-header">
-      <h3>🔔 การแจ้งเตือนระบบ PMQA</h3>
+      <h3>
+        <svg class="ef-icon ef-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" /><path d="M13.73 21a2 2 0 0 1-3.46 0" /></svg>
+        <span>การแจ้งเตือนระบบ PMQA7</span>
+      </h3>
       <div style="display:flex;gap:8px;align-items:center;">
         <button type="button" id="markAllReadBtn" class="btn btn-sm btn-ghost-light">อ่านทั้งหมด</button>
-        <button type="button" id="closeNotifDrawer" class="modal-close" aria-label="ปิด">✕</button>
+        <button type="button" id="closeNotifDrawer" class="modal-close" aria-label="ปิดกล่องแจ้งเตือน">✕</button>
       </div>
     </div>
-    <div style="padding:10px 14px;border-bottom:1px solid var(--border-color);display:flex;gap:8px;background:#f8fafc;">
+    <div class="notif-filter-bar">
       <button type="button" class="sub-tab-btn active" data-notif-filter="all">ทั้งหมด</button>
       <button type="button" class="sub-tab-btn" data-notif-filter="unread">ยังไม่อ่าน</button>
     </div>
     <div id="notifList" class="notif-list"></div>
   </aside>
 
-  <!-- Main Content -->
-  <main class="container">
-    <!-- VIEW 1: PAGE 1 HOME SUMMARY -->
-    <section id="view-home" class="view-section active">
-      <div class="hero-card">
-        <div class="hero-grid">
-          <div>
-            <span class="hero-eyebrow">คู่มือฐานข้อมูลและแบบฟอร์มมาตรฐาน PMQA หมวด 7</span>
-            <h2>ภาพรวมฐานข้อมูลตัวชี้วัด PMQA หมวด 7 ปีงบประมาณ 2569</h2>
-            <p>
-              สรุปตัวชี้วัดทั้ง 30 รายการ ครอบคลุม 6 มิติ และ 27 กลุ่ม
-              พร้อมภาพรวมผลคะแนนปี 2569 รายชื่อตัวชี้วัด และหน่วยงานผู้รับผิดชอบ
-            </p>
-            <div class="hero-actions">
-              <button type="button" class="btn btn-gold" onclick="switchView('markdown')">
-                📝 เปิดฟอร์มเปล่าสร้าง Markdown
-              </button>
-              <button type="button" class="btn btn-ghost-light" onclick="switchView('examples')">
-                📊 ดูตัวอย่างหน้า 2 &amp; สรุป 30 ตัวชี้วัด
-              </button>
-            </div>
-          </div>
-          <div class="hero-stats" id="heroStatsGrid"></div>
-        </div>
-      </div>
-
-
-      <!-- Page 1: Summary by actual 2569 scores -->
-      <div class="section-header">
-        <div>
-          <h3>
-            <span>🏆 สรุปจำนวนตัวชี้วัดแยกตามกลุ่มคะแนน ปี 2569</span>
-            <span class="page-pill">คะแนนเต็ม 500 คะแนน</span>
-          </h3>
-          <p>แสดงจำนวนและรายชื่อตัวชี้วัดตามคะแนนที่บันทึกไว้ แบ่งเป็น 0 คะแนน, 100–400 คะแนน และ 500 คะแนน</p>
-        </div>
-      </div>
-
-      <div id="homeScoreBandsContainer" class="home-score-bands"></div>
-
-      <!-- Dimensions Overview -->
-      <div class="section-header">
-        <div>
-          <h3>
-            <span>🗂️ โครงสร้างหัวข้อ มิติ (7.1 – 7.6) และ กลุ่มตัวชี้วัด</span>
-            <span class="page-pill">เกณฑ์คัดเลือกตัวชี้วัดรายมิติ</span>
-          </h3>
-          <p>สรุปเกณฑ์การนำเสนอตัวชี้วัดบังคับและกลุ่มตัวชี้วัดทั้ง 6 มิติ (รวมมิติละ 5 ตัวชี้วัด = 30 ตัวชี้วัด)</p>
-        </div>
-        <button type="button" class="btn btn-outline" onclick="switchView('markdown')">
-          + สร้าง/แก้ไข Markdown หัวข้อมิติและกลุ่ม
-        </button>
-      </div>
-
-      <div id="dimensionsOverviewContainer" class="dim-cards-grid"></div>
-    </section>
-
-    <!-- VIEW 2: BLANK MARKDOWN FORM & EDITOR -->
-    <section id="view-markdown" class="view-section">
-      <div class="section-header">
-        <div>
-          <h3>📝 ฟอร์มเปล่าสำหรับแก้ไขและสร้าง Markdown หัวข้อ มิติ และ กลุ่ม</h3>
-          <p>เริ่มต้นด้วยฟอร์มเปล่าเพื่อกรอกหัวข้อ มิติ, กลุ่ม และรายละเอียดตัวชี้วัด หรือแก้ไขโค้ด Markdown ได้โดยตรงแบบ Real-time</p>
-        </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button type="button" class="btn btn-outline" id="resetBlankFormBtn">🧹 ล้างเป็นฟอร์มเปล่า</button>
-          <button type="button" class="btn btn-gold" id="loadSample7FormBtn">📄 โหลดตัวอย่างตัวชี้วัดที่ 7</button>
-          <select id="loadExistingIndicatorSelect" class="select" style="width:auto;max-width:280px;">
-            <option value="">-- หรือโหลดจากตัวชี้วัด 1–30 --</option>
-          </select>
-        </div>
-      </div>
-
-      <!-- Formula Callout -->
-      <div class="formula-callout">
-        <strong style="font-size:1.05rem;color:var(--navy-900);">📐 หลักเกณฑ์การกำหนดค่าเป้าหมายที่ท้าทาย (ปี 2569)</strong>
-        <p style="margin:6px 0 0;">
-          ค่าเป้าหมายที่ท้าทายจะต้องมีผลดีกว่าค่าที่ได้จากการคำนวณค่าเฉลี่ยผลลัพธ์การดำเนินงานของตัวชี้วัดนั้น 2 ปีย้อนหลัง คือ
-          <strong>(ผลการดำเนินงานปี 2567 + ผลการดำเนินงานปี 2568) ÷ 2 = A</strong>
-          ดังนั้น ค่าเป้าหมายที่ท้าทายปี 2569 ควรมีผลดีกว่าค่า <strong>A</strong> (ทศนิยม 2 ตำแหน่ง)
-        </p>
-      </div>
-
-      <div class="md-workspace">
-        <!-- Left: Blank Editable Form -->
-        <div class="md-panel">
-          <!-- Dimension & Group Builder -->
-          <div class="form-section-box">
-            <div class="form-section-title">
-              <span>1. หัวข้อ มิติ และ กลุ่ม (กำหนดเองหรือเลือกจากฐานข้อมูล)</span>
-              <span class="badge badge-navy">โครงสร้าง Markdown</span>
-            </div>
-
-            <div class="form-grid-2">
-              <div class="form-field">
-                <label for="mdDimSelect">เลือกมิติที่มีอยู่ (6 มิติ)</label>
-                <select id="mdDimSelect" class="select"></select>
-                <div id="mdDimGroupSummaryHint" class="form-hint"></div>
-              </div>
-              <div class="form-field">
-                <label for="mdGrpSelect">เลือกกลุ่มที่มีอยู่ (หรือเลือก "กำหนดเอง")</label>
-                <select id="mdGrpSelect" class="select"></select>
-                <div id="mdGrpCountHint" class="form-hint"></div>
-              </div>
-            </div>
-
-            <div class="form-grid-2">
-              <div class="form-field">
-                <label for="mdDimCode">รหัสมิติ (เช่น 7.1, 7.2)</label>
-                <input type="text" id="mdDimCode" class="input" placeholder="เช่น 7.2" />
-              </div>
-              <div class="form-field">
-                <label for="mdDimTitle">ชื่อหัวข้อมิติ</label>
-                <input type="text" id="mdDimTitle" class="input" placeholder="ระบุชื่อหัวข้อมิติ..." />
-              </div>
-            </div>
-
-            <div class="form-field">
-              <label for="mdDimDesc">คำอธิบายมิติ</label>
-              <textarea id="mdDimDesc" class="textarea" rows="2" placeholder="ระบุความหมายและขอบเขตของมิติ (ไม่บังคับ)..."></textarea>
-            </div>
-
-            <div class="form-field">
-              <label for="mdDimCriteria">เกณฑ์ตัวชี้วัดในมิติ</label>
-              <input type="text" id="mdDimCriteria" class="input" placeholder="เช่น ตัวชี้วัดในแต่ละกลุ่ม กลุ่มละไม่เกิน 2 ตัววัด รวมทั้งมิติต้องมี 5 ตัวชี้วัด" />
-            </div>
-
-            <div class="form-grid-2">
-              <div class="form-field">
-                <label for="mdGrpCode">รหัสกลุ่ม (เช่น กลุ่ม 1)</label>
-                <input type="text" id="mdGrpCode" class="input" placeholder="เช่น กลุ่ม 1" />
-              </div>
-              <div class="form-field">
-                <label for="mdGrpName">ชื่อกลุ่มตัวชี้วัด</label>
-                <input type="text" id="mdGrpName" class="input" placeholder="ระบุชื่อกลุ่มตัวชี้วัด..." />
-              </div>
-            </div>
-
-            <div class="form-grid-2">
-              <div class="form-field">
-                <label for="mdGrpRule">เกณฑ์ของกลุ่ม</label>
-                <input type="text" id="mdGrpRule" class="input" placeholder="เช่น เลือกได้ไม่เกิน 2 ตัวชี้วัด" />
-              </div>
-              <div class="form-field" style="display:flex;align-items:center;padding-top:28px;">
-                <label style="display:flex;align-items:center;gap:8px;margin:0;cursor:pointer;">
-                  <input type="checkbox" id="mdGrpMandatory" style="width:18px;height:18px;" />
-                  <span>เป็นกลุ่มตัวชี้วัดบังคับ (*)</span>
-                </label>
-              </div>
-            </div>
-          </div>
-
-          <!-- Indicator Fields -->
-          <div class="form-section-box">
-            <div class="form-section-title">
-              <span>2. รายละเอียดตัวชี้วัด (11 องค์ประกอบมาตรฐาน)</span>
-              <span class="badge badge-amber" id="mdFormModeBadge">ฟอร์มเปล่า</span>
-            </div>
-
-            <div class="form-grid-2">
-              <div class="form-field">
-                <label for="mdIndNum">ลำดับตัวชี้วัดที่</label>
-                <input type="number" id="mdIndNum" class="input" placeholder="เช่น 1" min="1" />
-              </div>
-              <div class="form-field">
-                <label for="mdMandatoryLevel">ประเภทการบังคับ</label>
-                <select id="mdMandatoryLevel" class="select">
-                  <option value="none">ตัวชี้วัดทั่วไป</option>
-                  <option value="group">* ตัวชี้วัดในกลุ่มบังคับ</option>
-                  <option value="system">** ตัวชี้วัดบังคับของทุกหน่วยงาน</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="form-field">
-              <label for="mdIndName">ชื่อตัวชี้วัด</label>
-              <input type="text" id="mdIndName" class="input" placeholder="ตั้งชื่อตัวชี้วัดเชิงปริมาณให้ชัดเจน..." />
-            </div>
-
-            <div class="form-field">
-              <label for="mdDefinition">คำนิยาม</label>
-              <textarea id="mdDefinition" class="textarea" rows="3" placeholder="อธิบายความหมายหรือขยายความของคำสำคัญในตัวชี้วัด..."></textarea>
-            </div>
-
-            <div class="form-field">
-              <label for="mdObjective">วัตถุประสงค์</label>
-              <textarea id="mdObjective" class="textarea" rows="2" placeholder="เลือกตัวชี้วัดนี้เพื่อวัดอะไร และนำผลไปใช้ประโยชน์อย่างไร..."></textarea>
-            </div>
-
-            <div class="form-field">
-              <label for="mdCollectionMethod">วิธีการเก็บข้อมูล</label>
-              <textarea id="mdCollectionMethod" class="textarea" rows="2" placeholder="วิธีการเก็บข้อมูลและเครื่องมือที่ใช้ เช่น แบบประเมิน/ระบบสารสนเทศ..."></textarea>
-            </div>
-
-            <div class="form-field">
-              <label for="mdDataSource">แหล่งข้อมูล</label>
-              <textarea id="mdDataSource" class="textarea" rows="2" placeholder="ระบุรายงาน เว็บไซต์ หรือฐานข้อมูลที่มาของตัวเลข..."></textarea>
-            </div>
-
-            <div class="form-field">
-              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-                <label style="margin:0;">ผู้ประสานงานตัวชี้วัด</label>
-                <button type="button" class="btn btn-sm btn-outline" id="addCoordRowBtn">+ เพิ่มผู้ประสานงาน</button>
-              </div>
-              <div id="coordinatorsContainer"></div>
-            </div>
-
-            <div class="form-grid-2">
-              <div class="form-field">
-                <label for="mdUnit">หน่วยวัด</label>
-                <input type="text" id="mdUnit" class="input" placeholder="เช่น ร้อยละ, ครั้ง, ราย, คะแนน" />
-              </div>
-              <div class="form-field">
-                <label for="mdAgencyCode">หน่วยงานรับผิดชอบ (ตัวย่อ)</label>
-                <input type="text" id="mdAgencyCode" class="input" placeholder="เช่น กพร., ศทส., สบก., สนย." />
-              </div>
-            </div>
-
-            <div class="form-field">
-              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:6px;">
-                <label style="margin:0;">เกณฑ์เป้าหมายแต่ละปี (2566 – 2569)</label>
-                <button type="button" class="btn btn-sm btn-outline" id="calcChallengeTargetBtn">
-                  🧮 คำนวณค่าเฉลี่ย 2 ปีหลัง (2567+2568)/2
-                </button>
-              </div>
-              <div class="form-grid-4">
-                <input type="text" id="mdTarget2566" class="input" placeholder="ปี 2566" />
-                <input type="text" id="mdTarget2567" class="input" placeholder="ปี 2567" />
-                <input type="text" id="mdTarget2568" class="input" placeholder="ปี 2568" />
-                <input type="text" id="mdTarget2569" class="input" placeholder="ปี 2569" />
-              </div>
-              <div id="calcChallengeHint" class="form-hint"></div>
-            </div>
-
-            <div class="form-field">
-              <label for="mdFormula">สูตรการคำนวณตัวชี้วัด (1. สูตร 2. ตัวแปร 3. เงื่อนไข)</label>
-              <textarea id="mdFormula" class="textarea" rows="3" placeholder="ระบุสูตรการคำนวณ ตัวแปรที่ใช้ และเงื่อนไขเพิ่มเติม..."></textarea>
-            </div>
-
-            <div class="form-field">
-              <label>ผลการดำเนินงาน (2566 – 2569)</label>
-              <div class="form-grid-4">
-                <input type="text" id="mdPerf2566" class="input" placeholder="ผลปี 2566" />
-                <input type="text" id="mdPerf2567" class="input" placeholder="ผลปี 2567" />
-                <input type="text" id="mdPerf2568" class="input" placeholder="ผลปี 2568" />
-                <input type="text" id="mdPerf2569" class="input" placeholder="ผลปี 2569" />
-              </div>
-            </div>
-
-            <div class="form-grid-2">
-              <div class="form-field">
-                <label for="mdScore69">ผลคะแนน PMQA ปี 69 (เต็ม 500)</label>
-                <input type="number" id="mdScore69" class="input" placeholder="0 - 500" min="0" max="500" />
-              </div>
-              <div class="form-field">
-                <label>ระดับคะแนน PMQA อัตโนมัติ</label>
-                <div id="mdScoreTierPreview" style="padding-top:8px;">
-                  <span class="badge badge-gray">ยังไม่ได้ระบุคะแนน</span>
-                </div>
-              </div>
-            </div>
-
-            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;">
-              <button type="button" class="btn btn-primary" id="saveIndicatorFromFormBtn">
-                💾 บันทึกตัวชี้วัดเข้าฐานข้อมูล
-              </button>
-              <button type="button" class="btn btn-outline" id="saveMarkdownDocBtn">
-                📑 บันทึกเป็นเอกสาร Markdown
-              </button>
-            </div>
-            <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border-color);">
-              <button type="button" class="btn btn-gold" id="mdFormAnalyzeBtn" style="width:100%;">
-                🧠 ให้ AI วิเคราะห์ผลจากฟอร์มนี้
-              </button>
-              <div id="mdFormAnalyzeStatus" class="form-hint" aria-live="polite" style="margin-top:8px;">
-                AI จะตรวจความครบถ้วน ความสอดคล้องของตัวชี้วัด เป้าหมาย ผลการดำเนินงาน และข้อเสนอแนะ โดยใช้ฐานความรู้ PMQA ประกอบ
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Right: AI Risk Analysis & Markdown Preview -->
-        <div class="md-panel md-sticky risk-ai-host-panel">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
-            <div class="sub-tabs">
-              <button type="button" class="sub-tab-btn active" data-md-tab="edit">🧠 AI วิเคราะห์ความเสี่ยง</button>
-              <button type="button" class="sub-tab-btn" data-md-tab="preview">👁️ ดูตัวอย่างผลลัพธ์</button>
-            </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-              <div id="mdActionsToolbar" style="display:none;gap:8px;flex-wrap:wrap;align-items:center;">
-                <button type="button" class="btn btn-sm btn-outline" id="syncFormToMdBtn">🔄 สร้าง Markdown จากฟอร์ม</button>
-                <button type="button" class="btn btn-sm btn-outline" id="copyMdBtn">📋 คัดลอก</button>
-                <button type="button" class="btn btn-sm btn-gold" id="downloadMdBtn">⬇️ ดาวน์โหลด .md</button>
-                <button type="button" class="btn btn-sm btn-primary" id="ocrUploadBtn" title="อัปโหลดไฟล์รูปภาพ, PDF, Word (.docx), .md หรือ .txt เพื่อ Scan OCR แล้วกรอกลงฟอร์มเปล่าอัตโนมัติ">📷 Scan OCR เข้าแบบฟอร์ม</button>
-              </div>
-              <input type="file" id="ocrFileUploadInput" accept=".png,.jpg,.jpeg,.webp,.bmp,.pdf,.docx,.md,.txt" style="display:none;" />
-            </div>
-          </div>
-
-          <!-- OCR Progress & Result Banner -->
-          <div id="ocrStatusBanner" style="display:none;background:var(--navy-50);border:1px solid #c3d6f5;border-left:4px solid var(--navy-800);border-radius:10px;padding:12px 14px;margin-bottom:12px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-              <strong id="ocrStatusTitle" style="color:var(--navy-900);font-size:0.92rem;">กำลังเตรียม Scan OCR...</strong>
-              <button type="button" class="btn btn-sm btn-outline" id="toggleOcrRawBtn" style="display:none;">ดูข้อความที่สแกนได้</button>
-            </div>
-            <div id="ocrStatusDetail" style="font-size:0.86rem;color:var(--text-muted);margin-top:4px;"></div>
-            <pre id="ocrRawPreview" style="display:none;margin:10px 0 0;padding:10px;background:#ffffff;border:1px solid var(--border-color);border-radius:8px;max-height:180px;overflow:auto;font-size:0.82rem;white-space:pre-wrap;font-family:inherit;"></pre>
-          </div>
-
-          <div class="form-field" id="mdDocTitleField" style="margin-bottom:10px;display:none;">
-            <label for="mdDocTitle">ชื่อเอกสาร Markdown</label>
-            <input type="text" id="mdDocTitle" class="input" placeholder="ตั้งชื่อเอกสาร Markdown สำหรับบันทึก..." />
-          </div>
-
-          <!-- AI Risk Analysis replaces the live Markdown editor pane -->
-          <div id="mdRawPane" class="risk-ai-embedded">
-
-      <div class="section-header">
-        <div>
-          <h3>🧠 AI วิเคราะห์ความเสี่ยงจากกระบวนงาน</h3>
-          <p>ค้นคืนหลักฐานจากฐานความรู้ PMQA และแนบ Excel, CSV หรือ Word เพื่อใช้ประกอบการค้นหาและวิเคราะห์ พร้อมอ้างอิงชื่อไฟล์ ชีต และแถวต้นฉบับ</p>
-          <p class="form-hint">วิเคราะห์ด้วยโมเดล AI ภายในเครื่อง พร้อมแยกข้อเท็จจริง ความเสี่ยงที่อนุมาน และข้อมูลที่ยังต้องตรวจสอบ</p>
-        </div>
-      </div>
-
-      <div id="riskAiGate" class="card">
-        กรุณาเข้าสู่ระบบเพื่อเข้าถึงฐานความรู้และเครื่องมือวิเคราะห์ความเสี่ยง
-        <button type="button" class="btn btn-primary" style="margin-left:10px;" onclick="openModal('loginModal')">เข้าสู่ระบบ</button>
-      </div>
-
-      <div id="riskAiWorkspace" style="display:none;">
-        <div id="riskAiStatusCard" class="card" style="margin-bottom:18px;">
-          <h4 style="margin-top:0;color:var(--navy-900);">สถานะฐานความรู้</h4>
-          <div id="riskAiStatusText">กำลังตรวจสอบฐานข้อมูล...</div>
-        </div>
-
-        <div id="mdFormAnalysisCard" class="card" style="display:none;margin-bottom:18px;border-left:4px solid var(--navy-700);">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-            <h4 style="margin:0;color:var(--navy-900);">📊 ผล AI วิเคราะห์จากฟอร์มฝั่งซ้าย</h4>
-            <span id="mdFormAnalysisMeta" class="badge badge-gray">ยังไม่มีผลวิเคราะห์</span>
-          </div>
-          <div id="mdFormAnalysisProgress" class="form-hint" aria-live="polite" style="margin-top:10px;"></div>
-          <div id="mdFormAnalysisAnswer" class="md-preview-box" style="margin-top:14px;line-height:1.75;"></div>
-          <div id="mdFormAnalysisSources" style="margin-top:14px;"></div>
-        </div>
-
-        <div class="card" style="margin-bottom:18px;">
-          <h4 style="margin-top:0;color:var(--navy-900);">ค้นหลักฐานเพื่อประกอบการวิเคราะห์</h4>
-          <p class="form-hint">ตัวอย่าง: ความเสี่ยงของงานฟ้องคดีคืออะไร, ขั้นตอนใดมีโอกาสล่าช้า, มีการควบคุมการตรวจสอบข้อเท็จจริงอย่างไร</p>
-          <form id="riskAiSearchForm">
-            <div class="form-field">
-              <label for="riskAiQuestion">ขั้นตอนที่ 1 — ระบุคำถามหรือกระบวนงานที่ต้องการประเมิน</label>
-              <textarea id="riskAiQuestion" class="textarea" rows="3" maxlength="2000" placeholder="พิมพ์ประเด็นความเสี่ยงหรือชื่อกระบวนงานที่ต้องการค้น..." required></textarea>
-            </div>
-            <div class="risk-ai-upload-box">
-              <div class="risk-ai-step-heading"><span>2</span><div><strong>แนบเอกสารประกอบ (ไม่บังคับ)</strong><div class="form-hint">ระบบจะอ่านข้อความจากไฟล์ที่เลือกเพื่อใช้กับคำถามนี้เท่านั้น</div></div></div>
-              <input type="file" id="riskAiUploadInput" accept=".xlsx,.xls,.xlsm,.csv,.docx" multiple hidden />
-              <div class="risk-ai-upload-actions">
-                <button type="button" class="btn btn-outline" id="riskAiUploadBtn">📎 แนบไฟล์ Excel / CSV / Word</button>
-                <button type="button" class="btn btn-sm btn-outline" id="riskAiClearUploadsBtn" disabled>ล้างไฟล์แนบ</button>
-              </div>
-              <div id="riskAiUploadStatus" class="form-hint" aria-live="polite">รองรับ Excel (.xlsx, .xls, .xlsm), CSV (.csv) และ Word (.docx) ขนาดไม่เกิน 10 MB ต่อไฟล์ • ใช้ข้อมูลรวมไม่เกิน 120 ส่วน / 160,000 ตัวอักษรต่อคำถาม • ไฟล์แนบไม่ถูกบันทึกเข้า Vector DB อัตโนมัติ</div>
-              <div id="riskAiUploadedFiles" class="risk-ai-upload-list"></div>
-            </div>
-            <div class="risk-ai-step-heading" style="margin-top:18px;"><span>3</span><div><strong>เลือกวิธีดำเนินการ</strong><div class="form-hint">ค้นหลักฐานก่อน หรือให้ AI สร้างบทวิเคราะห์พร้อมเอกสารอ้างอิง</div></div></div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button type="submit" class="btn btn-primary" id="riskAiSearchBtn">🔎 ค้นหลักฐาน</button>
-              <button type="button" class="btn btn-gold" id="riskAiAnalyzeBtn" disabled>🧠 วิเคราะห์ความเสี่ยง</button>
-            </div>
-          </form>
-          <div id="riskAiAnalysisNotice" class="form-hint" style="margin-top:12px;"></div>
-          <div id="riskAiAnswer" style="margin-top:16px;"></div>
-          <div id="riskAiSources" style="margin-top:16px;"></div>
-        </div>
-
-        <div id="riskAiAdminPanel" style="display:none;">
-          <details class="risk-ai-admin-details">
-            <summary>จัดการไฟล์ฐานความรู้และรายการยกเว้น (Admin)</summary>
-          <div class="card" style="margin-bottom:18px;">
-            <h4 style="margin-top:0;color:var(--navy-900);">จัดการไฟล์ Excel แบบชุด (Admin)</h4>
-            <p class="form-hint">ไฟล์ Excel ทั่วไปจะอ่านเฉพาะ Worksheet ลำดับที่ 2 ส่วนไฟล์ แบบฟอร์ม 2-4 กตน.xlsx จะอ่านเฉพาะชีตลำดับที่ 3 (กตน. 3), 7 (กตน. 3 (2 ปี)) และ 10 (กตน. 3 (5 ปี)) เท่านั้น ชีตอื่นในไฟล์ กตน. จะไม่ถูกอ่าน ส่วนไฟล์ที่อยู่ในรายการยกเว้นจะถูกข้ามก่อนเปิดอ่านเนื้อหา</p>
-            <div class="form-field">
-              <label for="riskAiExclusions">รายการไฟล์ที่ห้ามนำเข้า — หนึ่งรายการต่อหนึ่งบรรทัด</label>
-              <textarea id="riskAiExclusions" class="textarea" rows="6" spellcheck="false" placeholder="ตัวอย่าง:&#10;แบบฟอร์ม 2-4 กกม.xlsx&#10;*confidential*.xlsx"></textarea>
-              <div class="form-hint">ใส่ชื่อไฟล์, เส้นทางสัมพัทธ์จาก C:\PMQA7, เส้นทางเต็ม หรือ wildcard ได้ บรรทัดที่ขึ้นต้นด้วย # เป็นหมายเหตุ</div>
-            </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button type="button" class="btn btn-outline" id="riskAiPreviewBtn">1. ตรวจรายการไฟล์ (Preview)</button>
-              <button type="button" class="btn btn-primary" id="riskAiSaveExclusionsBtn">บันทึกรายการยกเว้น</button>
-            </div>
-            <div id="riskAiPreviewSummary" style="margin-top:14px;"></div>
-            <div id="riskAiPreviewList" class="table-wrap" style="margin-top:12px;"></div>
-            <div style="margin-top:14px;padding:12px;border:1px solid var(--border-color);border-radius:10px;">
-              <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;">
-                <input type="checkbox" id="riskAiConfirmBulk" style="width:18px;height:18px;margin-top:3px;" />
-                <span>ฉันตรวจสอบรายการ Preview และบันทึกรายการไฟล์ที่ห้ามนำเข้าเรียบร้อยแล้ว อนุญาตให้นำเข้าไฟล์ .xlsx ที่เหลือตามขอบเขตชีตที่แสดงใน Preview (ไฟล์ กตน. อ่านเฉพาะชีตลำดับ 3, 7 และ 10)</span>
-              </label>
-              <button type="button" class="btn btn-gold" id="riskAiImportBtn" disabled style="margin-top:12px;">2. ยืนยันนำเข้าไฟล์ที่ไม่ถูกยกเว้นทั้งหมด</button>
-              <div id="riskAiImportResult" style="margin-top:12px;"></div>
-            </div>
-          </div>
-          </details>
-        </div>
-      </div>
-
-            <textarea id="mdRawInput" aria-hidden="true" tabindex="-1" style="display:none;"></textarea>
-          </div>
-
-          <!-- Rendered Preview Pane -->
-          <div id="mdPreviewPane" class="md-preview-box" style="display:none;"></div>
-
-          <!-- Saved Markdown Docs -->
-          <div style="margin-top:20px;border-top:1px solid var(--border-color);padding-top:16px;">
-            <h4 style="margin:0 0 10px;color:var(--navy-900);font-size:1rem;">📚 เอกสาร Markdown ที่บันทึกไว้ในระบบ</h4>
-            <div id="savedMdDocsList" style="display:flex;flex-direction:column;gap:8px;max-height:220px;overflow-y:auto;"></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- VIEW: PAGE 2 EXAMPLES & 30 INDICATORS DATABASE -->
-    <section id="view-examples" class="view-section">
-      <!-- Page 2 Section: 11 Field Definitions -->
-      <div class="section-header">
-        <div>
-          <h3>
-            <span>📘 ส่วนที่ 1: คำอธิบายองค์ประกอบของฐานข้อมูลรายละเอียดตัวชี้วัด</span>
-            <span class="page-pill">เนื้อหาหน้า 2</span>
-          </h3>
-          <p>คำอธิบายมาตรฐาน 11 องค์ประกอบ สำหรับใช้กรอกและจัดทำเอกสารฐานข้อมูลตัวชี้วัด หมวด 7 ผลลัพธ์การดำเนินการ</p>
-        </div>
-      </div>
-
-      <div id="fieldDefinitionsContainer" class="fields-grid"></div>
-
-      <div class="section-header">
-        <div>
-          <h3>📊 ตัวอย่างการใช้งาน (หน้า 2) และฐานข้อมูล 30 ตัวชี้วัด</h3>
-          <p>ตัวอย่างการกรอกรายละเอียดตัวชี้วัด ตารางแบบฟอร์ม Bookmark ครบทุกมิติ (หน้า 5–12) และตารางสรุปผลลัพธ์การดำเนินการปีที่ผ่านมา</p>
-        </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button type="button" class="btn btn-gold" id="jumpExample7Btn">⭐ ตัวอย่างตัวชี้วัดที่ 7</button>
-          <button type="button" class="btn btn-outline" onclick="scrollToBookmarkId('bookmark-top')">📑 ตาราง Bookmark (หน้า 5–12)</button>
-          <button type="button" class="btn btn-outline" onclick="scrollToBookmarkId('summary-last-year')">📋 สรุปผลปีที่ผ่านมา</button>
-        </div>
-      </div>
-
-      <!-- Featured Example on Page 2 Tab -->
-      <div id="featuredExamplePage3" class="example-sheet" style="margin-bottom:28px;"></div>
-
-      <!-- Bookmark Tables Section (Pages 5 - 12) -->
-      <div id="bookmark-top" class="section-header">
-        <div>
-          <h3>
-            <span>📑 แบบฟอร์มฐานข้อมูลตัวชี้วัด หมวด 7 ผลลัพธ์การดำเนินการ</span>
-            <span class="page-pill">ตาราง Bookmark (หน้า 5–12)</span>
-          </h3>
-          <p>แสดงเกณฑ์ตัวชี้วัดในแต่ละมิติ (7.1 – 7.6) ตารางตัวชี้วัดที่นำเสนอในปีงบประมาณ 2569 และแบบฟอร์มตัวชี้วัดที่ 1–30 พร้อมปุ่มกลับด้านบน</p>
-        </div>
-      </div>
-      <div id="bookmarkTablesContainer"></div>
-
-      <!-- Summary Table Section (Below Bookmark Tables) -->
-      <div id="summary-last-year" class="section-header" style="margin-top:36px;">
-        <div>
-          <h3>
-            <span>📋 สรุปผลลัพธ์การดำเนินการ ปีที่ผ่านมา</span>
-            <span class="page-pill">ครบ 30 ตัวชี้วัด (มิติ 7.1 – 7.6)</span>
-          </h3>
-          <p>ตารางสรุปตัวชี้วัด ความเห็นจากผู้ตรวจ ผลคะแนนปี 69 ข้อเสนอแนะจากฝ่ายเลขาฯ และหน่วยงานรับผิดชอบ</p>
-        </div>
-        <button type="button" class="btn btn-sm btn-outline" onclick="scrollToBookmarkId('bookmark-top')">🏛️ กลับไปตาราง Bookmark</button>
-      </div>
-
-      <!-- Filters -->
-      <div class="filter-bar">
-        <input type="text" id="filterSearch" class="input" placeholder="🔍 ค้นหาชื่อตัวชี้วัด, ความเห็น, ข้อเสนอแนะ..." />
-        <select id="filterDimension" class="select">
-          <option value="all">ทุกมิติ (7.1 – 7.6)</option>
-        </select>
-        <select id="filterAgency" class="select">
-          <option value="all">ทุกหน่วยงานรับผิดชอบ</option>
-        </select>
-        <select id="filterScore" class="select">
-          <option value="all">ทุกระดับคะแนน</option>
-          <option value="500">500 คะแนน (Significance)</option>
-          <option value="400">400 คะแนน (Advance)</option>
-          <option value="300">300 คะแนน (Basic)</option>
-          <option value="low">ต่ำกว่า 300 / 0 คะแนน (ต้องปรับปรุง)</option>
-        </select>
-      </div>
-
-      <div class="table-wrap">
-        <table class="summary-table">
-          <thead>
-            <tr>
-              <th style="width:70px;">ลำดับ</th>
-              <th style="min-width:260px;">ตัวชี้วัด</th>
-              <th style="min-width:240px;">ความเห็นจากผู้ตรวจ</th>
-              <th style="min-width:250px;">ผลคะแนนปี 69 และข้อเสนอแนะจากฝ่ายเลขาฯ</th>
-              <th style="width:140px;">หน่วยงาน</th>
-              <th style="width:170px;">จัดการ</th>
-            </tr>
-          </thead>
-          <tbody id="summaryTableBody"></tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- VIEW 5: ADMIN BACKEND -->
-    <section id="view-admin" class="view-section">
-      <div id="adminAccessGate"></div>
-      <div id="adminWorkspace" style="display:none;">
-        <div class="section-header">
-          <div>
-            <h3>🛡️ ระบบ Admin หลังบ้าน — จัดการโครงสร้าง ตัวชี้วัด ผู้ใช้ และการแจ้งเตือน</h3>
-            <p>บริหารจัดการหัวข้อมิติและกลุ่ม ตรวจสอบอนุมัติตัวชี้วัด ส่งแจ้งเตือนไปยังหน่วยงาน และติดตามประวัติการใช้งาน</p>
-          </div>
-        </div>
-
-        <div id="adminKpiGrid" class="admin-kpi-grid"></div>
-
-        <div class="admin-subnav">
-          <button type="button" class="btn btn-primary" data-admin-pane="dashboard">📊 Dashboard ติดตามงาน</button>
-          <button type="button" class="btn btn-outline" data-admin-pane="dims">🗂️ จัดการมิติ &amp; กลุ่ม</button>
-          <button type="button" class="btn btn-outline" data-admin-pane="indicators">📋 ตรวจประเมินตัวชี้วัด (30)</button>
-          <button type="button" class="btn btn-outline" data-admin-pane="notifications">🔔 ส่ง &amp; จัดการแจ้งเตือน</button>
-          <button type="button" class="btn btn-outline" data-admin-pane="users">👥 จัดการผู้ใช้งาน</button>
-          <button type="button" class="btn btn-outline" data-admin-pane="backups">🗄️ สำรอง / กู้คืนข้อมูล</button>
-          <button type="button" class="btn btn-outline" data-admin-pane="logs">📜 ประวัติการใช้งาน</button>
-        </div>
-
-        <div id="admin-pane-dashboard" class="admin-pane active">
-          <div class="card">
-            <h4 style="margin-top:0;color:var(--navy-900);">📊 ภาพรวมสถานะและผู้รับผิดชอบ Process</h4>
-            <div id="adminWorkflowSummary" class="admin-kpi-grid"></div>
-            <div class="table-wrap">
-              <table class="summary-table">
-                <thead><tr><th>ตัวชี้วัด</th><th>ขั้นตอนปัจจุบัน</th><th>ผู้รับผิดชอบ</th><th>อัปเดตล่าสุด</th></tr></thead>
-                <tbody id="adminWorkflowBody"></tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-
-        <!-- Admin Pane 1: Dimensions & Groups -->
-        <div id="admin-pane-dims" class="admin-pane">
-          <div class="form-grid-2">
-            <div class="card">
-              <h4 style="margin-top:0;color:var(--navy-900);">+ เพิ่มหัวข้อมิติใหม่</h4>
-              <form id="adminAddDimForm">
-                <div class="form-grid-2">
-                  <div class="form-field">
-                    <label>รหัสมิติ</label>
-                    <input type="text" name="code" class="input" placeholder="เช่น 7.7" required />
-                  </div>
-                  <div class="form-field">
-                    <label>จำนวนตัวชี้วัดเป้าหมาย</label>
-                    <input type="number" name="requiredTotal" class="input" value="5" min="1" />
-                  </div>
-                </div>
-                <div class="form-field">
-                  <label>ชื่อหัวข้อมิติ</label>
-                  <input type="text" name="title" class="input" placeholder="ระบุชื่อมิติ..." required />
-                </div>
-                <div class="form-field">
-                  <label>คำอธิบายมิติ</label>
-                  <textarea name="description" class="textarea" rows="2"></textarea>
-                </div>
-                <div class="form-field">
-                  <label>เกณฑ์ตัวชี้วัดในมิติ</label>
-                  <input type="text" name="criteria" class="input" value="ตัวชี้วัดในแต่ละกลุ่ม กลุ่มละไม่เกิน 2 ตัววัด รวมทั้งมิติต้องมี 5 ตัวชี้วัด" />
-                </div>
-                <button type="submit" class="btn btn-primary">บันทึกมิติใหม่</button>
-              </form>
-            </div>
-
-            <div class="card">
-              <h4 style="margin-top:0;color:var(--navy-900);">+ เพิ่มกลุ่มตัวชี้วัดใหม่</h4>
-              <form id="adminAddGrpForm">
-                <div class="form-field">
-                  <label>สังกัดมิติ</label>
-                  <select name="dimensionId" id="adminGrpDimSelect" class="select" required></select>
-                </div>
-                <div class="form-grid-2">
-                  <div class="form-field">
-                    <label>รหัสกลุ่ม</label>
-                    <input type="text" name="code" class="input" placeholder="เช่น กลุ่ม 5" required />
-                  </div>
-                  <div class="form-field">
-                    <label>ชื่อกลุ่ม</label>
-                    <input type="text" name="name" class="input" placeholder="ระบุชื่อกลุ่ม..." required />
-                  </div>
-                </div>
-                <div class="form-field">
-                  <label>เกณฑ์ของกลุ่ม</label>
-                  <input type="text" name="rule" class="input" value="เลือกตัวชี้วัดจากกลุ่มนี้ได้ไม่เกิน 2 ตัวชี้วัด" />
-                </div>
-                <div class="form-field">
-                  <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
-                    <input type="checkbox" name="isMandatory" style="width:18px;height:18px;" />
-                    <span>กำหนดเป็นกลุ่มตัวชี้วัดบังคับ (*)</span>
-                  </label>
-                </div>
-                <button type="submit" class="btn btn-primary">บันทึกกลุ่มใหม่</button>
-              </form>
-            </div>
-          </div>
-
-          <div class="card" style="margin-top:20px;">
-            <h4 style="margin-top:0;color:var(--navy-900);">โครงสร้างมิติและกลุ่มในระบบปัจจุบัน</h4>
-            <div id="adminDimsList"></div>
-          </div>
-        </div>
-
-        <!-- Admin Pane 2: Indicators Review -->
-        <div id="admin-pane-indicators" class="admin-pane">
-          <div class="card">
-            <h4 style="margin-top:0;color:var(--navy-900);">ตรวจประเมิน ปรับคะแนน และให้ข้อเสนอแนะตัวชี้วัด</h4>
-            <div class="table-wrap">
-              <table class="summary-table">
-                <thead>
-                  <tr>
-                    <th>ที่</th>
-                    <th>ชื่อตัวชี้วัด / หน่วยงาน</th>
-                    <th>คะแนนปี 69</th>
-                    <th>สถานะ</th>
-                    <th>การดำเนินการ</th>
-                  </tr>
-                </thead>
-                <tbody id="adminIndicatorsBody"></tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-
-        <!-- Admin Pane 3: Notifications Management -->
-        <div id="admin-pane-notifications" class="admin-pane">
-          <div class="form-grid-2">
-            <div class="card">
-              <h4 style="margin-top:0;color:var(--navy-900);">📣 ส่งประกาศ / แจ้งเตือนเข้าสู่ระบบ</h4>
-              <form id="adminSendNotifForm">
-                <div class="form-field">
-                  <label>หัวข้อแจ้งเตือน</label>
-                  <input type="text" name="title" class="input" placeholder="เช่น แจ้งเตือนกำหนดส่งตัวชี้วัด PMQA ปี 2569" required />
-                </div>
-                <div class="form-grid-2">
-                  <div class="form-field">
-                    <label>ประเภทแจ้งเตือน</label>
-                    <select name="type" class="select">
-                      <option value="info">ข้อมูลทั่วไป (Info)</option>
-                      <option value="warning">แจ้งเตือน / ต้องปรับปรุง (Warning)</option>
-                      <option value="success">อนุมัติ / สำเร็จ (Success)</option>
-                      <option value="danger">เร่งด่วน (Urgent)</option>
-                    </select>
-                  </div>
-                  <div class="form-field">
-                    <label>ผู้รับแจ้งเตือน</label>
-                    <select name="targetRole" class="select">
-                      <option value="all">ผู้ใช้งานทุกคน</option>
-                      <option value="editor">ผู้ประสานงาน (Editor)</option>
-                      <option value="admin">ผู้ดูแลระบบ (Admin)</option>
-                    </select>
-                  </div>
-                </div>
-                <div class="form-field">
-                  <label>รายละเอียดข้อความ</label>
-                  <textarea name="message" class="textarea" rows="3" placeholder="ระบุรายละเอียดแจ้งเตือน..." required></textarea>
-                </div>
-                <button type="submit" class="btn btn-primary">ส่งแจ้งเตือนทันที</button>
-              </form>
-            </div>
-            <div class="card">
-              <h4 style="margin-top:0;color:var(--navy-900);">รายการแจ้งเตือนทั้งหมดในระบบ</h4>
-              <div id="adminNotifList" style="display:flex;flex-direction:column;gap:10px;max-height:420px;overflow-y:auto;"></div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Admin Pane 4: Users Management -->
-        <div id="admin-pane-users" class="admin-pane">
-          <div class="form-grid-2">
-            <div class="card">
-              <h4 style="margin-top:0;color:var(--navy-900);">+ เพิ่มผู้ใช้งานใหม่</h4>
-              <form id="adminAddUserForm">
-                <div class="form-grid-2">
-                  <div class="form-field">
-                    <label>ชื่อผู้ใช้ (Username)</label>
-                    <input type="text" name="username" class="input" required />
-                  </div>
-                  <div class="form-field">
-                    <label>รหัสผ่านเริ่มต้น</label>
-                    <input type="password" name="password" class="input" minlength="4" required />
-                  </div>
-                </div>
-                <div class="form-field">
-                  <label>ชื่อ-นามสกุล</label>
-                  <input type="text" name="fullName" class="input" required />
-                </div>
-                <div class="form-grid-2">
-                  <div class="form-field">
-                    <label>สิทธิ์การใช้งาน (Role)</label>
-                    <select name="role" class="select">
-                      <option value="editor">Editor (ผู้ประสานงาน)</option>
-                      <option value="admin">Admin (ผู้ดูแลระบบ)</option>
-                    </select>
-                  </div>
-                  <div class="form-field">
-                    <label>หน่วยงาน</label>
-                    <select name="agency" id="adminUserAgency" class="select" required></select>
-                  </div>
-                </div>
-                <div class="form-field">
-                  <label>ตำแหน่ง</label>
-                  <input type="text" name="position" class="input" placeholder="ตำแหน่งงาน" />
-                </div>
-                <button type="submit" class="btn btn-primary">สร้างบัญชีผู้ใช้</button>
-              </form>
-            </div>
-
-            <div class="card">
-              <h4 style="margin-top:0;color:var(--navy-900);">รายชื่อผู้ใช้งานทั้งหมด</h4>
-              <div id="adminUsersList" style="display:flex;flex-direction:column;gap:10px;"></div>
-            </div>
-          </div>
-        </div>
-
-        <div id="admin-pane-backups" class="admin-pane">
-          <div class="card">
-            <h4 style="margin-top:0;color:var(--navy-900);">🗄️ สำรองและกู้คืนฐานข้อมูล</h4>
-            <p style="color:var(--text-muted);">
-              ระบบสำรองฐานข้อมูลอัตโนมัติเมื่อมีการบันทึกข้อมูล โดยเว้นระยะอย่างน้อย 10 นาที และเก็บไฟล์ล่าสุดไม่เกิน 48 ชุด
-              คุณสามารถสร้างไฟล์สำรองก่อนเริ่มงานสำคัญ และกู้คืนได้เฉพาะ Admin
-            </p>
-            <div style="display:flex;gap:10px;flex-wrap:wrap;margin:14px 0;">
-              <button id="adminCreateSnapshotBtn" type="button" class="btn btn-primary" onclick="adminCreateSnapshot()">＋ สำรองข้อมูลตอนนี้</button>
-              <button type="button" class="btn btn-outline" onclick="adminReloadSnapshots()">↻ โหลดรายการใหม่</button>
-            </div>
-            <div id="adminBackupsList"></div>
-            <div style="margin-top:14px;padding:12px;border-radius:8px;background:#fff8e7;color:#854d0e;font-size:0.9rem;">
-              ข้อควรระวัง: การกู้คืนจะย้อนข้อมูลทั้งหมดไปตามวันที่ของไฟล์สำรอง รวมถึงผู้ใช้และเอกสารที่สร้างหลังวันนั้น
-              ทุกครั้งระบบจะเก็บฐานข้อมูลก่อนกู้คืนเป็นไฟล์ฉุกเฉินไว้ก่อน
-            </div>
-          </div>
-        </div>
-
-        <!-- Admin Pane 5: Audit Logs -->
-        <div id="admin-pane-logs" class="admin-pane">
-          <div class="card">
-            <h4 style="margin-top:0;color:var(--navy-900);">📜 ประวัติการใช้งานระบบล่าสุด</h4>
-            <div class="table-wrap">
-              <table class="summary-table">
-                <thead>
-                  <tr>
-                    <th>เวลา</th>
-                    <th>ผู้ดำเนินการ</th>
-                    <th>กิจกรรม</th>
-                    <th>รายละเอียด</th>
-                  </tr>
-                </thead>
-                <tbody id="adminLogsBody"></tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-  </main>
-
   <!-- Login Modal -->
-  <div id="loginModal" class="modal-backdrop" role="dialog" aria-modal="true">
+  <div id="loginModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="loginModalTitle">
     <div class="modal-box modal-sm">
       <div class="modal-header">
-        <h3>🔐 เข้าสู่ระบบฐานข้อมูล PMQA หมวด 7</h3>
-        <button type="button" class="modal-close" data-close-modal="loginModal">✕</button>
+        <div>
+          <h3 id="loginModalTitle">เข้าสู่ระบบฐานข้อมูล PMQA7</h3>
+          <div class="review-modal-subtitle">สำนักงานปลัดกระทรวงการคลัง กระทรวงการคลัง</div>
+        </div>
+        <button type="button" class="modal-close" data-close-modal="loginModal" aria-label="ปิดหน้าต่างเข้าสู่ระบบ">✕</button>
       </div>
       <div class="modal-body">
+        <div class="login-brand-strip">
+          <img src="/images/logo.svg" alt="ตราสัญลักษณ์กระทรวงการคลัง" />
+          <div>
+            <strong>PMQA7 — หมวด 7 ผลลัพธ์การดำเนินการ</strong>
+            <span>กรุณายืนยันตัวตนด้วยบัญชีที่ได้รับมอบหมาย</span>
+          </div>
+        </div>
+
         <form id="loginForm">
           <div class="form-field">
             <label for="loginUsername">ชื่อผู้ใช้ (Username)</label>
-            <input type="text" id="loginUsername" class="input" placeholder="เช่น admin" required />
+            <input type="text" id="loginUsername" class="input" placeholder="เช่น admin" autocomplete="username" required />
           </div>
           <div class="form-field">
             <label for="loginPassword">รหัสผ่าน (Password)</label>
-            <input type="password" id="loginPassword" class="input" placeholder="กรอกรหัสผ่าน" required />
+            <input type="password" id="loginPassword" class="input" placeholder="กรอกรหัสผ่าน" autocomplete="current-password" required />
           </div>
-          <div id="loginErrorMsg" style="color:var(--rose-700);font-size:0.9rem;margin-bottom:10px;display:none;"></div>
-          <button type="submit" class="btn btn-primary" style="width:100%;">เข้าสู่ระบบ</button>
+          <div id="loginErrorMsg" class="form-error" role="alert" style="display:none;"></div>
+          <div class="modal-actions modal-actions-stretch">
+            <button type="button" class="btn btn-outline" data-close-modal="loginModal">ยกเลิก</button>
+            <button type="submit" class="btn btn-primary" id="loginSubmitBtn">เข้าสู่ระบบ</button>
+          </div>
         </form>
 
         <div class="demo-accounts">
-          <div style="font-weight:700;color:var(--navy-900);margin-bottom:8px;font-size:0.92rem;">
+          <div style="font-weight:700;color:var(--ef-navy);margin-bottom:8px;font-size:0.84rem;">
             บัญชีทดสอบด่วน (คลิกเพื่อกรอกอัตโนมัติ)
           </div>
-          <div style="display:flex;flex-direction:column;gap:8px;">
+          <div style="display:flex;flex-direction:column;gap:7px;">
             <button type="button" class="btn btn-sm btn-outline quick-login-btn" data-u="admin" data-p="Pmqa7admin26!">
-              🛡️ Admin: admin / Pmqa7admin26!
+              Admin: admin / Pmqa7admin26!
             </button>
             <button type="button" class="btn btn-sm btn-outline quick-login-btn" data-u="editor" data-p="Editor@PMQA2569">
-              ✏️ Editor: editor / Editor@PMQA2569
+              Editor: editor / Editor@PMQA2569
             </button>
           </div>
-          <p class="form-hint" style="margin:10px 0 0;">
+          <p class="form-hint" style="margin:8px 0 0;">
             บัญชีและรหัสผ่านนี้เปิดให้ผู้เข้าชมใช้ร่วมกันเพื่อทดลองระบบ Staging เท่านั้น ห้ามใช้กับข้อมูลหรือเอกสารจริง
           </p>
         </div>
@@ -891,25 +1100,25 @@
   </div>
 
   <!-- Indicator Detail Modal -->
-  <div id="indicatorModal" class="modal-backdrop" role="dialog" aria-modal="true">
+  <div id="indicatorModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="indModalTitle">
     <div class="modal-box">
       <div class="modal-header">
         <h3 id="indModalTitle">รายละเอียดตัวชี้วัด</h3>
-        <button type="button" class="modal-close" data-close-modal="indicatorModal">✕</button>
+        <button type="button" class="modal-close" data-close-modal="indicatorModal" aria-label="ปิดหน้าต่างรายละเอียด">✕</button>
       </div>
       <div class="modal-body" id="indModalBody"></div>
     </div>
   </div>
 
-  <!-- Admin Edit Indicator Modal -->
+  <!-- Admin Review Indicator Modal -->
   <div id="adminReviewModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="adminReviewTitle">
     <div class="modal-box review-modal">
       <div class="modal-header">
         <div>
-          <h3 id="adminReviewTitle">📝 ตรวจประเมินตัวชี้วัด</h3>
+          <h3 id="adminReviewTitle">ตรวจประเมินตัวชี้วัด</h3>
           <div class="review-modal-subtitle">ตรวจสอบคะแนน กำหนดสถานะ และส่งต่องานให้ผู้รับผิดชอบ</div>
         </div>
-        <button type="button" class="modal-close" data-close-modal="adminReviewModal" aria-label="ปิดหน้าต่าง">✕</button>
+        <button type="button" class="modal-close" data-close-modal="adminReviewModal" aria-label="ปิดหน้าต่างตรวจประเมิน">✕</button>
       </div>
       <div class="modal-body review-modal-body">
         <form id="adminReviewForm">
@@ -963,20 +1172,24 @@
 
           <div class="review-submit-area">
             <div class="form-hint">โปรดตรวจสอบคะแนนและสถานะอีกครั้งก่อนบันทึก ระบบจะส่งการแจ้งเตือนตามขั้นตอนที่เลือก</div>
-            <button type="submit" class="btn btn-primary" style="width:100%;">บันทึกผลประเมินและแจ้งเตือน</button>
+            <div class="modal-actions modal-actions-stretch">
+              <button type="button" class="btn btn-outline" data-close-modal="adminReviewModal">ยกเลิก</button>
+              <button type="submit" class="btn btn-primary" id="adminReviewSubmitBtn">บันทึกผลประเมินและแจ้งเตือน</button>
+            </div>
           </div>
         </form>
       </div>
     </div>
   </div>
 
-  <!-- Toast Container -->
-  <div id="toastContainer" class="toast-container"></div>
+  <!-- Global Chart Tooltip & Toast Container -->
+  <div id="efChartTooltip" class="ef-chart-tooltip" role="tooltip" aria-hidden="true"></div>
+  <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
 
-  <script src="/js/app.js?v=20261218-public-home-1"></script>
+  <script src="/js/app.js?v=20261220-executive-finance-polish-1"></script>
   <script src="/js/xlsx-export.js?v=20261217-xlsx-download-1"></script>
-  <script src="/js/risk-ai.js?v=20261218-phase1-concurrency-1"></script>
-  <script src="/js/markdown-editor.js?v=20261218-phase1-concurrency-1"></script>
-  <script src="/js/admin.js?v=20261218-phase3-backup-1"></script>
+  <script src="/js/risk-ai.js?v=20261219-executive-finance-1"></script>
+  <script src="/js/markdown-editor.js?v=20261219-executive-finance-1"></script>
+  <script src="/js/admin.js?v=20261219-executive-finance-1"></script>
 </body>
 </html>

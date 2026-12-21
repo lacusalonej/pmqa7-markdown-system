@@ -14,13 +14,13 @@ async function renderAdminView() {
   if (!user) {
     workspace.style.display = 'none';
     gate.innerHTML = `
-      <div class="card" style="max-width:560px;margin:40px auto;text-align:center;padding:36px;">
-        <div style="font-size:2.4rem;margin-bottom:10px;">🔐</div>
-        <h3 style="margin:0 0 10px;color:var(--navy-900);">กรุณาเข้าสู่ระบบเพื่อใช้งาน Admin หลังบ้าน</h3>
-        <p style="color:var(--text-muted);margin-bottom:20px;">
-          ระบบหลังบ้านสงวนสิทธิ์สำหรับผู้ดูแลระบบ (Admin) ในการจัดการหัวข้อมิติ กลุ่ม ตรวจประเมินตัวชี้วัด จัดการผู้ใช้ และส่งแจ้งเตือน
-        </p>
-        <button type="button" class="btn btn-primary" onclick="openModal('loginModal')">เข้าสู่ระบบ Admin</button>
+      <div class="card" style="max-width:560px;margin:40px auto;">
+        <div class="empty-state" style="border:none;background:transparent;padding:20px;">
+          <div class="empty-state-icon">${window.PMQA.icons.lock}</div>
+          <h4 style="font-size:1.1rem;margin-bottom:6px;">กรุณาเข้าสู่ระบบเพื่อใช้งาน Admin หลังบ้าน</h4>
+          <p>ระบบหลังบ้านสงวนสิทธิ์สำหรับผู้ดูแลระบบ (Admin) ในการจัดการหัวข้อมิติ กลุ่ม ตรวจประเมินตัวชี้วัด จัดการผู้ใช้ และส่งแจ้งเตือน</p>
+          <button type="button" class="btn btn-primary" onclick="openModal('loginModal')">เข้าสู่ระบบ Admin</button>
+        </div>
       </div>
     `;
     return;
@@ -29,16 +29,13 @@ async function renderAdminView() {
   if (user.role !== 'admin') {
     workspace.style.display = 'none';
     gate.innerHTML = `
-      <div class="card" style="max-width:560px;margin:40px auto;text-align:center;padding:36px;">
-        <div style="font-size:2.4rem;margin-bottom:10px;">⛔</div>
-        <h3 style="margin:0 0 10px;color:var(--rose-700);">สิทธิ์การใช้งานไม่เพียงพอ</h3>
-        <p style="color:var(--text-muted);margin-bottom:12px;">
-          ท่านเข้าสู่ระบบด้วยบัญชี <strong>${window.PMQA.escapeHtml(user.fullName)}</strong> (สิทธิ์: ${window.PMQA.escapeHtml(user.role)})
-        </p>
-        <p style="color:var(--text-muted);margin-bottom:20px;">
-          กรุณาเข้าสู่ระบบด้วยบัญชี <strong>บัญชีผู้ดูแลระบบที่ได้รับมอบหมาย</strong> เพื่อจัดการระบบหลังบ้าน
-        </p>
-        <button type="button" class="btn btn-outline" onclick="openModal('loginModal')">สลับบัญชีผู้ใช้</button>
+      <div class="card" style="max-width:560px;margin:40px auto;">
+        <div class="empty-state" style="border:none;background:transparent;padding:20px;">
+          <div class="empty-state-icon" style="color:var(--ef-danger);border-color:var(--ef-danger-border);background:var(--ef-danger-bg);">${window.PMQA.icons.shield}</div>
+          <h4 style="font-size:1.1rem;color:var(--ef-danger);margin-bottom:6px;">สิทธิ์การใช้งานไม่เพียงพอ</h4>
+          <p>ท่านเข้าสู่ระบบด้วยบัญชี <strong>${window.PMQA.escapeHtml(user.fullName)}</strong> (สิทธิ์: ${window.PMQA.escapeHtml(user.role)})<br>กรุณาเข้าสู่ระบบด้วยบัญชีผู้ดูแลระบบที่ได้รับมอบหมาย</p>
+          <button type="button" class="btn btn-outline" onclick="openModal('loginModal')">สลับบัญชีผู้ใช้</button>
+        </div>
       </div>
     `;
     return;
@@ -89,12 +86,12 @@ function renderAdminWorkflowDashboard() {
   };
   document.getElementById('adminWorkflowSummary').innerHTML = `
     <div class="kpi-card"><div class="kpi-val">${counts.pending_review}</div><div class="kpi-lbl">รอ Admin ตรวจสอบ</div></div>
-    <div class="kpi-card"><div class="kpi-val" style="color:var(--rose-700);">${counts.needs_revision}</div><div class="kpi-lbl">รอ Editor ปรับปรุง</div></div>
+    <div class="kpi-card"><div class="kpi-val" style="color:var(--ef-danger);">${counts.needs_revision}</div><div class="kpi-lbl">รอ Editor ปรับปรุง</div></div>
     <div class="kpi-card"><div class="kpi-val">${counts.approved}</div><div class="kpi-lbl">อนุมัติแล้ว</div></div>
   `;
   document.getElementById('adminWorkflowBody').innerHTML = indicators.map((ind) => {
     const assignee = usersById.get(ind.assignedToUserId);
-    return `<tr>
+    return `<tr class="data-row">
       <td><strong>${esc(ind.number)}.</strong> ${esc(ind.name)}</td>
       <td>${esc(getProcessLabel(ind.status))}</td>
       <td>${esc(assignee ? `${assignee.fullName} (${assignee.role === 'admin' ? 'Admin' : 'Editor'})` : ind.status === 'approved' ? '—' : 'ยังไม่มอบหมาย')}</td>
@@ -124,7 +121,7 @@ function renderAdminKpis() {
       <div class="kpi-lbl">คะแนนเฉลี่ย PMQA ปี 69</div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-val" style="color:var(--rose-700);">${needsRev}</div>
+      <div class="kpi-val" style="color:var(--ef-danger);">${needsRev}</div>
       <div class="kpi-lbl">ตัวชี้วัดที่ต้องปรับปรุง / 0 คะแนน</div>
     </div>
     <div class="kpi-card">
@@ -148,26 +145,26 @@ function renderAdminDimsPane() {
   document.getElementById('adminDimsList').innerHTML = dimensions.map((d) => {
     const dGroups = groups.filter((g) => g.dimensionId === d.id);
     return `
-      <div style="border:1px solid var(--border-color);border-radius:12px;padding:16px;margin-bottom:14px;background:#fafcff;">
+      <div class="admin-dim-item">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
           <div>
             <span class="badge badge-navy">มิติ ${esc(d.code)}</span>
-            <strong style="margin-left:8px;color:var(--navy-900);">${esc(d.title)}</strong>
+            <strong style="margin-left:8px;color:var(--ef-navy);">${esc(d.title)}</strong>
           </div>
           <button type="button" class="btn btn-sm btn-danger" onclick="adminDeleteDimension('${esc(d.id)}')">ลบมิติ</button>
         </div>
-        <div style="font-size:0.88rem;color:var(--text-muted);margin:6px 0 10px;">เกณฑ์: ${esc(d.criteria)}</div>
+        <div style="font-size:0.88rem;color:var(--ef-text-secondary);margin:6px 0 10px;">เกณฑ์: ${esc(d.criteria)}</div>
         <div style="display:flex;flex-direction:column;gap:6px;">
           ${dGroups.map((g) => `
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;background:#ffffff;border:1px solid #e2e8f0;padding:8px 12px;border-radius:8px;">
+            <div class="admin-group-item">
               <div>
                 <strong>${esc(g.code)} ${esc(g.name)}</strong>
-                ${g.isMandatory ? '<span class="badge badge-amber" style="margin-left:6px;">* กลุ่มบังคับ</span>' : ''}
-                <span style="font-size:0.84rem;color:var(--text-muted);margin-left:8px;">(${esc(g.rule)})</span>
+                ${g.isMandatory ? '<span class="badge badge-gold" style="margin-left:6px;">* กลุ่มบังคับ</span>' : ''}
+                <span style="font-size:0.84rem;color:var(--ef-text-secondary);margin-left:8px;">(${esc(g.rule)})</span>
               </div>
               <button type="button" class="btn btn-sm btn-danger" onclick="adminDeleteGroup('${esc(g.id)}')">ลบกลุ่ม</button>
             </div>
-          `).join('') || '<div style="font-size:0.88rem;color:var(--text-muted);">ยังไม่มีกลุ่มในมิตินี้</div>'}
+          `).join('') || '<div style="font-size:0.88rem;color:var(--ef-text-secondary);">ยังไม่มีกลุ่มในมิตินี้</div>'}
         </div>
       </div>
     `;
@@ -180,16 +177,16 @@ function renderAdminIndicatorsPane() {
   document.getElementById('adminIndicatorsBody').innerHTML = indicators.map((ind) => {
     const tier = window.PMQA.getScoreTier(ind.score69);
     return `
-      <tr>
+      <tr class="data-row">
         <td><strong>${esc(ind.number)}</strong></td>
         <td>
-          <div style="font-weight:700;color:var(--navy-900);">${esc(ind.name)}</div>
-          <div style="font-size:0.85rem;color:var(--text-muted);">หน่วยงาน: ${esc(ind.agencyCode)}</div>
+          <div style="font-weight:700;color:var(--ef-navy);">${esc(ind.name)}</div>
+          <div style="font-size:0.85rem;color:var(--ef-text-secondary);">หน่วยงาน: ${esc(ind.agencyCode)}</div>
         </td>
         <td><span class="badge ${tier.cls}">${tier.label}</span></td>
         <td>${window.PMQA.getStatusBadge(ind.status)}</td>
         <td>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <div class="table-action-row">
             <button type="button" class="btn btn-sm btn-primary" onclick="openAdminReviewModal('${esc(ind.id)}')">ประเมิน/ให้คะแนน</button>
             <button type="button" class="btn btn-sm btn-outline" onclick="loadIndicatorToMarkdown('${esc(ind.id)}')">แก้ Markdown</button>
             <button type="button" class="btn btn-sm btn-danger" onclick="adminDeleteIndicator('${esc(ind.id)}')">ลบ</button>
@@ -227,13 +224,13 @@ function renderAdminUsersPane() {
     (window.PMQA.data.agencyOptions || []).map((agency) => `<option value="${esc(agency)}">${esc(agency)}</option>`).join('');
   if ((window.PMQA.data.agencyOptions || []).includes(currentAgency)) agencySelect.value = currentAgency;
   document.getElementById('adminUsersList').innerHTML = adminState.users.map((u) => `
-    <div style="border:1px solid var(--border-color);border-radius:10px;padding:14px;background:#fafcff;">
+    <div class="admin-user-item">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
         <div>
-          <strong style="color:var(--navy-900);">${esc(u.fullName)}</strong>
+          <strong style="color:var(--ef-navy);">${esc(u.fullName)}</strong>
           <span class="badge badge-navy" style="margin-left:6px;">${esc(u.role)}</span>
           ${u.active ? '<span class="badge badge-emerald" style="margin-left:4px;">ใช้งานอยู่</span>' : '<span class="badge badge-rose" style="margin-left:4px;">ระงับ</span>'}
-          <div style="font-size:0.86rem;color:var(--text-muted);margin-top:4px;">
+          <div style="font-size:0.86rem;color:var(--ef-text-secondary);margin-top:4px;">
             Username: <code>${esc(u.username)}</code> • ${esc(u.agency)} • ${esc(u.position)}
           </div>
         </div>
@@ -253,11 +250,11 @@ function renderAdminUsersPane() {
 function renderAdminLogsPane() {
   const esc = window.PMQA.escapeHtml;
   document.getElementById('adminLogsBody').innerHTML = adminState.logs.map((l) => `
-    <tr>
+    <tr class="data-row">
       <td style="white-space:nowrap;">${window.PMQA.formatDate(l.createdAt)}</td>
       <td><strong>${esc(l.actorName || l.actor)}</strong><br><code>${esc(l.actor)}</code></td>
       <td><span class="badge badge-navy">${esc(l.action)}</span></td>
-      <td>${esc(l.detail)}${l.changes && Object.keys(l.changes).length ? `<details style="margin-top:6px;"><summary style="cursor:pointer;color:var(--navy-800);">ดูค่าเดิมและค่าที่แก้ไข</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere;max-width:620px;">${esc(JSON.stringify(l.changes, null, 2))}</pre></details>` : ''}</td>
+      <td>${esc(l.detail)}${l.changes && Object.keys(l.changes).length ? `<details style="margin-top:6px;"><summary style="cursor:pointer;color:var(--ef-royal);">ดูค่าเดิมและค่าที่แก้ไข</summary><pre class="log-json">${esc(JSON.stringify(l.changes, null, 2))}</pre></details>` : ''}</td>
     </tr>
   `).join('');
 }
@@ -450,6 +447,9 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('adminReviewForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const id = document.getElementById('revIndId').value;
+    const submitBtn = document.getElementById('adminReviewSubmitBtn');
+    const origText = submitBtn ? submitBtn.textContent : '';
+    if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'กำลังบันทึก...'; }
     try {
       await window.PMQA.api(`/api/indicators/${encodeURIComponent(id)}`, {
         method: 'PUT',
@@ -467,6 +467,8 @@ document.addEventListener('DOMContentLoaded', () => {
       await refreshBootstrap();
     } catch (err) {
       showToast(err.message, 'error');
+    } finally {
+      if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = origText; }
     }
   });
 
@@ -524,7 +526,7 @@ function renderAdminBackupsPane() {
   const esc = window.PMQA.escapeHtml;
   const rows = adminState.snapshots || [];
   if (!rows.length) {
-    container.innerHTML = '<div style="padding:24px;text-align:center;color:var(--text-muted);">ยังไม่มีไฟล์สำรองในระบบ</div>';
+    container.innerHTML = '<div style="padding:24px;text-align:center;color:var(--ef-text-secondary);">ยังไม่มีไฟล์สำรองในระบบ</div>';
     return;
   }
   container.innerHTML = rows.map(function(item) {
@@ -537,10 +539,10 @@ function renderAdminBackupsPane() {
       ? '<span class="badge badge-emerald">ไฟล์ตรวจสอบผ่าน</span>'
       : '<span class="badge badge-rose">ไฟล์ใช้กู้คืนไม่ได้</span>';
     const disabled = item.valid ? '' : 'disabled';
-    return '<div style="border:1px solid var(--border-color);border-radius:10px;padding:14px;margin-bottom:10px;">' +
+    return '<div class="admin-backup-item">' +
       '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">' +
       '<div style="min-width:0;"><strong style="overflow-wrap:anywhere;">' + esc(item.id) + '</strong>' +
-      '<div style="font-size:0.86rem;color:var(--text-muted);margin-top:4px;">' + esc(dateText) + ' • ' + sizeText + countText + '</div></div>' +
+      '<div style="font-size:0.86rem;color:var(--ef-text-secondary);margin-top:4px;">' + esc(dateText) + ' • ' + sizeText + countText + '</div></div>' +
       '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' + status +
       '<button type="button" class="btn btn-sm btn-danger" ' + disabled +
       ' onclick="adminRestoreSnapshot(' + JSON.stringify(item.id) + ')">กู้คืนไฟล์นี้</button></div></div></div>';

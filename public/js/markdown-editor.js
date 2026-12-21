@@ -116,7 +116,7 @@ function renderMarkdownToHtml(md) {
   }
 
   closeBlocks();
-  return html || '<p style="color:var(--text-muted);">เริ่มกรอกฟอร์มด้านซ้ายหรือเขียน Markdown เพื่อดูตัวอย่างที่นี่...</p>';
+  return html || '<p style="color:var(--ef-text-muted);">เริ่มกรอกฟอร์มด้านซ้ายหรือเขียน Markdown เพื่อดูตัวอย่างที่นี่...</p>';
 }
 
 function generateMarkdownFromForm() {
@@ -263,7 +263,7 @@ function updateChallengeTargetFromPerformance() {
   if (!v67Raw || !v68Raw) {
     clearAutoTarget();
     hint.textContent = 'เกณฑ์ปี 2566–2568 ใช้ผลการดำเนินงานของปีเดียวกัน • กรุณากรอกผลปี 2567 และ 2568 ให้ครบเพื่อคำนวณค่าเป้าหมายปี 2569';
-    hint.style.color = 'var(--text-muted)';
+    hint.style.color = 'var(--ef-text-muted)';
     return false;
   }
 
@@ -277,7 +277,7 @@ function updateChallengeTargetFromPerformance() {
   if (!Number.isFinite(v67) || !Number.isFinite(v68)) {
     clearAutoTarget();
     hint.textContent = 'กรุณากรอกผลการดำเนินงานปี 2567 และ 2568 เป็นตัวเลขที่ถูกต้อง';
-    hint.style.color = 'var(--rose-700)';
+    hint.style.color = 'var(--ef-danger)';
     return false;
   }
 
@@ -287,7 +287,7 @@ function updateChallengeTargetFromPerformance() {
   mdState.autoCalculatedTarget2569 = true;
 
   hint.textContent = `เกณฑ์ปี 2566–2568 ดึงจากผลการดำเนินงานปีเดียวกัน • เกณฑ์เป้าหมายปี 2569 = ค่าเฉลี่ยย้อนหลัง 2 ปี (2567 + 2568) / 2 = ${averageText} • ยังไม่ใช้ผลปี 2569`;
-  hint.style.color = 'var(--emerald-700)';
+  hint.style.color = 'var(--ef-success)';
   return true;
 }
 
@@ -497,18 +497,18 @@ function renderSavedMdDocs() {
   const esc = window.PMQA.escapeHtml;
   const list = document.getElementById('savedMdDocsList');
   if (!docs.length) {
-    list.innerHTML = '<div style="color:var(--text-muted);font-size:0.9rem;">ยังไม่มีเอกสารที่บันทึกไว้</div>';
+    list.innerHTML = '<div style="color:var(--ef-text-muted);font-size:0.9rem;">ยังไม่มีเอกสารที่บันทึกไว้</div>';
     return;
   }
   list.innerHTML = docs.map((d) => `
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--border-color);border-radius:10px;background:#f8fafc;">
-      <div>
-        <div style="font-weight:700;font-size:0.92rem;color:var(--navy-900);">${esc(d.title)}</div>
-        <div style="font-size:0.8rem;color:var(--text-muted);">
+    <div class="saved-doc-item">
+      <div style="min-width:0;">
+        <div class="saved-doc-item-title">${esc(d.title)}</div>
+        <div class="saved-doc-item-meta">
           ${d.dimensionCode ? `มิติ ${esc(d.dimensionCode)}` : ''} ${d.groupName ? `• ${esc(d.groupName)}` : ''} • โดย ${esc(d.author)}
         </div>
       </div>
-      <div style="display:flex;gap:6px;">
+      <div style="display:flex;gap:6px;flex:0 0 auto;">
         <button type="button" class="btn btn-sm btn-outline" onclick="loadSavedDoc('${esc(d.id)}')">เปิด</button>
         <button type="button" class="btn btn-sm btn-danger" onclick="deleteSavedDoc('${esc(d.id)}')">ลบ</button>
       </div>
@@ -611,13 +611,13 @@ function mdRenderFormAnalysisSources(sources) {
     const detail = isForm
       ? 'ส่วนข้อมูลที่ ' + Number(source.rowStart || index + 1)
       : 'ชีต/ส่วน ' + (source.sheetName || '-') + ' • แถว/ส่วน ' + (source.rowStart || '-');
-    return '<div style="padding:9px 11px;border:1px solid var(--border-color);border-radius:8px;background:#fff;">' +
+    return '<div style="padding:10px 12px;border:1px solid var(--ef-border);border-radius:9px;background:var(--ef-surface-subtle);">' +
       '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">' +
       '<strong>[' + (index + 1) + '] ' + esc(source.sourceFile || label) + '</strong>' +
       '<span class="badge ' + (isForm ? 'badge-blue' : 'badge-gray') + '">' + label + '</span></div>' +
       '<div class="form-hint" style="margin-top:4px;">' + esc(detail) + '</div></div>';
   });
-  target.innerHTML = '<h5 style="margin:0 0 8px;color:var(--navy-900);">แหล่งข้อมูลที่ AI ใช้ประกอบการวิเคราะห์</h5>' +
+  target.innerHTML = '<h5 style="margin:0 0 8px;color:var(--ef-navy);font-size:0.86rem;">แหล่งข้อมูลที่ AI ใช้ประกอบการวิเคราะห์</h5>' +
     '<div style="display:flex;flex-direction:column;gap:8px;">' + items.join('') + '</div>';
 }
 
@@ -651,7 +651,7 @@ async function mdAnalyzeCurrentForm() {
   const meta = document.getElementById('mdFormAnalysisMeta');
   if (button) {
     button.disabled = true;
-    button.textContent = '⏳ AI กำลังวิเคราะห์...';
+    button.textContent = 'AI กำลังวิเคราะห์...';
   }
   if (leftStatus) leftStatus.textContent = 'กำลังส่งข้อมูลจากฟอร์มไปวิเคราะห์ด้วย AI...';
   if (card) card.style.display = 'block';
@@ -696,7 +696,7 @@ async function mdAnalyzeCurrentForm() {
     mdFormAnalysisBusy = false;
     if (button) {
       button.disabled = false;
-      button.textContent = '🧠 ให้ AI วิเคราะห์ผลจากฟอร์มนี้';
+      button.textContent = 'ให้ AI วิเคราะห์ผลจากฟอร์มนี้';
     }
   }
 }
