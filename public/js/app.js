@@ -841,7 +841,22 @@ function renderScoreDonutChart(m) {
     `;
   }).join('');
 
-  const legend = segments.map((s) => {
+  const criteriaHtml = `
+    <section class="donut-criteria-card" aria-labelledby="donutScoreCriteriaTitle">
+      <h5 class="donut-criteria-title" id="donutScoreCriteriaTitle">เงื่อนไขการพิจารณาการให้คะแนน</h5>
+      <ol class="donut-criteria-list">
+        <li>ตัวชี้วัดไม่เหมาะสม/ไม่สะท้อนผลลัพธ์ หรือ ไม่สอดคล้องกับกลุ่มตัววัด เท่ากับ 0 คะแนน</li>
+        <li>ตัวชี้วัดเหมาะสมแต่ค่าเป้าหมายไม่ท้าทาย เท่ากับ 100 คะแนน</li>
+        <li>ตัวชี้วัดเหมาะสม ค่าเป้าหมายท้าทาย ผลการดำเนินงานไม่บรรลุเป้าหมาย เท่ากับ 200 คะแนน</li>
+        <li>ตัวชี้วัดเหมาะสม ค่าเป้าหมายท้าทาย ผลการดำเนินงานน้อยกว่าร้อยละ 5 ของค่าเป้าหมาย เท่ากับ 300 คะแนน เป็นระดับพื้นฐาน (Basic)</li>
+        <li>ตัวชี้วัดเหมาะสม ค่าเป้าหมายท้าทาย ผลการดำเนินงานมากกว่าหรือเท่ากับ ร้อยละ 5 ถึง ร้อยละ 10 ของค่าเป้าหมาย เท่ากับ 400 เป็นระดับก้าวหน้า (Advance)</li>
+        <li>ตัวชี้วัดเหมาะสม ค่าเป้าหมายท้าทาย ผลการดำเนินงานเกินกว่าร้อยละ 10 ของค่าเป้าหมาย เท่ากับ 500 คะแนน เป็นระดับเกิดผล (Significance)</li>
+      </ol>
+    </section>
+  `;
+
+  const legend = segments.map((s, index) => {
+    if (index === 0) return criteriaHtml;
     const pct = m.totalInd ? ((s.value / m.totalInd) * 100).toFixed(1) : '0.0';
     return `
       <div class="donut-legend-row">

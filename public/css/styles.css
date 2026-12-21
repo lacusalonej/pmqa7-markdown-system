@@ -1711,6 +1711,37 @@ code {
   gap: 9px;
 }
 
+.donut-criteria-card {
+  align-self: stretch;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--ef-border);
+  border-radius: 10px;
+  background: var(--ef-surface-subtle);
+  color: var(--ef-text);
+}
+
+.donut-criteria-title {
+  display: block;
+  margin: 0 0 10px;
+  color: var(--ef-navy);
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.donut-criteria-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-left: 21px;
+  font-size: 0.78rem;
+  line-height: 1.55;
+}
+
+.donut-criteria-list li {
+  padding-left: 2px;
+}
+
 .donut-legend-row {
   display: flex;
   align-items: center;
