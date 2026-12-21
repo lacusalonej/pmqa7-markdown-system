@@ -17,6 +17,12 @@ services:
       - key: PMQA_SECRET
         generateValue: true
       - key: PMQA_ADMIN_PASSWORD
-        sync: false
+        fromService:
+          name: pmqa7-system-jbvu
+          type: web
+          envVarKey: PMQA_ADMIN_PASSWORD
       - key: PMQA_EDITOR_PASSWORD
-        sync: false
+        fromService:
+          name: pmqa7-system-jbvu
+          type: web
+          envVarKey: PMQA_EDITOR_PASSWORD
