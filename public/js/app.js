@@ -104,7 +104,7 @@ window.PMQA = {
 
 const VIEW_META = {
   home: { breadcrumb: 'ภาพรวมผู้บริหาร', title: 'ภาพรวมผลการดำเนินงาน PMQA หมวด 7' },
-  examples: { breadcrumb: 'ฐานข้อมูลตัวชี้วัด', title: 'ฐานข้อมูลและรายงานสรุปตัวชี้วัด' },
+  examples: { breadcrumb: 'คำอธิบายตัวชี้วัด', title: 'คำอธิบายตัวชี้วัดและรายงานสรุป' },
   markdown: { breadcrumb: 'ฟอร์ม Markdown & AI', title: 'แบบฟอร์ม Markdown และวิเคราะห์ความเสี่ยง AI' },
   admin: { breadcrumb: 'ระบบ Admin หลังบ้าน', title: 'บริหารจัดการระบบ PMQA7' }
 };
