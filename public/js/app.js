@@ -855,19 +855,22 @@ function renderScoreDonutChart(m) {
     </section>
   `;
 
-  const legend = segments.map((s, index) => {
-    if (index === 0) return criteriaHtml;
-    const pct = m.totalInd ? ((s.value / m.totalInd) * 100).toFixed(1) : '0.0';
-    return `
-      <div class="donut-legend-row">
-        <span class="donut-legend-left">
-          <span class="legend-dot" style="background:${s.color};"></span>
-          <span>${esc(s.label)}</span>
-        </span>
-        <span class="donut-legend-val">${s.value}<small>(${pct}%)</small></span>
-      </div>
-    `;
-  }).join('');
+  const unscoredSegment = segments.length > 5 ? segments[5] : null;
+  const unscoredLegend = unscoredSegment
+    ? (() => {
+        const pct = m.totalInd ? ((unscoredSegment.value / m.totalInd) * 100).toFixed(1) : '0.0';
+        return `
+          <div class="donut-legend-row">
+            <span class="donut-legend-left">
+              <span class="legend-dot" style="background:${unscoredSegment.color};"></span>
+              <span>${esc(unscoredSegment.label)}</span>
+            </span>
+            <span class="donut-legend-val">${unscoredSegment.value}<small>(${pct}%)</small></span>
+          </div>
+        `;
+      })()
+    : '';
+  const legend = criteriaHtml + unscoredLegend;
 
   el.innerHTML = `
     <div class="donut-layout">
