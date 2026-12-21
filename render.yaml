@@ -1,9 +1,11 @@
 services:
   - type: web
-    name: pmqa7-system
+    name: pmqa7-executive-finance
     runtime: docker
     plan: free
     region: singapore
+    branch: executive-finance-staging
+    autoDeployTrigger: off
     dockerfilePath: ./Dockerfile
     dockerContext: .
     healthCheckPath: /health
@@ -17,8 +19,4 @@ services:
       - key: PMQA_ADMIN_PASSWORD
         sync: false
       - key: PMQA_EDITOR_PASSWORD
-        sync: false
-      - key: PMQA_RISK_AI_REMOTE_URL
-        sync: false
-      - key: PMQA_RISK_AI_REMOTE_TOKEN
         sync: false
