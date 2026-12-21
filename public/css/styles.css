@@ -2711,38 +2711,6 @@ code {
   font-size: 0.88rem;
 }
 
-.bookmark-indicator-items {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
-  gap: 7px;
-}
-
-.bookmark-indicator-chip {
-  display: flex;
-  align-items: flex-start;
-  gap: 9px;
-  width: 100%;
-  min-width: 0;
-  min-height: 42px;
-  padding: 8px 10px;
-  border: 1px solid var(--ef-border);
-  border-radius: 8px;
-  background: var(--ef-surface);
-  color: var(--ef-text);
-  text-align: left;
-  font-size: 0.82rem;
-  line-height: 1.4;
-  cursor: pointer;
-  transition: background 0.14s, color 0.14s, border-color 0.14s;
-}
-
-.bookmark-indicator-chip:hover,
-.bookmark-indicator-chip:focus-visible {
-  background: var(--ef-navy);
-  color: #FFFFFF;
-  border-color: var(--ef-navy);
-  outline: none;
-}
 
 .bookmark-indicator-number {
   display: inline-flex;
@@ -2758,17 +2726,6 @@ code {
   font-size: 0.75rem;
 }
 
-.bookmark-indicator-chip:hover .bookmark-indicator-number,
-.bookmark-indicator-chip:focus-visible .bookmark-indicator-number {
-  background: rgba(201, 164, 92, 0.28);
-  color: var(--ef-gold-light);
-}
-
-.bookmark-indicator-name {
-  min-width: 0;
-  overflow-wrap: anywhere;
-  font-weight: 600;
-}
 
 /* Guidance copied from the PMQA 4.0 KPI guide, grouped under each Bookmark dimension. */
 .bookmark-group-guidance-list {
@@ -4180,7 +4137,6 @@ code {
   .btn,
   .sidebar-nav .nav-tab,
   .sub-tab-btn,
-  .bookmark-indicator-chip,
   .font-btn,
   .notif-bell-btn,
   .icon-action-btn,

@@ -1512,13 +1512,6 @@ function jumpToBookmarkIndicator(dimId, indId) {
   setTimeout(() => scrollToBookmarkId(`bm-ind-${indId}`), 40);
 }
 
-function jumpToBookmarkGroup(dimId, groupId) {
-  if (window.PMQA.bookmarkDimFilter !== 'all' && window.PMQA.bookmarkDimFilter !== dimId) {
-    window.PMQA.bookmarkDimFilter = dimId;
-    renderBookmarkTablesSection();
-  }
-  setTimeout(() => scrollToBookmarkId(`bm-group-${groupId}`), 40);
-}
 
 function setBookmarkDimFilter(dimId) {
   window.PMQA.bookmarkDimFilter = dimId;
@@ -1710,7 +1703,7 @@ function renderBookmarkTablesSection() {
     <div class="bookmark-nav-card">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
         <strong style="color:var(--ef-navy);font-size:0.96rem;">สารบัญ Bookmark มิติ 7.1 – 7.6 และกลุ่มตัวชี้วัด</strong>
-        <span class="badge badge-navy-soft">${groups.length} กลุ่ม • คลิกเพื่อข้ามไปยังกลุ่มในตาราง</span>
+        <span class="badge badge-navy-soft">${groups.length} กลุ่ม</span>
       </div>
       <div class="bookmark-dim-pills">
         <button type="button" class="btn btn-sm ${activeDim === 'all' ? 'btn-primary' : 'btn-outline'}" onclick="setBookmarkDimFilter('all')">
@@ -1726,12 +1719,6 @@ function renderBookmarkTablesSection() {
       <div class="bookmark-indicator-groups">
         ${visibleDims.map((dim) => {
           const dimGroups = groups.filter((grp) => grp.dimensionId === dim.id);
-          const groupLinks = dimGroups.map((grp) => `
-            <button type="button" class="bookmark-indicator-chip" title="${esc(grp.code)} ${esc(grp.name)}" onclick="jumpToBookmarkGroup('${esc(dim.id)}', '${esc(grp.id)}')">
-              <span class="bookmark-indicator-number">${esc(grp.code)}</span>
-              <span class="bookmark-indicator-name">${esc(grp.name)}</span>
-            </button>
-          `).join('');
           const groupGuidanceHtml = dimGroups
             .filter((grp) => grp.description || grp.objective)
             .map((grp) => `
@@ -1761,7 +1748,6 @@ function renderBookmarkTablesSection() {
                 <strong>มิติ ${esc(dim.code)} ${esc(dim.shortTitle || dim.title)}</strong>
                 <span class="badge badge-gray">${dimGroups.length} กลุ่ม</span>
               </div>
-              <div class="bookmark-indicator-items">${groupLinks || '<span class="form-hint">ยังไม่มีกลุ่มตัวชี้วัดในมิตินี้</span>'}</div>
               ${groupGuidanceHtml ? `<div class="bookmark-group-guidance-list">${groupGuidanceHtml}</div>` : ''}
             </section>
           `;
