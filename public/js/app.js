@@ -806,17 +806,20 @@ function renderDimAvgBarChart(m) {
   `;
 }
 
+function getScoreDistributionSegments(m) {
+  return [
+    { key: 'significance', label: '470-500 (Significance)', value: m.count470, color: '#0B2044', tone: 'success' },
+    { key: 'advance', label: '400–469 (Advance)', value: m.count400, color: '#174B87', tone: 'info' },
+    { key: 'basic', label: '300–399 (Basic)', value: m.count300, color: '#C9A45C', tone: 'warning' },
+    { key: 'develop', label: '100–299 (ต้องพัฒนา)', value: m.countLowPos, color: '#D9822B', tone: 'orange' },
+    { key: 'zero', label: '0 คะแนน (ต้องปรับปรุง)', value: m.countZero, color: '#B42336', tone: 'danger' },
+    { key: 'unscored', label: 'ยังไม่มีคะแนน (ตัวชี้วัดใหม่)', value: m.countUnscored, color: '#94A3B8', tone: 'neutral' }
+  ];
+}
 function renderScoreDonutChart(m) {
   const el = document.getElementById('chartScoreDonut');
   if (!el) return;
-  const segments = [
-    { label: '470-500 (Significance)', value: m.count470, color: '#0B2044' },
-    { label: '400–469 (Advance)', value: m.count400, color: '#174B87' },
-    { label: '300–399 (Basic)', value: m.count300, color: '#C9A45C' },
-    { label: '100–299 (ต้องพัฒนา)', value: m.countLowPos, color: '#D9822B' },
-    { label: '0 คะแนน (ต้องปรับปรุง)', value: m.countZero, color: '#B42336' },
-    ...(m.countUnscored > 0 ? [{ label: 'ยังไม่มีคะแนน (ตัวชี้วัดใหม่)', value: m.countUnscored, color: '#94A3B8' }] : [])
-  ];
+  const segments = getScoreDistributionSegments(m);
 
   const total = m.totalInd || 1;
   const R = 68;
@@ -858,7 +861,7 @@ function renderScoreDonutChart(m) {
     </section>
   `;
 
-  const unscoredSegment = segments.length > 5 ? segments[5] : null;
+  const unscoredSegment = segments.find((segment) => segment.key === 'unscored' && segment.value > 0);
   const unscoredLegend = unscoredSegment
     ? (() => {
         const pct = m.totalInd ? ((unscoredSegment.value / m.totalInd) * 100).toFixed(1) : '0.0';
@@ -1029,7 +1032,7 @@ function renderIndicatorStatusSection(m) {
   const desc = document.getElementById('indicatorStatusDesc');
   if (!grid) return;
 
-  const total = (m.hasStatus ? m.totalInd : m.scoredCount) || 1;
+  const total = m.totalInd || 1;
   let tiles = [];
 
   if (m.hasStatus) {
@@ -1047,14 +1050,12 @@ function renderIndicatorStatusSection(m) {
   } else {
     if (heading) heading.textContent = 'สถานะระดับคะแนนตัวชี้วัด';
     if (pill) pill.textContent = 'ข้อมูลเผยแพร่สาธารณะ';
-    if (desc) desc.textContent = 'แสดงจำนวนตัวชี้วัดจริงแยกตามระดับคะแนน PMQA (คะแนนเต็ม 500)';
-    tiles = [
-      { label: '470-500 (Significance)', value: m.count470, tone: 'success' },
-      { label: '400–469 (Advance)', value: m.count400, tone: 'info' },
-      { label: '300–399 (Basic)', value: m.count300, tone: 'warning' },
-      { label: '100–299 (ต้องพัฒนา)', value: m.countLowPos, tone: 'orange' },
-      { label: '0 คะแนน (ต้องปรับปรุง)', value: m.countZero, tone: 'danger' }
-    ];
+    if (desc) desc.textContent = 'ใช้จำนวนและสัดส่วนชุดเดียวกับกราฟสัดส่วนระดับคะแนนตัวชี้วัด โดยรวมรายการที่ยังไม่มีคะแนนด้วย';
+    tiles = getScoreDistributionSegments(m).map((segment) => ({
+      label: segment.label,
+      value: segment.value,
+      tone: segment.tone
+    }));
     if (note) {
       note.innerHTML = `${window.PMQA.icons.lock}<span>สถานะขั้นตอนการอนุมัติภายใน (อนุมัติแล้ว / รอตรวจสอบ / ต้องปรับปรุง) จะแสดงเมื่อเข้าสู่ระบบ</span>`;
       note.hidden = false;
