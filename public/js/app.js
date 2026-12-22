@@ -683,9 +683,10 @@ function computeDashboardMetrics() {
     : (window.PMQA.data?.homeIndicators || window.PMQA.data?.indicators || []);
 
   const totalInd = indicators.length;
-  const totalScore = indicators.reduce((s, i) => s + Number(i.score69 || 0), 0);
-  const avgScore = totalInd ? totalScore / totalInd : 0;
-  const avgPct = totalInd ? (avgScore / 500) * 100 : 0;
+  const scoredIndicators = indicators.filter((i) => i.score69 !== null && i.score69 !== '' && i.score69 !== undefined && !Number.isNaN(Number(i.score69)));
+  const totalScore = scoredIndicators.reduce((s, i) => s + Number(i.score69), 0);
+  const avgScore = scoredIndicators.length ? totalScore / scoredIndicators.length : 0;
+  const avgPct = scoredIndicators.length ? (avgScore / 500) * 100 : 0;
 
   const agencySet = new Set(
     indicators
