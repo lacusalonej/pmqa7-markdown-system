@@ -694,12 +694,13 @@ function computeDashboardMetrics() {
       .filter((a) => a && a !== 'ตัวชี้วัดบังคับในระบบ')
   );
 
-  const count500 = indicators.filter((i) => Number(i.score69) === 500).length;
-  const count470 = indicators.filter((i) => Number(i.score69) >= 470 && Number(i.score69) <= 500).length;
-  const count400 = indicators.filter((i) => Number(i.score69) >= 400 && Number(i.score69) <= 469).length;
-  const count300 = indicators.filter((i) => Number(i.score69) >= 300 && Number(i.score69) <= 399).length;
-  const countLowPos = indicators.filter((i) => Number(i.score69) > 0 && Number(i.score69) < 300).length;
-  const countZero = indicators.filter((i) => Number(i.score69) === 0).length;
+  const count500 = scoredIndicators.filter((i) => Number(i.score69) === 500).length;
+  const count470 = scoredIndicators.filter((i) => Number(i.score69) >= 470 && Number(i.score69) <= 500).length;
+  const count400 = scoredIndicators.filter((i) => Number(i.score69) >= 400 && Number(i.score69) <= 469).length;
+  const count300 = scoredIndicators.filter((i) => Number(i.score69) >= 300 && Number(i.score69) <= 399).length;
+  const countLowPos = scoredIndicators.filter((i) => Number(i.score69) > 0 && Number(i.score69) < 300).length;
+  const countZero = scoredIndicators.filter((i) => Number(i.score69) === 0).length;
+  const countUnscored = totalInd - scoredIndicators.length;
   const countPass = scoredIndicators.filter((i) => Number(i.score69) >= 300).length;
 
   const hasStatus = Boolean(user && indicators.some((i) => Boolean(i.status)));
@@ -730,7 +731,7 @@ function computeDashboardMetrics() {
   return {
     dimensions, groups, indicators, totalInd, scoredCount: scoredIndicators.length, totalScore, avgScore, avgPct,
     agencyCount: agencySet.size,
-    count500, count470, count400, count300, countLowPos, countZero, countPass,
+    count500, count470, count400, count300, countLowPos, countZero, countUnscored, countPass,
     hasStatus, statusCounts, dimStats
   };
 }
@@ -813,7 +814,8 @@ function renderScoreDonutChart(m) {
     { label: '400–469 (Advance)', value: m.count400, color: '#174B87' },
     { label: '300–399 (Basic)', value: m.count300, color: '#C9A45C' },
     { label: '100–299 (ต้องพัฒนา)', value: m.countLowPos, color: '#D9822B' },
-    { label: '0 คะแนน (ต้องปรับปรุง)', value: m.countZero, color: '#B42336' }
+    { label: '0 คะแนน (ต้องปรับปรุง)', value: m.countZero, color: '#B42336' },
+    ...(m.countUnscored > 0 ? [{ label: 'ยังไม่มีคะแนน (ตัวชี้วัดใหม่)', value: m.countUnscored, color: '#94A3B8' }] : [])
   ];
 
   const total = m.totalInd || 1;
@@ -1027,7 +1029,7 @@ function renderIndicatorStatusSection(m) {
   const desc = document.getElementById('indicatorStatusDesc');
   if (!grid) return;
 
-  const total = m.totalInd || 1;
+  const total = (m.hasStatus ? m.totalInd : m.scoredCount) || 1;
   let tiles = [];
 
   if (m.hasStatus) {
