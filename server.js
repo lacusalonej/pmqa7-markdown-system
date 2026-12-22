@@ -6,7 +6,6 @@ const { isDeepStrictEqual } = require('util');
 const { createInitialDb, hashPassword } = require('./data/seed');
 const riskAiRoutes = require('./risk-ai/routes');
 const postgresStore = require('./database/postgres-store');
-const publicDimension71 = require('./lib/public-dimension71');
 
 const PORT = Number(process.env.PORT || 3000);
 const DATA_DIR = path.resolve(process.env.PMQA_DATA_DIR || path.join(__dirname, 'data'));
@@ -416,35 +415,6 @@ async function handleApi(req, res, pathname) {
     return sendJson(res, 200, { user: sanitizeUser(user) });
   }
 
-  // Public, read-only PMQA 7.1 dataset. This projection is deliberately allow-listed.
-  const publicDimension71Path = '/api/public/pmqa7/dimension/7.1';
-  if (pathname === publicDimension71Path && method === 'GET') {
-    const requestUrl = new URL(req.url, 'http://localhost');
-    const fiscalYear = requestUrl.searchParams.get('fiscalYear') || '2569';
-    if (fiscalYear !== '2569') {
-      return sendJson(res, 400, { error: 'Public endpoint นี้รองรับเฉพาะปีงบประมาณ 2569' });
-    }
-    const projection = publicDimension71.buildPublicDimension71(db);
-    if (!projection) return sendJson(res, 404, { error: 'ไม่พบข้อมูลมิติ 7.1' });
-    return sendJson(res, 200, projection);
-  }
-
-  // Source chunks are public only when an exact key is linked to Dimension 7.1.
-  const publicDimension71ChunkPrefix = publicDimension71Path + '/chunks/';
-  if (pathname.startsWith(publicDimension71ChunkPrefix) && method === 'GET') {
-    if (!USE_POSTGRES) return sendJson(res, 503, { error: 'การอ่านหลักฐานต้นทางต้องเชื่อมต่อ PostgreSQL' });
-    let chunkKey = '';
-    try { chunkKey = decodeURIComponent(pathname.slice(publicDimension71ChunkPrefix.length)); } catch {
-      return sendJson(res, 400, { error: 'รูปแบบ Chunk Key ไม่ถูกต้อง' });
-    }
-    const allowedKeys = new Set(publicDimension71.getPublicDimension71ChunkKeys(db));
-    if (!allowedKeys.has(chunkKey)) return sendJson(res, 404, { error: 'ไม่พบหลักฐานที่อนุญาตให้เผยแพร่ในมิติ 7.1' });
-    const rawChunk = await postgresStore.getVectorDbChunkByKey(chunkKey);
-    const chunk = publicDimension71.filterPublicDimension71Chunk(rawChunk);
-    if (!chunk) return sendJson(res, 404, { error: 'ไม่พบหลักฐานที่ปลอดภัยสำหรับการเผยแพร่ของมิติ 7.1' });
-    return sendJson(res, 200, { chunk });
-  }
-
   // Read-only access to source chunks for authenticated evidence review.
   const vectorChunkPrefix = '/api/vector-db/chunks/';
   if (pathname.startsWith(vectorChunkPrefix) && method === 'GET') {
@@ -462,22 +432,12 @@ async function handleApi(req, res, pathname) {
 
   // Bootstrap public/authenticated data
   if (pathname === '/api/bootstrap' && method === 'GET') {
-    // Anonymous visitors receive the original public structure only. Vector DB
-    // supplements for every dimension remain behind the existing login boundary.
-    const visibleDimensions = user ? db.dimensions : db.dimensions.map((dimension) => {
-      const { vectorDbSupplement, ...publicDimension } = dimension;
-      return publicDimension;
-    });
-    const visibleGroups = user ? db.groups : db.groups.map((group) => {
-      const { vectorDbSupplement, ...publicGroup } = group;
-      return publicGroup;
-    });
     return sendJson(res, 200, {
       meta: db.meta,
       fieldDefinitions: db.fieldDefinitions,
       scoringLevels: db.scoringLevels,
-      dimensions: visibleDimensions,
-      groups: visibleGroups,
+      dimensions: db.dimensions,
+      groups: db.groups,
       // Public homepage receives only fields required by its summary cards.
       // Full indicator records remain available only to authenticated users.
       homeIndicators: db.indicators.map((indicator) => ({
