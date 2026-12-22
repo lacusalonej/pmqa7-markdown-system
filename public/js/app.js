@@ -1048,7 +1048,7 @@ function renderIndicatorStatusSection(m) {
     ];
     if (note) note.hidden = true;
   } else {
-    if (heading) heading.textContent = 'สถานะระดับคะแนนตัวชี้วัด';
+    if (heading) heading.textContent = 'คะแนน PMQA หมวด 7';
     if (pill) pill.textContent = 'ข้อมูลเผยแพร่สาธารณะ';
     if (desc) desc.textContent = 'ใช้จำนวนและสัดส่วนชุดเดียวกับกราฟสัดส่วนระดับคะแนนตัวชี้วัด โดยรวมรายการที่ยังไม่มีคะแนนด้วย';
     tiles = getScoreDistributionSegments(m).map((segment) => ({
