@@ -695,10 +695,11 @@ function computeDashboardMetrics() {
   );
 
   const count500 = scoredIndicators.filter((i) => Number(i.score69) === 500).length;
+  const count100 = scoredIndicators.filter((i) => Number(i.score69) === 100).length;
+  const count200 = scoredIndicators.filter((i) => Number(i.score69) === 200).length;
   const count470 = scoredIndicators.filter((i) => Number(i.score69) >= 470 && Number(i.score69) <= 500).length;
   const count400 = scoredIndicators.filter((i) => Number(i.score69) >= 400 && Number(i.score69) <= 469).length;
   const count300 = scoredIndicators.filter((i) => Number(i.score69) >= 300 && Number(i.score69) <= 399).length;
-  const countLowPos = scoredIndicators.filter((i) => Number(i.score69) > 0 && Number(i.score69) < 300).length;
   const countZero = scoredIndicators.filter((i) => Number(i.score69) === 0).length;
   const countUnscored = totalInd - scoredIndicators.length;
   const countPass = scoredIndicators.filter((i) => Number(i.score69) >= 300).length;
@@ -731,7 +732,7 @@ function computeDashboardMetrics() {
   return {
     dimensions, groups, indicators, totalInd, scoredCount: scoredIndicators.length, totalScore, avgScore, avgPct,
     agencyCount: agencySet.size,
-    count500, count470, count400, count300, countLowPos, countZero, countUnscored, countPass,
+    count500, count100, count200, count470, count400, count300, countZero, countUnscored, countPass,
     hasStatus, statusCounts, dimStats
   };
 }
@@ -808,14 +809,16 @@ function renderDimAvgBarChart(m) {
 
 function getScoreDistributionSegments(m) {
   return [
-    { key: 'significance', label: '470-500 (Significance)', value: m.count470, color: '#0B2044', tone: 'success' },
-    { key: 'advance', label: '400–469 (Advance)', value: m.count400, color: '#174B87', tone: 'info' },
-    { key: 'basic', label: '300–399 (Basic)', value: m.count300, color: '#C9A45C', tone: 'warning' },
-    { key: 'develop', label: '100–299 (ต้องพัฒนา)', value: m.countLowPos, color: '#D9822B', tone: 'orange' },
-    { key: 'zero', label: '0 คะแนน (ต้องปรับปรุง)', value: m.countZero, color: '#B42336', tone: 'danger' },
-    { key: 'unscored', label: 'ยังไม่มีคะแนน (ตัวชี้วัดใหม่)', value: m.countUnscored, color: '#94A3B8', tone: 'neutral' }
+    { key: 'score0', label: '0 คะแนน', description: 'ตัวชี้วัดไม่เหมาะสม/ไม่สะท้อนผลลัพธ์ หรือไม่สอดคล้องกับกลุ่มตัววัด', value: m.countZero, color: '#B42336', tone: 'danger' },
+    { key: 'score100', label: '100 คะแนน', description: 'ตัวชี้วัดเหมาะสม แต่ค่าเป้าหมายไม่ท้าทาย', value: m.count100, color: '#D9822B', tone: 'orange' },
+    { key: 'score200', label: '200 คะแนน', description: 'ตัวชี้วัดเหมาะสม ค่าเป้าหมายท้าทาย แต่ผลการดำเนินงานไม่บรรลุเป้าหมาย', value: m.count200, color: '#E4A348', tone: 'warning' },
+    { key: 'score300', label: '300 คะแนน (Basic: 300–399)', description: 'ตัวชี้วัดเหมาะสม ค่าเป้าหมายท้าทาย และผลการดำเนินงานน้อยกว่าร้อยละ 5 ของค่าเป้าหมาย', value: m.count300, color: '#C9A45C', tone: 'warning' },
+    { key: 'score400', label: '400 คะแนน (Advance: 400–469)', description: 'ตัวชี้วัดเหมาะสม ค่าเป้าหมายท้าทาย และผลการดำเนินงานมากกว่าหรือเท่ากับร้อยละ 5 ถึงร้อยละ 10 ของค่าเป้าหมาย', value: m.count400, color: '#174B87', tone: 'info' },
+    { key: 'score500', label: '500 คะแนน (Significance: 470–500)', description: 'ตัวชี้วัดเหมาะสม ค่าเป้าหมายท้าทาย และผลการดำเนินงานเกินกว่าร้อยละ 10 ของค่าเป้าหมาย', value: m.count470, color: '#0B2044', tone: 'success' },
+    { key: 'unscored', label: 'ยังไม่มีคะแนน (ตัวชี้วัดใหม่)', description: 'ยังไม่มีผลคะแนนในปีงบประมาณปัจจุบัน', value: m.countUnscored, color: '#94A3B8', tone: 'neutral' }
   ];
 }
+
 function renderScoreDonutChart(m) {
   const el = document.getElementById('chartScoreDonut');
   if (!el) return;
@@ -847,20 +850,22 @@ function renderScoreDonutChart(m) {
     `;
   }).join('');
 
-  const criteriaHtml = `
-    <section class="donut-criteria-card" aria-labelledby="donutScoreCriteriaTitle">
-      <h5 class="donut-criteria-title" id="donutScoreCriteriaTitle">เงื่อนไขการพิจารณาการให้คะแนน</h5>
-      <ol class="donut-criteria-list">
-        <li>ตัวชี้วัดไม่เหมาะสม/ไม่สะท้อนผลลัพธ์ หรือ ไม่สอดคล้องกับกลุ่มตัววัด เท่ากับ 0 คะแนน</li>
-        <li>ตัวชี้วัดเหมาะสมแต่ค่าเป้าหมายไม่ท้าทาย เท่ากับ 100 คะแนน</li>
-        <li>ตัวชี้วัดเหมาะสม ค่าเป้าหมายท้าทาย ผลการดำเนินงานไม่บรรลุเป้าหมาย เท่ากับ 200 คะแนน</li>
-        <li>ตัวชี้วัดเหมาะสม ค่าเป้าหมายท้าทาย ผลการดำเนินงานน้อยกว่าร้อยละ 5 ของค่าเป้าหมาย เท่ากับ 300 คะแนน เป็นระดับพื้นฐาน (Basic)</li>
-        <li>ตัวชี้วัดเหมาะสม ค่าเป้าหมายท้าทาย ผลการดำเนินงานมากกว่าหรือเท่ากับ ร้อยละ 5 ถึง ร้อยละ 10 ของค่าเป้าหมาย เท่ากับ 400 เป็นระดับก้าวหน้า (Advance)</li>
-        <li>ตัวชี้วัดเหมาะสม ค่าเป้าหมายท้าทาย ผลการดำเนินงานเกินกว่าร้อยละ 10 ของค่าเป้าหมาย เท่ากับ 500 คะแนน เป็นระดับเกิดผล (Significance)</li>
-      </ol>
-    </section>
-  `;
-
+  const scoreCriteriaSegments = segments.filter((segment) => segment.key !== 'unscored');
+  const criteriaHtml = [
+    '<section class="donut-criteria-card" aria-labelledby="donutScoreCriteriaTitle">',
+    '<h5 class="donut-criteria-title" id="donutScoreCriteriaTitle">เงื่อนไขการพิจารณาการให้คะแนน</h5>',
+    '<ol class="donut-criteria-list">',
+    scoreCriteriaSegments.map((segment) => {
+      const pct = m.totalInd ? ((segment.value / m.totalInd) * 100).toFixed(1) : '0.0';
+      return [
+        '<li><div class="donut-criteria-entry">',
+        '<div class="donut-criteria-entry-copy"><strong>' + esc(segment.label) + '</strong><div>' + esc(segment.description) + '</div></div>',
+        '<span class="donut-criteria-entry-stat"><span class="legend-dot" style="background:' + segment.color + ';"></span>' + segment.value + '<small>(' + pct + '%)</small></span>',
+        '</div></li>'
+      ].join('');
+    }).join(''),
+    '</ol></section>'
+  ].join('\n');
   const unscoredSegment = segments.find((segment) => segment.key === 'unscored' && segment.value > 0);
   const unscoredLegend = unscoredSegment
     ? (() => {
