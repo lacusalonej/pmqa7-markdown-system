@@ -700,7 +700,7 @@ function computeDashboardMetrics() {
   const count300 = indicators.filter((i) => Number(i.score69) >= 300 && Number(i.score69) <= 399).length;
   const countLowPos = indicators.filter((i) => Number(i.score69) > 0 && Number(i.score69) < 300).length;
   const countZero = indicators.filter((i) => Number(i.score69) === 0).length;
-  const countPass = indicators.filter((i) => Number(i.score69) >= 300).length;
+  const countPass = scoredIndicators.filter((i) => Number(i.score69) >= 300).length;
 
   const hasStatus = Boolean(user && indicators.some((i) => Boolean(i.status)));
   const statusCounts = {
@@ -728,7 +728,7 @@ function computeDashboardMetrics() {
   });
 
   return {
-    dimensions, groups, indicators, totalInd, totalScore, avgScore, avgPct,
+    dimensions, groups, indicators, totalInd, scoredCount: scoredIndicators.length, totalScore, avgScore, avgPct,
     agencyCount: agencySet.size,
     count500, count470, count400, count300, countLowPos, countZero, countPass,
     hasStatus, statusCounts, dimStats
@@ -1328,7 +1328,7 @@ function renderHomeView() {
   // Section 2: 4 Executive KPI Cards
   const kpiGrid = document.getElementById('heroStatsGrid');
   if (kpiGrid) {
-    const progressFoot = `<span>คะแนนเฉลี่ย ${m.avgScore.toFixed(1)} / 500</span><span>คะแนน ≥ 300: ${m.countPass}/${m.totalInd}</span>`;
+    const progressFoot = `<span>คะแนนเฉลี่ย ${m.avgScore.toFixed(1)} / 500</span><span>คะแนน ≥ 300: ${m.countPass}/${m.scoredCount} (มีคะแนน)</span>`;
 
     kpiGrid.innerHTML = `
       <article class="exec-kpi-card">
