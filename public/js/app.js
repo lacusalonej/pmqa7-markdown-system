@@ -1298,11 +1298,6 @@ function renderHomeView() {
   const eyebrow = document.getElementById('execOverviewEyebrow');
   if (eyebrow) eyebrow.textContent = `สำนักงานปลัดกระทรวงการคลัง • หมวด 7 • ปีงบประมาณ ${fiscalYear}`;
 
-  const descEl = document.getElementById('execOverviewDesc');
-  if (descEl) {
-    descEl.textContent = `สรุปผลการดำเนินงานตัวชี้วัดจำนวน ${m.totalInd} รายการ ครอบคลุม ${dimensions.length} มิติ (7.1–7.6) และ ${groups.length} กลุ่มตัวชี้วัด จาก ${m.agencyCount} หน่วยงานรับผิดชอบ — มีตัวชี้วัดที่ได้คะแนน ≥ 300 จำนวน ${m.countPass} รายการ (${m.totalInd ? ((m.countPass / m.totalInd) * 100).toFixed(1) : '0.0'}%)`;
-  }
-
   const ringEl = document.getElementById('execScoreRingCard');
   if (ringEl) {
     const r = 34;
