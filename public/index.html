@@ -1073,6 +1073,20 @@
     </div>
   </div>
 
+  <!-- Vector DB source chunk modal (authenticated, read-only) -->
+  <div id="vectorDbChunkModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="vectorDbChunkTitle">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div>
+          <h3 id="vectorDbChunkTitle">ข้อมูลต้นทางจาก Vector DB</h3>
+          <div class="review-modal-subtitle" id="vectorDbChunkMeta">เอกสารฉบับล่าสุด · อ่านอย่างเดียว</div>
+        </div>
+        <button type="button" class="modal-close" data-close-modal="vectorDbChunkModal" aria-label="ปิดหน้าต่างข้อมูลต้นทาง">✕</button>
+      </div>
+      <div class="modal-body" id="vectorDbChunkBody"></div>
+    </div>
+  </div>
+
   <!-- Admin Review Indicator Modal -->
   <div id="adminReviewModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="adminReviewTitle">
     <div class="modal-box review-modal">

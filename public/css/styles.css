@@ -2531,6 +2531,29 @@ code {
   margin-top: 2px;
 }
 
+/* Non-destructive Vector DB additions inside the existing dimension/group cards. */
+.vector-db-details { margin-top: 9px; border: 1px solid var(--ef-border); border-left: 3px solid var(--ef-info, #47749a); border-radius: 8px; background: var(--ef-surface); overflow: hidden; }
+.vector-db-details > summary { display: flex; align-items: center; justify-content: space-between; gap: 9px; padding: 9px 11px; cursor: pointer; color: var(--ef-navy); font-size: 0.76rem; line-height: 1.45; list-style-position: inside; }
+.vector-db-details > summary span { color: var(--ef-text-muted); font-size: 0.7rem; font-weight: 500; text-align: right; }
+.vector-db-details[open] > summary { border-bottom: 1px solid var(--ef-border); background: var(--ef-surface-subtle); }
+.vector-db-details-body { display: grid; gap: 9px; padding: 10px; min-width: 0; }
+.vector-db-summary-text, .vector-db-note p, .vector-db-form-row p, .vector-db-review-comment p, .vector-db-difference-note p { margin: 4px 0 0; color: var(--ef-text-secondary); font-size: 0.76rem; line-height: 1.6; overflow-wrap: anywhere; }
+.vector-db-source-caption, .vector-db-muted, .vector-db-indicator-meta { color: var(--ef-text-muted); font-size: 0.7rem; line-height: 1.5; overflow-wrap: anywhere; }
+.vector-db-indicator-row, .vector-db-form-row, .vector-db-note { padding: 9px 10px; border: 1px solid var(--ef-border); border-radius: 7px; background: var(--ef-surface-subtle); min-width: 0; }
+.vector-db-indicator-topline { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 7px; color: var(--ef-text); font-size: 0.75rem; line-height: 1.5; }
+.vector-db-indicator-topline > strong { min-width: 0; flex: 1 1 180px; }
+.vector-db-review-comment, .vector-db-difference-note { margin-top: 7px; font-size: 0.72rem; line-height: 1.55; }
+.vector-db-review-comment strong, .vector-db-difference-note strong { color: var(--ef-navy); }
+.vector-db-difference-note { padding: 7px 8px; border-radius: 6px; background: var(--ef-gold-tint); }
+.vector-db-subsection-title { margin-top: 3px; color: var(--ef-navy); font-size: 0.74rem; font-weight: 700; }
+.vector-db-proposed-row { border-left: 3px solid var(--ef-gold); }
+.vector-db-evidence-links { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+.vector-db-page-link { border: 1px solid var(--ef-border-strong); border-radius: 5px; padding: 3px 7px; color: var(--ef-navy); background: var(--ef-surface); font-size: 0.68rem; font-weight: 600; cursor: pointer; }
+.vector-db-page-link:hover { border-color: var(--ef-navy); background: var(--ef-surface-subtle); }
+.vector-db-chunk-source { min-width: 0; }
+.vector-db-chunk-meta { margin-bottom: 9px; color: var(--ef-text-muted); font-size: 0.76rem; }
+.vector-db-chunk-source pre { max-height: min(65vh, 680px); overflow: auto; margin: 0; padding: 13px; border: 1px solid var(--ef-border); border-radius: 8px; background: var(--ef-surface-subtle); color: var(--ef-text); font: inherit; font-size: 0.78rem; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
+
 /* ---------- 7. Examples, Field Definitions & Bookmark Sheets ---------- */
 .fields-grid {
   display: grid;

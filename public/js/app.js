@@ -123,6 +123,73 @@ function showToast(msg, type = 'info') {
   }, 4200);
 }
 
+function renderVectorDbChunkButtons(chunkKeys) {
+  const esc = window.PMQA.escapeHtml;
+  const keys = [...new Set((Array.isArray(chunkKeys) ? chunkKeys : []).filter((key) => /^cat7-v3-p\d+$/.test(String(key))))];
+  if (!keys.length) return '';
+  return '<div class="vector-db-evidence-links">' + keys.map((key) => {
+    const page = Number(String(key).match(/\d+$/)?.[0] || 0);
+    return '<button type="button" class="vector-db-page-link" onclick="openVectorDbChunk(\'' + esc(key) + '\')">PDF หน้า ' + page + '</button>';
+  }).join('') + '</div>';
+}
+
+function renderVectorDbDimensionSupplement(dim) {
+  const supplement = dim && dim.vectorDbSupplement;
+  if (!supplement || supplement.sourceKey !== 'pmqa7-cat7-indicators-pdf-20261222-v3') return '';
+  const esc = window.PMQA.escapeHtml;
+  const information = Array.isArray(supplement.additionalInformation) ? supplement.additionalInformation : [];
+  const pages = Array.isArray(supplement.evidencePages) ? supplement.evidencePages : [];
+  const notes = information.map((item) => '<div class="vector-db-note"><strong>เกณฑ์จากเอกสาร หน้า ' + esc(item.sourcePage) + '</strong><p>' + esc(item.text || '') + '</p>' + renderVectorDbChunkButtons([item.chunkKey]) + '</div>').join('');
+  return '<details class="vector-db-details vector-db-dimension-details"><summary><strong>ข้อมูลเพิ่มเติมจากเอกสารล่าสุด</strong><span>' + pages.length + ' หน้าอ้างอิง</span></summary><div class="vector-db-details-body"><p class="vector-db-summary-text">' + esc(supplement.summary || '') + '</p>' + notes + '<div class="vector-db-source-caption">แหล่งข้อมูล: ' + esc(supplement.sourceFile || '') + '</div>' + renderVectorDbChunkButtons(pages.map((page) => 'cat7-v3-p' + page)) + '</div></details>';
+}
+
+function renderVectorDbGroupSupplement(group) {
+  const supplement = group && group.vectorDbSupplement;
+  if (!supplement || supplement.sourceKey !== 'pmqa7-cat7-indicators-pdf-20261222-v3') return '';
+  const esc = window.PMQA.escapeHtml;
+  const linked = Array.isArray(supplement.linkedIndicatorEvidence) ? supplement.linkedIndicatorEvidence : [];
+  const proposed = Array.isArray(supplement.proposedIndicators) ? supplement.proposedIndicators : [];
+  const forms = Array.isArray(supplement.proposalForms) ? supplement.proposalForms : [];
+  const notes = Array.isArray(supplement.additionalInformation) ? supplement.additionalInformation : [];
+  const agencies = Array.isArray(supplement.responsibleAgencies) ? supplement.responsibleAgencies : [];
+  const indicatorRows = linked.map((item) => {
+    const refs = [item.summaryEvidence && item.summaryEvidence.chunkKey, ...((item.detailEvidence && item.detailEvidence.chunkKeys) || [])].filter(Boolean);
+    const comment = item.reviewComment ? '<div class="vector-db-review-comment"><strong>ความเห็นผู้ตรวจ</strong><p>' + esc(item.reviewComment) + '</p></div>' : '';
+    const dataSource = (item.dataSourceAgencies || []).length ? '<div class="vector-db-indicator-meta">แหล่งข้อมูล/ผู้ดำเนินการสำรวจ: ' + esc(item.dataSourceAgencies.join(', ')) + '</div>' : '';
+    const diff = (item.differencesFromMaster || []).length ? '<div class="vector-db-difference-note"><strong>หมายเหตุความแตกต่าง</strong><p>' + item.differencesFromMaster.map(esc).join(' ') + '</p></div>' : '';
+    const nameAlignment = item.nameAlignmentStatus === 'needs_review' ? '<div class="vector-db-difference-note"><strong>ชื่อในตารางสรุป PDF (หน้า ' + esc(item.summaryTableEvidence && item.summaryTableEvidence.page) + ')</strong><p>' + esc(item.pdfSummaryTableLabel || '') + '</p><strong>ชื่อในแบบฟอร์มรายละเอียด PDF (หน้า ' + esc((item.detailEvidence && item.detailEvidence.pages && item.detailEvidence.pages[0]) || '-') + ')</strong><p>' + esc(item.pdfDetailFormTitle || '') + '</p><p>สถานะ: รอตรวจสอบความสอดคล้อง — ไม่เปลี่ยนชื่อใน Indicator Master</p>' + renderVectorDbChunkButtons([item.summaryTableEvidence && item.summaryTableEvidence.chunkKey, ...((item.detailEvidence && item.detailEvidence.chunkKeys) || [])]) + '</div>' : '';
+    return '<article class="vector-db-indicator-row"><div class="vector-db-indicator-topline"><strong>ตัวชี้วัดที่ ' + esc(item.indicatorNo) + ' · ' + esc(item.indicatorTitle) + '</strong><span class="badge badge-gray">' + esc(item.score2569) + ' / 500 คะแนน</span></div><div class="vector-db-indicator-meta">หน่วยงานรับผิดชอบตามเอกสาร: ' + esc((item.pdfResponsibleAgencies || []).join(', ') || 'เอกสารไม่ได้ระบุ') + '</div>' + dataSource + comment + diff + nameAlignment + renderVectorDbChunkButtons(refs) + '</article>';
+  }).join('');
+  const proposedRows = proposed.map((item) => '<article class="vector-db-indicator-row vector-db-proposed-row"><div class="vector-db-indicator-topline"><strong>ข้อเสนอเพิ่มเติม · ตัวชี้วัดที่ ' + esc(item.indicatorNo) + ' · ' + esc(item.indicatorTitle) + '</strong><span class="badge badge-amber">เสนอเพิ่ม · ยังไม่มีคะแนน</span></div><div class="vector-db-indicator-meta">หน่วยงานตามเอกสาร: ' + esc((item.pdfResponsibleAgencies || []).join(', ') || 'เอกสารไม่ได้ระบุ') + '</div><p class="vector-db-muted">' + esc(item.reviewNote || '') + '</p>' + renderVectorDbChunkButtons([item.summaryEvidence && item.summaryEvidence.chunkKey, ...((item.detailEvidence && item.detailEvidence.chunkKeys) || [])]) + '</article>').join('');
+  const formRows = forms.map((form) => '<article class="vector-db-form-row"><strong>แบบฟอร์มข้อเสนอที่ยังไม่มีชื่อตัวชี้วัด</strong><p>' + esc(form.note || 'ยังไม่มีรายละเอียดตัวชี้วัดในเอกสาร') + '</p>' + renderVectorDbChunkButtons(form.chunkKeys || []) + '</article>').join('');
+  const noteRows = notes.map((note) => '<div class="vector-db-note"><strong>หมายเหตุการใช้กลุ่ม</strong><p>' + esc(note.text || '') + '</p>' + renderVectorDbChunkButtons(note.chunkKeys || []) + '</div>').join('');
+  const countLabel = linked.length + ' รายการปัจจุบัน' + (proposed.length ? ' · ' + proposed.length + ' ข้อเสนอ' : '') + (forms.length ? ' · ' + forms.length + ' แบบฟอร์ม' : '');
+  return '<details class="vector-db-details vector-db-group-details"><summary><strong>ข้อมูลจาก Vector DB</strong><span>' + countLabel + '</span></summary><div class="vector-db-details-body">' + (agencies.length ? '<div class="vector-db-source-caption">หน่วยงานตามเอกสาร: ' + esc(agencies.join(', ')) + '</div>' : '') + (indicatorRows || '<p class="vector-db-muted">ยังไม่พบตัวชี้วัดปัจจุบันที่จับคู่กับกลุ่มนี้ในเอกสาร</p>') + (proposedRows ? '<div class="vector-db-subsection-title">ข้อเสนอเพิ่มเติม (ยังไม่เปลี่ยนโครงสร้างจริง)</div>' + proposedRows : '') + (formRows ? '<div class="vector-db-subsection-title">แบบฟอร์มเสนอที่ยังไม่มีรายละเอียดตัวชี้วัด</div>' + formRows : '') + noteRows + '</div></details>';
+}
+
+async function openVectorDbChunk(chunkKey) {
+  const modalId = 'vectorDbChunkModal';
+  const body = document.getElementById('vectorDbChunkBody');
+  const title = document.getElementById('vectorDbChunkTitle');
+  const meta = document.getElementById('vectorDbChunkMeta');
+  if (!body || !title || !meta || !/^cat7-v3-p\d+$/.test(String(chunkKey))) return;
+  body.innerHTML = '<p class="form-hint">กำลังเปิดข้อมูลต้นทาง...</p>';
+  openModal(modalId);
+  try {
+    const result = await window.PMQA.api('/api/vector-db/chunks/' + encodeURIComponent(chunkKey));
+    const chunk = result.chunk;
+    const esc = window.PMQA.escapeHtml;
+    const page = Number(chunk.page_start);
+    title.textContent = 'ข้อมูลต้นทาง · PDF หน้า ' + page;
+    meta.textContent = (chunk.section_title || 'Vector DB') + ' · ' + chunk.chunk_key;
+    body.innerHTML = '<div class="vector-db-chunk-source"><div class="vector-db-chunk-meta">มิติ ' + esc(chunk.dimension || '-') + ' · ตัวชี้วัด ' + esc(chunk.indicator_no || '-') + ' · Chunk ' + esc(chunk.chunk_key) + '</div><pre>' + esc(chunk.content || '') + '</pre></div>';
+  } catch (error) {
+    closeModal(modalId);
+    if (/เข้าสู่ระบบ/.test(error.message || '')) openModal('loginModal');
+    else showToast(error.message || 'ไม่สามารถเปิดข้อมูลต้นทางได้', 'error');
+  }
+}
+
 function openModal(id) {
   const el = document.getElementById(id);
   if (!el) return;
@@ -1487,12 +1554,14 @@ function renderHomeView() {
           <div class="dim-card-criteria">
             <strong>เกณฑ์ประจำมิติ:</strong> ${esc(dim.criteria)}
           </div>
+          ${renderVectorDbDimensionSupplement(dim)}
           <div class="dim-groups-list">
             ${dimGroups.map((g) => `
               <div class="dim-group-pill">
                 <strong>${esc(g.code)} ${esc(g.name)}</strong>
                 ${g.isMandatory ? '<span class="badge badge-gold" style="margin-left:6px;">* กลุ่มบังคับ</span>' : ''}
                 <div class="dim-group-rule">${esc(g.rule)}</div>
+                ${renderVectorDbGroupSupplement(g)}
               </div>
             `).join('')}
           </div>

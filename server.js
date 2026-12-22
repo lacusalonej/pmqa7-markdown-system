@@ -415,6 +415,21 @@ async function handleApi(req, res, pathname) {
     return sendJson(res, 200, { user: sanitizeUser(user) });
   }
 
+  // Read-only access to source chunks for authenticated evidence review.
+  const vectorChunkPrefix = '/api/vector-db/chunks/';
+  if (pathname.startsWith(vectorChunkPrefix) && method === 'GET') {
+    if (!user) return sendJson(res, 401, { error: 'กรุณาเข้าสู่ระบบเพื่อเปิดดูข้อมูลต้นทางจาก Vector DB' });
+    if (!USE_POSTGRES) return sendJson(res, 503, { error: 'การอ่าน Vector DB ใช้ได้เมื่อเชื่อมต่อ PostgreSQL เท่านั้น' });
+    let chunkKey = '';
+    try { chunkKey = decodeURIComponent(pathname.slice(vectorChunkPrefix.length)); } catch {
+      return sendJson(res, 400, { error: 'รูปแบบ Chunk Key ไม่ถูกต้อง' });
+    }
+    if (!/^cat7-v3-p\d+$/.test(chunkKey)) return sendJson(res, 400, { error: 'Chunk Key ไม่อยู่ในแหล่งข้อมูลที่อนุญาต' });
+    const chunk = await postgresStore.getVectorDbChunkByKey(chunkKey);
+    if (!chunk) return sendJson(res, 404, { error: 'ไม่พบ Chunk ใน Vector DB ฉบับล่าสุด' });
+    return sendJson(res, 200, { chunk });
+  }
+
   // Bootstrap public/authenticated data
   if (pathname === '/api/bootstrap' && method === 'GET') {
     return sendJson(res, 200, {

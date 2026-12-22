@@ -227,8 +227,14 @@ async function getSnapshot(id) {
   const result = await requirePool().query('SELECT payload FROM pmqa7_db_snapshots WHERE id = $1', [id]);
   return result.rows[0]?.payload ?? null;
 }
+async function getVectorDbChunkByKey(chunkKey) {
+  if (typeof chunkKey !== 'string' || !/^cat7-v3-p\d+$/.test(chunkKey)) return null;
+  const result = await requirePool().query('SELECT chunk_key, page_start, page_end, section_title, dimension, indicator_no, content FROM pmqa7_vector_chunks WHERE source_key = $1 AND chunk_key = $2 LIMIT 1', ['pmqa7-cat7-indicators-pdf-20261222-v3', chunkKey]);
+  return result.rows[0] || null;
+}
+
 async function close() { if (!pool) return; const activePool = pool; pool = null; await activePool.end(); }
 
-module.exports = { initialize, isReady, getState, createInitialState, saveState, createSnapshot,
+module.exports = { initialize, isReady, getState, getVectorDbChunkByKey, createInitialState, saveState, createSnapshot,
   restoreSnapshot, setSnapshotPinned, listSnapshots, getSnapshot, close,
   StateConflictError, CommitOutcomeUnknownError };
