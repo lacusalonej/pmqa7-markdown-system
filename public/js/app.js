@@ -1383,7 +1383,7 @@ function renderHomeView() {
   // Page 2: 11 Field Definitions
   const fieldContainer = document.getElementById('fieldDefinitionsContainer');
   if (fieldContainer) {
-    fieldContainer.innerHTML = fieldDefinitions.map((f) => `
+    fieldContainer.innerHTML = fieldDefinitions.filter((f) => Number(f.order) !== 11).map((f) => `
       <article class="field-guide-card">
         <div class="field-guide-top">
           <span class="field-num">${esc(f.order)}</span>
