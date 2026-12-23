@@ -1372,6 +1372,57 @@ code {
   max-width: 68ch;
 }
 
+.exec-score-guide {
+  max-width: 760px;
+  margin: 0 0 18px;
+}
+
+.exec-score-guide-intro {
+  margin: 0 0 10px;
+  color: #CBD7E8;
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.exec-score-levels {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.exec-score-level {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid rgba(231, 211, 164, 0.24);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.055);
+}
+
+.exec-score-level-name {
+  color: #CBD7E8;
+  font-size: 0.74rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.exec-score-level-range {
+  color: #FFFFFF;
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.exec-score-level-range span {
+  color: var(--ef-gold-light);
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
 .exec-overview-actions {
   display: flex;
   gap: 10px;
@@ -4225,5 +4276,28 @@ code {
     animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* PMQA score bands in the executive overview */
+@media (max-width: 720px) {
+  .exec-score-guide {
+    max-width: none;
+  }
+  .exec-score-levels {
+    grid-template-columns: 1fr;
+    gap: 7px;
+  }
+  .exec-score-level {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 12px;
+  }
+  .exec-score-level-name {
+    flex: 1;
+  }
+  .exec-score-level-range {
+    font-size: 0.95rem;
   }
 }
