@@ -1372,6 +1372,17 @@ code {
   max-width: 68ch;
 }
 
+.exec-overview-score-line {
+  display: block;
+  margin-top: 3px;
+  padding-left: 12px;
+}
+
+.exec-overview-score-line strong {
+  color: #FFFFFF;
+  font-weight: 700;
+}
+
 .exec-overview-actions {
   display: flex;
   gap: 10px;
