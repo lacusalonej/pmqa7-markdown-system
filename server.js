@@ -26,6 +26,39 @@ if (IS_PRODUCTION && SESSION_SECRET.length < 32) {
   throw new Error('PMQA_SECRET must be set to a random secret of at least 32 characters in production.');
 }
 
+function toPublicPage2Indicator(indicator) {
+  const years = ['2566', '2567', '2568', '2569'];
+  const pickYears = (values) => Object.fromEntries(years.map((year) => [year, values?.[year] ?? '']));
+  return {
+    id: indicator.id,
+    number: indicator.number,
+    dimensionId: indicator.dimensionId,
+    groupId: indicator.groupId,
+    name: indicator.name,
+    mandatoryLevel: indicator.mandatoryLevel,
+    mandatoryNote: indicator.mandatoryNote,
+    definition: indicator.definition,
+    objective: indicator.objective,
+    collectionMethod: indicator.collectionMethod,
+    dataSource: indicator.dataSource,
+    coordinators: Array.isArray(indicator.coordinators) ? indicator.coordinators.map((coordinator) => ({
+      name: coordinator?.name ?? '',
+      agency: coordinator?.agency ?? '',
+      phone: coordinator?.phone ?? '',
+      position: coordinator?.position ?? ''
+    })) : [],
+    unit: indicator.unit,
+    targets: pickYears(indicator.targets),
+    formula: indicator.formula,
+    performance: pickYears(indicator.performance),
+    score69: indicator.score69,
+    secretaryNote: indicator.secretaryNote,
+    inspectorComment: indicator.inspectorComment,
+    agencyCode: indicator.agencyCode,
+    isExampleFeatured: Boolean(indicator.isExampleFeatured)
+  };
+}
+
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
@@ -452,6 +485,9 @@ async function handleApi(req, res, pathname) {
         performance: { "2569": indicator.performance?.["2569"] ?? "" }
       })),
       indicators: user ? db.indicators : [],
+      // Public, read-only projection for Menu 2 only. Workflow, account IDs,
+      // audit metadata, and private records are intentionally excluded.
+      publicIndicators: user ? [] : db.indicators.map(toPublicPage2Indicator),
       markdownDocs: user ? db.markdownDocs : [],
       agencyOptions: user ? getAgencyOptions(db) : [],
       user: sanitizeUser(user),

@@ -271,11 +271,12 @@
 
   function downloadIndicatorFormXlsx(indicatorId) {
     var data = global.PMQA && global.PMQA.data;
-    if (!data || !Array.isArray(data.indicators)) {
+    var indicators = data && data.user ? data.indicators : (data && data.publicIndicators);
+    if (!data || !Array.isArray(indicators)) {
       if (typeof global.showToast === 'function') global.showToast('ยังโหลดข้อมูลตัวชี้วัดไม่เสร็จ กรุณาลองใหม่อีกครั้ง', 'warning');
       return;
     }
-    var indicator = data.indicators.find(function (item) { return item.id === indicatorId; });
+    var indicator = indicators.find(function (item) { return item.id === indicatorId; });
     if (!indicator) {
       if (typeof global.showToast === 'function') global.showToast('ไม่พบข้อมูลตัวชี้วัดที่เลือก', 'warning');
       return;

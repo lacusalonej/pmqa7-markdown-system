@@ -617,6 +617,12 @@ function renderGlobalSearchResults(query) {
 }
 
 /* ---------- Shared Indicator Detail Sheet ---------- */
+function getPage2Indicators() {
+  const data = window.PMQA.data || {};
+  if (data.user) return Array.isArray(data.indicators) ? data.indicators : [];
+  return Array.isArray(data.publicIndicators) ? data.publicIndicators : [];
+}
+
 function buildExampleSheetHtml(ind, dim, grp) {
   const esc = window.PMQA.escapeHtml;
   const tier = window.PMQA.getScoreTier(ind.score69);
@@ -1514,7 +1520,7 @@ function renderHomeView() {
   }
 
   // Preserved Featured Example on Page 2
-  const authorizedIndicators = window.PMQA.data?.indicators || [];
+  const authorizedIndicators = getPage2Indicators();
   const ex7 = authorizedIndicators.find((i) => i.isExampleFeatured) || authorizedIndicators.find((i) => i.number === 7) || authorizedIndicators[0];
   const featuredExamplePage2Container = document.getElementById('featuredExamplePage3');
   if (featuredExamplePage2Container) {
@@ -1764,7 +1770,8 @@ function buildProposedIndicatorsTableHtml(dim, dimIndicators, groups) {
 }
 
 function renderBookmarkTablesSection() {
-  const { dimensions = [], groups = [], indicators = [] } = window.PMQA.data || {};
+  const { dimensions = [], groups = [] } = window.PMQA.data || {};
+  const indicators = getPage2Indicators();
   const esc = window.PMQA.escapeHtml;
   const container = document.getElementById('bookmarkTablesContainer');
   if (!container) return;
@@ -1865,7 +1872,8 @@ function renderBookmarkTablesSection() {
 }
 
 function renderExamplesView() {
-  const { dimensions = [], indicators = [], user } = window.PMQA.data || {};
+  const { dimensions = [], user } = window.PMQA.data || {};
+  const indicators = getPage2Indicators();
   const esc = window.PMQA.escapeHtml;
 
   const guestGate = document.getElementById('examplesGuestGate');
@@ -1909,7 +1917,8 @@ function renderExamplesView() {
 }
 
 function renderSummaryTable() {
-  const { dimensions = [], groups = [], indicators = [], user } = window.PMQA.data || {};
+  const { dimensions = [], groups = [], user } = window.PMQA.data || {};
+  const indicators = getPage2Indicators();
   const esc = window.PMQA.escapeHtml;
   const q = (document.getElementById('filterSearch')?.value || '').trim().toLowerCase();
   const dimFilter = document.getElementById('filterDimension')?.value || 'all';
@@ -2001,8 +2010,8 @@ function renderIndicatorRow(ind) {
 }
 
 function openIndicatorDetail(indId) {
-  const { indicators = [], dimensions = [], groups = [] } = window.PMQA.data || {};
-  const ind = indicators.find((i) => i.id === indId);
+  const { dimensions = [], groups = [] } = window.PMQA.data || {};
+  const ind = getPage2Indicators().find((i) => i.id === indId);
   if (!ind) return;
   const dim = dimensions.find((d) => d.id === ind.dimensionId);
   const grp = groups.find((g) => g.id === ind.groupId);
