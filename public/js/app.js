@@ -123,49 +123,6 @@ function showToast(msg, type = 'info') {
   }, 4200);
 }
 
-function renderVectorDbChunkButtons(chunkKeys) {
-  const esc = window.PMQA.escapeHtml;
-  const keys = [...new Set((Array.isArray(chunkKeys) ? chunkKeys : []).filter((key) => /^cat7-v3-p\d+$/.test(String(key))))];
-  if (!keys.length) return '';
-  return '<div class="vector-db-evidence-links">' + keys.map((key) => {
-    const page = Number(String(key).match(/\d+$/)?.[0] || 0);
-    return '<button type="button" class="vector-db-page-link" onclick="openVectorDbChunk(\'' + esc(key) + '\')">PDF หน้า ' + page + '</button>';
-  }).join('') + '</div>';
-}
-
-function renderVectorDbDimensionSupplement(dim) {
-  const supplement = dim && dim.vectorDbSupplement;
-  if (!supplement || supplement.sourceKey !== 'pmqa7-cat7-indicators-pdf-20261222-v3') return '';
-  const esc = window.PMQA.escapeHtml;
-  const information = Array.isArray(supplement.additionalInformation) ? supplement.additionalInformation : [];
-  const pages = Array.isArray(supplement.evidencePages) ? supplement.evidencePages : [];
-  const notes = information.map((item) => '<div class="vector-db-note"><strong>เกณฑ์จากเอกสาร หน้า ' + esc(item.sourcePage) + '</strong><p>' + esc(item.text || '') + '</p>' + renderVectorDbChunkButtons([item.chunkKey]) + '</div>').join('');
-  return '<details class="vector-db-details vector-db-dimension-details"><summary><strong>ข้อมูลเพิ่มเติมจากเอกสารล่าสุด</strong><span>' + pages.length + ' หน้าอ้างอิง</span></summary><div class="vector-db-details-body"><p class="vector-db-summary-text">' + esc(supplement.summary || '') + '</p>' + notes + '<div class="vector-db-source-caption">แหล่งข้อมูล: ' + esc(supplement.sourceFile || '') + '</div>' + renderVectorDbChunkButtons(pages.map((page) => 'cat7-v3-p' + page)) + '</div></details>';
-}
-
-async function openVectorDbChunk(chunkKey) {
-  const modalId = 'vectorDbChunkModal';
-  const body = document.getElementById('vectorDbChunkBody');
-  const title = document.getElementById('vectorDbChunkTitle');
-  const meta = document.getElementById('vectorDbChunkMeta');
-  if (!body || !title || !meta || !/^cat7-v3-p\d+$/.test(String(chunkKey))) return;
-  body.innerHTML = '<p class="form-hint">กำลังเปิดข้อมูลต้นทาง...</p>';
-  openModal(modalId);
-  try {
-    const result = await window.PMQA.api('/api/vector-db/chunks/' + encodeURIComponent(chunkKey));
-    const chunk = result.chunk;
-    const esc = window.PMQA.escapeHtml;
-    const page = Number(chunk.page_start);
-    title.textContent = 'ข้อมูลต้นทาง · PDF หน้า ' + page;
-    meta.textContent = (chunk.section_title || 'Vector DB') + ' · ' + chunk.chunk_key;
-    body.innerHTML = '<div class="vector-db-chunk-source"><div class="vector-db-chunk-meta">มิติ ' + esc(chunk.dimension || '-') + ' · ตัวชี้วัด ' + esc(chunk.indicator_no || '-') + ' · Chunk ' + esc(chunk.chunk_key) + '</div><pre>' + esc(chunk.content || '') + '</pre></div>';
-  } catch (error) {
-    closeModal(modalId);
-    if (/เข้าสู่ระบบ/.test(error.message || '')) openModal('loginModal');
-    else showToast(error.message || 'ไม่สามารถเปิดข้อมูลต้นทางได้', 'error');
-  }
-}
-
 function openModal(id) {
   const el = document.getElementById(id);
   if (!el) return;
@@ -1536,7 +1493,6 @@ function renderHomeView() {
           <div class="dim-card-criteria">
             <strong>เกณฑ์ประจำมิติ:</strong> ${esc(dim.criteria)}
           </div>
-          ${renderVectorDbDimensionSupplement(dim)}
           <div class="dim-groups-list">
             ${dimGroups.map((g) => `
               <div class="dim-group-pill">
