@@ -3,7 +3,6 @@ window.PMQA = {
     ? window.crypto.randomUUID()
     : 'pmqa-' + Date.now() + '-' + Math.random().toString(36).slice(2),
   data: null,
-  publicDimension71: null,
   currentView: 'home',
   notifFilter: 'all',
   compareMode: 'score',
@@ -168,171 +167,6 @@ function renderVectorDbGroupSupplement(group) {
   return '<details class="vector-db-details vector-db-group-details"><summary><strong>ข้อมูลจาก Vector DB</strong><span>' + countLabel + '</span></summary><div class="vector-db-details-body">' + (agencies.length ? '<div class="vector-db-source-caption">หน่วยงานตามเอกสาร: ' + esc(agencies.join(', ')) + '</div>' : '') + (indicatorRows || '<p class="vector-db-muted">ยังไม่พบตัวชี้วัดปัจจุบันที่จับคู่กับกลุ่มนี้ในเอกสาร</p>') + (proposedRows ? '<div class="vector-db-subsection-title">ข้อเสนอเพิ่มเติม (ยังไม่เปลี่ยนโครงสร้างจริง)</div>' + proposedRows : '') + (formRows ? '<div class="vector-db-subsection-title">แบบฟอร์มเสนอที่ยังไม่มีรายละเอียดตัวชี้วัด</div>' + formRows : '') + noteRows + '</div></details>';
 }
 
-function publicDimension71FieldValue(field) {
-  const esc = window.PMQA.escapeHtml;
-  if (field && field.value !== null && field.value !== undefined && String(field.value).trim() !== '') {
-    return '<span class="public-d71-value">' + esc(field.value) + '</span>';
-  }
-  const status = field?.status || 'not_specified';
-  const message = status === 'withheld_for_privacy'
-    ? 'ไม่เปิดเผยข้อมูลส่วนบุคคลในหน้าสาธารณะ'
-    : (status === 'blank_in_form' ? 'มีหัวข้อในแบบฟอร์ม แต่ยังไม่ได้กรอกข้อมูล' : 'ไม่ได้ระบุข้อมูลในเอกสารต้นฉบับ');
-  return '<span class="public-d71-missing">' + message + '</span>';
-}
-
-function renderPublicDimension71Field(label, field) {
-  const esc = window.PMQA.escapeHtml;
-  const source = field?.source ? '<div class="public-d71-field-source">แหล่งข้อมูล: ' + esc(field.source) + '</div>' : '';
-  const note = field?.note ? '<div class="public-d71-field-note">' + esc(field.note) + '</div>' : '';
-  return '<div class="public-d71-field"><div class="public-d71-field-label">' + esc(label) + '</div><div class="public-d71-field-content">' + publicDimension71FieldValue(field) + source + note + '</div></div>';
-}
-
-function renderPublicDimension71YearTable(title, fields) {
-  const esc = window.PMQA.escapeHtml;
-  const years = ['2566', '2567', '2568', '2569'];
-  const rows = years.map((year) => {
-    const field = fields?.[year] || null;
-    return '<tr><th scope="row">' + year + '</th><td>' + publicDimension71FieldValue(field) +
-      (field?.note ? '<div class="public-d71-field-note">' + esc(field.note) + '</div>' : '') +
-      '</td><td>' + esc(field?.source || 'ไม่ระบุแหล่งข้อมูล') + '</td></tr>';
-  }).join('');
-  return '<div class="public-d71-year-block"><h5>' + esc(title) + '</h5><div class="table-wrap"><table class="public-d71-year-table"><thead><tr><th>ปีงบประมาณ</th><th>ข้อมูล</th><th>แหล่งข้อมูล</th></tr></thead><tbody>' + rows + '</tbody></table></div></div>';
-}
-
-function renderPublicDimension71EvidenceButtons(chunkKeys) {
-  const esc = window.PMQA.escapeHtml;
-  const keys = [...new Set((Array.isArray(chunkKeys) ? chunkKeys : []).filter((key) => /^cat7-v3-p\d+$/.test(String(key))))];
-  if (!keys.length) return '';
-  return '<div class="public-d71-evidence-links"><span>หลักฐานต้นทาง:</span>' + keys.map((key) => {
-    const page = Number(String(key).match(/\d+$/)?.[0] || 0);
-    return '<button type="button" class="public-d71-page-link" onclick="openPublicDimension71Chunk(\'' + esc(key) + '\')">PDF หน้า ' + page + '</button>';
-  }).join('') + '</div>';
-}
-
-function renderPublicDimension71Indicator(indicator) {
-  const esc = window.PMQA.escapeHtml;
-  const name = indicator.name?.value || 'ไม่ได้ระบุชื่อตัวชี้วัด';
-  const score = indicator.score2569?.value;
-  const scoreText = score === null || score === undefined ? 'ไม่พบคะแนน' : String(score) + ' / 500 คะแนน';
-  const agency = indicator.responsibleAgency?.value || 'ไม่ได้ระบุหน่วยงาน';
-  const fields = [
-    ['คำนิยาม', indicator.definition],
-    ['วัตถุประสงค์', indicator.objective],
-    ['วิธีการเก็บข้อมูล', indicator.collectionMethod],
-    ['แหล่งข้อมูล', indicator.dataSource],
-    ['สูตรการคำนวณ', indicator.formula],
-    ['หน่วยวัด', indicator.unit],
-    ['หน่วยงาน/สำนักที่ประสานงาน', indicator.coordinator?.agency],
-    ['ชื่อผู้ประสานงาน', indicator.coordinator?.name],
-    ['ตำแหน่งผู้ประสานงาน', indicator.coordinator?.position],
-    ['เบอร์โทรศัพท์ผู้ประสานงาน', indicator.coordinator?.phone],
-    ['หมายเหตุการเป็นตัวชี้วัดบังคับ', indicator.mandatoryNote]
-  ];
-  const fieldHtml = fields.map(([label, field]) => renderPublicDimension71Field(label, field)).join('');
-  const reviewNotes = (indicator.reviewNotes || []).map((note) =>
-    '<div class="public-d71-review-note"><strong>' + esc(note.source === 'PDF' ? 'ความเห็นผู้ตรวจจาก PDF' : 'หมายเหตุใน Indicator Master') +
-    (note.page ? ' · หน้า ' + esc(note.page) : '') + '</strong><p>' + esc(note.text || '') + '</p></div>'
-  ).join('');
-  const reviewHtml = reviewNotes || '<p class="public-d71-muted">ไม่พบความเห็นผู้ตรวจที่ระบุไว้สำหรับรายการนี้</p>';
-  const detailName = indicator.detailFormName;
-  const detailNameNote = detailName?.status === 'blank_in_form'
-    ? '<div class="public-d71-field-note">แบบฟอร์มรายละเอียดมีหัวข้อชื่อ แต่ยังไม่ได้กรอกชื่อในหน้านี้ โดยใช้ชื่อจากตารางสรุปและ Indicator Master แทน</div>'
-    : '';
-  const keys = indicator.evidence?.chunkKeys || [];
-  const pages = (indicator.evidence?.pages || []).join(', ');
-  return '<article class="public-d71-indicator-card">' +
-    '<div class="public-d71-indicator-head"><div><div class="public-d71-indicator-number">ตัวชี้วัดที่ ' + esc(indicator.number) + '</div><h4>' + esc(name) + '</h4></div>' +
-    '<div class="public-d71-score"><strong>' + esc(scoreText) + '</strong><span>คะแนนปีงบประมาณ 2569</span></div></div>' +
-    '<div class="public-d71-indicator-meta"><span>หน่วยงานรับผิดชอบ: <strong>' + esc(agency) + '</strong></span><span>ประเภท: ตัวชี้วัดปัจจุบัน</span><span>หน้าอ้างอิง: ' + esc(pages || '-') + '</span></div>' +
-    detailNameNote +
-    '<h5>รายละเอียดและองค์ประกอบของตัวชี้วัด</h5><div class="public-d71-fields-grid">' + fieldHtml + '</div>' +
-    renderPublicDimension71YearTable('ค่าเป้าหมายรายปี', indicator.targets) +
-    renderPublicDimension71YearTable('ผลการดำเนินงานรายปี', indicator.performance) +
-    '<div class="public-d71-reviews"><h5>ความเห็นผู้ตรวจและหมายเหตุ</h5>' + reviewHtml + '</div>' +
-    renderPublicDimension71EvidenceButtons(keys) +
-    '<div class="public-d71-source-foot">เอกสารต้นทาง: ' + esc(indicator.evidence?.sourceFile || '') + '</div>' +
-  '</article>';
-}
-
-function renderPublicDimension71() {
-  const container = document.getElementById('publicDimension71Content');
-  if (!container) return;
-  const data = window.PMQA.publicDimension71;
-  if (!data) {
-    container.innerHTML = '<p class="public-d71-loading">กำลังโหลดข้อมูลตัวชี้วัดมิติ 7.1 ปีงบประมาณ 2569...</p>';
-    return;
-  }
-  if (data.error) {
-    container.innerHTML = '<div class="public-d71-error">ไม่สามารถโหลดข้อมูลสาธารณะมิติ 7.1 ได้: ' + window.PMQA.escapeHtml(data.error) + '</div>';
-    return;
-  }
-
-  const esc = window.PMQA.escapeHtml;
-  const groups = Array.isArray(data.groups) ? data.groups : [];
-  const counts = data.counts || {};
-  const groupsHtml = groups.map((group) => {
-    const indicatorHtml = (group.indicators || []).map(renderPublicDimension71Indicator).join('');
-    const formsHtml = (group.proposalForms || []).map((form) =>
-      '<div class="public-d71-proposal"><strong>แบบฟอร์มเสนอเพิ่มเติม · ยังไม่ใช่ตัวชี้วัดปัจจุบัน</strong><p>' +
-      esc(form.note || 'มีแบบฟอร์มในเอกสาร แต่ยังไม่มีรายละเอียดตัวชี้วัด') + '</p>' +
-      '<div>หน้าอ้างอิง: ' + esc((form.pages || []).join(', ') || '-') + '</div>' +
-      renderPublicDimension71EvidenceButtons(form.chunkKeys || []) + '</div>'
-    ).join('');
-    const emptyHtml = !(group.indicators || []).length
-      ? '<div class="public-d71-empty-group">ยังไม่มีการระบุตัวชี้วัดปัจจุบันในเอกสารปีงบประมาณ 2569</div>'
-      : '';
-    return '<section class="public-d71-group"><div class="public-d71-group-head"><div><div class="public-d71-group-code">' +
-      esc(group.code) + (group.isMandatory ? ' · กลุ่มบังคับ' : '') + '</div><h3>' + esc(group.name) + '</h3></div>' +
-      '<div class="public-d71-group-count">' + (group.indicators || []).length + ' ตัวชี้วัด</div></div>' +
-      (group.rule ? '<div class="public-d71-rule">หลักเกณฑ์: ' + esc(group.rule) + '</div>' : '') +
-      (group.description ? '<p class="public-d71-group-description">' + esc(group.description) + '</p>' : '') +
-      (group.objective ? '<p class="public-d71-group-objective"><strong>วัตถุประสงค์ของกลุ่ม:</strong> ' + esc(group.objective) + '</p>' : '') +
-      indicatorHtml + emptyHtml + formsHtml + '</section>';
-  }).join('');
-
-  const integrityWarning = counts.groups !== 4 || counts.currentIndicators !== 5
-    ? '<div class="public-d71-integrity-warning">โปรดตรวจสอบความครบถ้วนของข้อมูล: พบ ' + esc(counts.groups) + ' กลุ่ม และ ' + esc(counts.currentIndicators) + ' ตัวชี้วัด</div>'
-    : '';
-  const dimensionEvidenceKeys = data.dimension?.evidence?.chunkKeys || [];
-  container.innerHTML =
-    '<div class="public-d71-heading"><div><div class="public-d71-eyebrow">สำนักงานปลัดกระทรวงการคลัง · PMQA หมวด 7</div>' +
-    '<h2 id="publicD71Heading">ตัวชี้วัดมิติ 7.1 ที่นำเสนอในปีงบประมาณ 2569</h2>' +
-    '<p>ข้อมูลตัวชี้วัดตามพันธกิจหลัก แผนยุทธศาสตร์ และผลการปรับปรุงการดำเนินการตามกฎหมาย พร้อมรายละเอียดและหลักฐานต้นทาง</p></div>' +
-    '<span class="public-d71-public-label">ข้อมูลสาธารณะ · ไม่ต้องเข้าสู่ระบบ</span></div>' +
-    (data.dimension?.summary ? '<p class="public-d71-dimension-summary">' + esc(data.dimension.summary) + '</p>' : '') +
-    (data.dimension?.description ? '<div class="public-d71-context"><strong>คำอธิบายมิติ</strong><p>' + esc(data.dimension.description) + '</p></div>' : '') +
-    (data.dimension?.criteria ? '<div class="public-d71-context"><strong>เกณฑ์ของมิติ</strong><p>' + esc(data.dimension.criteria) + '</p></div>' : '') +
-    '<div class="public-d71-stats"><div><strong>' + esc(counts.currentIndicators || 0) + '</strong><span>ตัวชี้วัดปัจจุบัน</span></div>' +
-    '<div><strong>' + esc(counts.groups || 0) + '</strong><span>กลุ่มตัวชี้วัด</span></div>' +
-    '<div><strong>' + esc(counts.groupsWithoutCurrentIndicators || 0) + '</strong><span>กลุ่มที่ยังไม่มีตัวชี้วัดปัจจุบัน</span></div></div>' +
-    integrityWarning + '<div class="public-d71-groups">' + groupsHtml + '</div>' +
-    '<div class="public-d71-source-footer">แหล่งข้อมูล: ' + esc(data.source?.sourceFile || '') +
-    ' · เปิดดูได้โดยไม่ต้อง Login · ข้อมูลต้นทางแสดงเฉพาะส่วนที่เชื่อมโยงกับมิติ 7.1</div>' +
-    renderPublicDimension71EvidenceButtons(dimensionEvidenceKeys);
-}
-
-async function openPublicDimension71Chunk(chunkKey) {
-  const modalId = 'vectorDbChunkModal';
-  const body = document.getElementById('vectorDbChunkBody');
-  const title = document.getElementById('vectorDbChunkTitle');
-  const meta = document.getElementById('vectorDbChunkMeta');
-  if (!body || !title || !meta || !/^cat7-v3-p\d+$/.test(String(chunkKey))) return;
-  body.innerHTML = '<p class="form-hint">กำลังเปิดข้อมูลต้นทาง...</p>';
-  openModal(modalId);
-  try {
-    const result = await window.PMQA.api('/api/public/pmqa7/dimension/7.1/chunks/' + encodeURIComponent(chunkKey));
-    const chunk = result.chunk;
-    const esc = window.PMQA.escapeHtml;
-    title.textContent = 'ข้อมูลต้นทาง · PDF หน้า ' + Number(chunk.page_start);
-    meta.textContent = (chunk.section_title || 'Vector DB') + ' · ' + chunk.chunk_key;
-    body.innerHTML = '<div class="vector-db-chunk-source"><div class="vector-db-chunk-meta">มิติ 7.1 · Chunk ' + esc(chunk.chunk_key) +
-      '</div><pre>' + esc(chunk.content || '') + '</pre></div>';
-  } catch (error) {
-    closeModal(modalId);
-    showToast(error.message || 'ไม่สามารถเปิดข้อมูลต้นทางได้', 'error');
-  }
-}
-
 async function openVectorDbChunk(chunkKey) {
   const modalId = 'vectorDbChunkModal';
   const body = document.getElementById('vectorDbChunkBody');
@@ -491,16 +325,8 @@ function efHideChartTip() {
 /* ---------- Data Bootstrap & Live Events ---------- */
 async function refreshBootstrap() {
   const prevUserId = window.PMQA.data?.user?.id || null;
-  const [bootstrapResult, publicResult] = await Promise.allSettled([
-    window.PMQA.api('/api/bootstrap'),
-    window.PMQA.api('/api/public/pmqa7/dimension/7.1?fiscalYear=2569')
-  ]);
-  if (bootstrapResult.status !== 'fulfilled') throw bootstrapResult.reason;
-  const data = bootstrapResult.value;
+  const data = await window.PMQA.api('/api/bootstrap');
   window.PMQA.data = data;
-  window.PMQA.publicDimension71 = publicResult.status === 'fulfilled'
-    ? publicResult.value
-    : { error: publicResult.reason?.message || 'ไม่สามารถโหลดข้อมูลสาธารณะมิติ 7.1 ได้' };
   if ((data.user?.id || null) !== prevUserId) {
     window.PMQA.dashboardLogs = null;
     window.PMQA.dashboardLogsForUserId = null;
@@ -566,7 +392,6 @@ function renderAll() {
 
   renderAuthHeader();
   renderNotifications();
-  renderPublicDimension71();
   renderHomeView();
   renderExamplesView();
   if (typeof refreshMarkdownSelectors === 'function') {
