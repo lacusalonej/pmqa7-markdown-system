@@ -1924,6 +1924,18 @@ function renderSummaryTable() {
   const dimFilter = document.getElementById('filterDimension')?.value || 'all';
   const agencyFilter = document.getElementById('filterAgency')?.value || 'all';
   const scoreFilter = document.getElementById('filterScore')?.value || 'all';
+  const hasActiveSearch = Boolean(q) || dimFilter !== 'all' || agencyFilter !== 'all' || scoreFilter !== 'all';
+  const tableWrap = document.getElementById('summaryTableWrap');
+  const scrollHint = document.getElementById('summaryTableScrollHint');
+
+  if (tableWrap) tableWrap.hidden = !hasActiveSearch;
+  if (scrollHint) scrollHint.hidden = !hasActiveSearch;
+
+  if (!hasActiveSearch) {
+    const tbody = document.getElementById('summaryTableBody');
+    if (tbody) tbody.innerHTML = '';
+    return;
+  }
 
   const filtered = indicators.filter((ind) => {
     if (dimFilter !== 'all' && ind.dimensionId !== dimFilter) return false;
