@@ -1965,6 +1965,21 @@ function openIndicatorDetail(indId) {
 
 /* ---------- Initialization ---------- */
 document.addEventListener('DOMContentLoaded', async () => {
+  // Back to top button: show only after the page has been scrolled down.
+  const backToTopBtn = document.getElementById('backToTopBtn');
+  if (backToTopBtn) {
+    const updateBackToTopVisibility = () => {
+      const scrollPosition = window.scrollY || document.documentElement.scrollTop || 0;
+      backToTopBtn.hidden = scrollPosition <= 320;
+    };
+    window.addEventListener('scroll', updateBackToTopVisibility, { passive: true });
+    backToTopBtn.addEventListener('click', () => {
+      const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+    });
+    updateBackToTopVisibility();
+  }
+
   const savedFont = localStorage.getItem('pmqa_font_size') || '16';
   applyFontSize(savedFont);
 
