@@ -1965,6 +1965,35 @@ function openIndicatorDetail(indId) {
 
 /* ---------- Initialization ---------- */
 document.addEventListener('DOMContentLoaded', async () => {
+  // Light / dark theme toggle with a persistent user preference.
+  const themeToggleBtn = document.getElementById('themeToggleBtn');
+  if (themeToggleBtn) {
+    const updateThemeToggle = () => {
+      const isDark = document.documentElement.dataset.theme === 'dark';
+      const actionLabel = isDark ? 'สลับเป็นโหมดกลางวัน' : 'สลับเป็นโหมดกลางคืน';
+      themeToggleBtn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+      themeToggleBtn.setAttribute('aria-label', actionLabel);
+      themeToggleBtn.setAttribute('title', actionLabel);
+      const label = document.getElementById('themeToggleLabel');
+      if (label) label.textContent = isDark ? 'โหมดกลางวัน' : 'โหมดกลางคืน';
+      const themeColor = document.querySelector('meta[name="theme-color"]');
+      if (themeColor) themeColor.setAttribute('content', isDark ? '#0C1524' : '#0B2044');
+    };
+
+    updateThemeToggle();
+    themeToggleBtn.addEventListener('click', () => {
+      const nextTheme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      if (nextTheme === 'dark') document.documentElement.dataset.theme = 'dark';
+      else document.documentElement.removeAttribute('data-theme');
+      try {
+        localStorage.setItem('pmqa_theme', nextTheme);
+      } catch (error) {
+        // Theme remains active for this session if browser storage is unavailable.
+      }
+      updateThemeToggle();
+    });
+  }
+
   // Back to top button: show only after the page has been scrolled down.
   const backToTopBtn = document.getElementById('backToTopBtn');
   if (backToTopBtn) {
