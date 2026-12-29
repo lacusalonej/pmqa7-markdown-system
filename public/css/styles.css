@@ -260,6 +260,38 @@ code {
   transition: width 0.22s ease, transform 0.24s ease;
 }
 
+/* Ministry of Finance 150th Anniversary Building — white vector watermark */
+.sidebar-building-watermark {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 0;
+  height: clamp(205px, 29vh, 270px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  overflow: hidden;
+  opacity: 0.25;
+  pointer-events: none;
+  user-select: none;
+}
+
+.sidebar-building-watermark img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+}
+
+.sidebar-brand,
+.sidebar-nav,
+.sidebar-footer {
+  position: relative;
+  z-index: 1;
+}
+
 .sidebar-brand {
   display: flex;
   align-items: center;

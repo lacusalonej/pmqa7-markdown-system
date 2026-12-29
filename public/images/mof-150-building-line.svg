@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 440" fill="none" role="img" aria-labelledby="title desc">
+  <title id="title">อาคาร 150 ปี กระทรวงการคลัง</title>
+  <desc id="desc">ภาพลายเส้นอาคารกระจกสูงพร้อมลายเรขาคณิตรูปเพชรที่ด้านหน้า</desc>
+  <defs>
+    <clipPath id="building-shape">
+      <path d="M32 410V147L90 130V95L106 83V52H254V83L270 95V130L328 147V410Z"/>
+    </clipPath>
+    <pattern id="diamond-grid" width="72" height="72" patternUnits="userSpaceOnUse">
+      <path d="M0 36L36 0L72 36L36 72Z M-36 36L0 0L36 36L0 72Z M36 36L72 0L108 36L72 72Z"
+            stroke="#FFFFFF" stroke-width="1.35" stroke-linejoin="round"/>
+    </pattern>
+  </defs>
+
+  <g stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Main silhouette and stepped wings -->
+    <path d="M32 410V147L90 130V95L106 83V52H254V83L270 95V130L328 147V410"
+          stroke-width="2.1"/>
+    <path d="M100 91H260M106 52H254M180 52V28M174 28H186" stroke-width="1.6"/>
+    <path d="M32 147L90 130L106 130M328 147L270 130L254 130" stroke-width="1.5"/>
+    <path d="M25 410H335" stroke-width="1.8"/>
+    <path d="M42 410V156L95 140M318 410V156L265 140" stroke-width="1.1" opacity=".8"/>
+
+    <!-- Central glass facade: floor lines and mullions -->
+    <g clip-path="url(#building-shape)" stroke-width="1.05" opacity=".78">
+      <path d="M108 76H252M108 98H252M108 120H252M108 142H252M108 164H252M108 186H252M108 208H252M108 230H252M108 252H252M108 274H252M108 296H252M108 318H252M108 340H252M108 362H252M108 384H252M108 406H252"/>
+      <path d="M122 52V410M140 52V410M158 52V410M176 52V410M194 52V410M212 52V410M230 52V410M248 52V410"/>
+      <!-- Side wings -->
+      <path d="M34 162H104M34 184H104M34 206H104M34 228H104M34 250H104M34 272H104M34 294H104M34 316H104M34 338H104M34 360H104M34 382H104M256 162H326M256 184H326M256 206H326M256 228H326M256 250H326M256 272H326M256 294H326M256 316H326M256 338H326M256 360H326M256 382H326"/>
+      <path d="M52 145V410M70 139V410M88 132V410M272 132V410M290 139V410M308 145V410"/>
+    </g>
+
+    <!-- Signature geometric diamond facade pattern -->
+    <g clip-path="url(#building-shape)" opacity=".94">
+      <rect x="105" y="188" width="150" height="218" fill="url(#diamond-grid)"/>
+      <path d="M180 190L126 244L180 298L234 244Z
+               M126 244L72 298L126 352L180 298L234 352L288 298L234 244
+               M180 298L126 352L180 406L234 352Z"
+            stroke="#FFFFFF" stroke-width="1.7"/>
+      <path d="M105 220L180 295L255 220M105 292L180 367L255 292M105 364L146 405M255 364L214 405"
+            stroke="#FFFFFF" stroke-width="1.15" opacity=".9"/>
+    </g>
+
+    <!-- Entrance and podium -->
+    <path d="M32 386H328M38 396H322M118 410V376H242V410" stroke-width="1.5"/>
+    <path d="M135 410V382H225V410M149 410V382M180 382V410M211 382V410" stroke-width="1.1" opacity=".8"/>
+    <path d="M96 52V410M264 52V410" stroke-width="1.2" opacity=".9"/>
+    <!-- Roof and facade accents -->
+    <path d="M111 58H249M112 69H248M112 80H248M36 153L99 135M324 153L261 135" stroke-width="1" opacity=".75"/>
+  </g>
+</svg>
