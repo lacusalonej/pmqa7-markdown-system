@@ -260,44 +260,6 @@ code {
   transition: width 0.22s ease, transform 0.24s ease;
 }
 
-/* Ministry emblem watermark: centered vertically, half cropped at sidebar edge */
-.sidebar-emblem-watermark {
-  position: absolute;
-  top: 50%;
-  right: -39%;
-  width: 78%;
-  max-width: 210px;
-  height: auto;
-  transform: translateY(-50%);
-  opacity: 0.25;
-  z-index: 0;
-  pointer-events: none;
-  user-select: none;
-  overflow: visible;
-}
-
-.sidebar-emblem-watermark img {
-  display: block;
-  width: 100%;
-  height: auto;
-  object-fit: contain;
-}
-
-.sidebar > .sidebar-brand,
-.sidebar > .sidebar-nav,
-.sidebar > .sidebar-footer {
-  position: relative;
-  z-index: 1;
-}
-
-@media (min-width: 1025px) {
-  .app-shell.sidebar-collapsed .sidebar-emblem-watermark {
-    width: 150px;
-    max-width: none;
-    right: -75px;
-  }
-}
-
 .sidebar-brand {
   display: flex;
   align-items: center;
