@@ -103,8 +103,8 @@ window.PMQA = {
 };
 
 const VIEW_META = {
-  home: { breadcrumb: 'ภาพรวมผู้บริหาร', title: 'ภาพรวมผลการดำเนินงาน PMQA หมวด 7' },
-  examples: { breadcrumb: 'คำอธิบายตัวชี้วัด', title: 'คำอธิบายตัวชี้วัดและรายงานสรุป' },
+  home: { breadcrumb: 'ภาพรวมข้อมูล PMQA', title: 'ภาพรวมข้อมูล PMQA หมวด 7' },
+  examples: { breadcrumb: 'อ่านข้อมูลตัวชี้วัด', title: 'อ่านคำอธิบายตัวชี้วัดและข้อมูลอ้างอิง' },
   markdown: { breadcrumb: 'ฟอร์ม Markdown & AI', title: 'แบบฟอร์ม Markdown และวิเคราะห์ความเสี่ยง AI' },
   admin: { breadcrumb: 'ระบบ Admin หลังบ้าน', title: 'บริหารจัดการระบบ PMQA7' }
 };
@@ -395,7 +395,7 @@ function renderAuthHeader() {
     if (sidebarSlot) {
       sidebarSlot.innerHTML = `
         <div class="sidebar-user-card">
-          <div class="sidebar-guest-note">โหมดผู้เยี่ยมชม • เข้าสู่ระบบเพื่อจัดการข้อมูล</div>
+          <div class="sidebar-guest-note">โหมดอ่านข้อมูล • ศึกษารายละเอียด PMQA ได้ที่นี่</div>
           <button type="button" class="btn btn-gold btn-sm sidebar-login-btn" id="sidebarLoginBtn" style="width:100%;" title="เข้าสู่ระบบ">
             ${window.PMQA.icons.login}
             <span class="sidebar-btn-label">เข้าสู่ระบบ</span>
@@ -559,7 +559,9 @@ function getPage2Indicators() {
 function buildExampleSheetHtml(ind, dim, grp) {
   const esc = window.PMQA.escapeHtml;
   const tier = window.PMQA.getScoreTier(ind.score69);
+  const scoreLabel = ind.score69 == null || ind.score69 === '' ? 'ไม่มีคะแนนอ้างอิง' : tier.label;
   const fiscalYear = window.PMQA.data?.meta?.fiscalYear || '2569';
+  const canDownloadForm = window.PMQA.data?.user?.role === 'admin';
   const coordsHtml = (ind.coordinators || []).map((c) => `
     <div style="margin-bottom:4px;">
       ${c.name ? `<strong>ชื่อ-นามสกุล:</strong> ${esc(c.name)} &nbsp;|&nbsp;` : ''}
@@ -572,16 +574,13 @@ function buildExampleSheetHtml(ind, dim, grp) {
   return `
     <div class="example-sheet-header">
       <div style="min-width:0;flex:1 1 280px;">
-        <span class="badge badge-navy">ฐานข้อมูลตัวชี้วัด หมวด 7 • ตัวชี้วัดที่ ${esc(ind.number)}</span>
+        <span class="badge badge-navy">รายละเอียดข้อมูลตัวชี้วัด หมวด 7 • รายการที่ ${esc(ind.number)}</span>
         <h4 class="example-sheet-title">${esc(ind.name)}</h4>
         <div class="example-sheet-org">สำนักงานปลัดกระทรวงการคลัง ประจำปีงบประมาณ ${esc(fiscalYear)}</div>
       </div>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-        <span class="badge ${tier.cls}">${tier.label}</span>
-        <button type="button" class="btn btn-sm btn-primary" onclick="downloadIndicatorFormXlsx('${esc(ind.id)}')">
-          ${window.PMQA.icons.download}
-          <span>ดาวน์โหลดฟอร์ม (.xlsx)</span>
-        </button>
+        <span class="badge ${tier.cls}">${scoreLabel}</span>
+        ${canDownloadForm ? `<button type="button" class="btn btn-sm btn-primary" onclick="downloadIndicatorFormXlsx('${esc(ind.id)}')">${window.PMQA.icons.download}<span>ดาวน์โหลดแบบฟอร์ม Excel (Admin)</span></button>` : ''}
       </div>
     </div>
     <table class="doc-table">
@@ -644,7 +643,7 @@ function buildExampleSheetHtml(ind, dim, grp) {
         <td style="white-space:pre-line;">${esc(ind.formula || '-')}</td>
       </tr>
       <tr>
-        <th>ผลการดำเนินงาน</th>
+        <th>ผลการดำเนินงานที่บันทึกไว้</th>
         <td>
           <table class="mini-year-table">
             <thead>
@@ -662,14 +661,14 @@ function buildExampleSheetHtml(ind, dim, grp) {
         </td>
       </tr>
       <tr>
-        <th>ผลคะแนน PMQA ปี 69 (คะแนนเต็ม 500 คะแนน)</th>
+        <th>คะแนน PMQA ปี 69 (ข้อมูลอ้างอิง • คะแนนเต็ม 500 คะแนน)</th>
         <td>
           <span class="badge ${tier.cls}">${tier.label}</span>
           ${ind.secretaryNote ? `<div style="margin-top:6px;"><strong>ข้อเสนอแนะจากฝ่ายเลขาฯ:</strong> ${esc(ind.secretaryNote)}</div>` : ''}
         </td>
       </tr>
       <tr>
-        <th>ความเห็นจากผู้ตรวจ</th>
+        <th>ความเห็นจากผู้ตรวจ (ข้อมูลอ้างอิง)</th>
         <td>${esc(ind.inspectorComment || '-')}</td>
       </tr>
       <tr>
@@ -776,7 +775,7 @@ function renderDimAvgBarChart(m) {
     const y = pad.top + plotH - barH;
     const isTop = d.avg === maxAvg && maxAvg > 0;
     const fill = isTop ? '#0B2044' : '#173D70';
-    const tip = esc(`<strong>มิติ ${d.dim.code} ${d.dim.shortTitle || ''}</strong>คะแนนเฉลี่ย: ${d.avg.toFixed(1)} / 500 (${d.pct.toFixed(1)}%)<br>เต็ม 500: ${d.max500} • 0 คะแนน: ${d.zero}`);
+    const tip = esc(`<strong>มิติ ${d.dim.code} ${d.dim.shortTitle || ''}</strong>คะแนนเฉลี่ยอ้างอิง: ${d.avg.toFixed(1)} / 500 (${d.pct.toFixed(1)}%)<br>เต็ม 500: ${d.max500} • 0 คะแนน: ${d.zero}`);
     const safeDimId = esc(d.dim.id);
     return `
       <g class="chart-bar-interactive" tabindex="0" role="button" aria-label="มิติ ${esc(d.dim.code)} เฉลี่ย ${d.avg.toFixed(1)} คะแนน"
@@ -797,7 +796,7 @@ function renderDimAvgBarChart(m) {
   }).join('');
 
   el.innerHTML = `
-    <svg class="chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="กราฟแท่งแสดงคะแนนเฉลี่ย PMQA แยกรายมิติ 7.1 ถึง 7.6">
+    <svg class="chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="กราฟแท่งแสดงคะแนนเฉลี่ยอ้างอิง PMQA แยกรายมิติ 7.1 ถึง 7.6">
       ${gridLines}
       ${bars}
       <line x1="${pad.left}" y1="${avgY}" x2="${W - pad.right}" y2="${avgY}" stroke="#C9A45C" stroke-width="2" stroke-dasharray="6 4" />
@@ -805,9 +804,9 @@ function renderDimAvgBarChart(m) {
       <text x="${W - pad.right - 46}" y="${Math.max(16, avgY - 9)}" text-anchor="middle" font-size="10" font-weight="700" fill="#E7D3A4">เฉลี่ย ${m.avgScore.toFixed(1)}</text>
     </svg>
     <div class="chart-legend" style="margin-top:8px;">
-      <span class="chart-legend-item"><span class="legend-dot" style="background:#0B2044;"></span>มิติคะแนนเฉลี่ยสูงสุด</span>
-      <span class="chart-legend-item"><span class="legend-dot" style="background:#173D70;"></span>คะแนนเฉลี่ยรายมิติ</span>
-      <span class="chart-legend-item"><span class="legend-line"></span>ค่าเฉลี่ยรวม (${m.avgScore.toFixed(1)} คะแนน)</span>
+      <span class="chart-legend-item"><span class="legend-dot" style="background:#0B2044;"></span>มิติที่มีคะแนนอ้างอิงเฉลี่ยสูงสุด</span>
+      <span class="chart-legend-item"><span class="legend-dot" style="background:#173D70;"></span>คะแนนเฉลี่ยอ้างอิงรายมิติ</span>
+      <span class="chart-legend-item"><span class="legend-line"></span>ค่าเฉลี่ยอ้างอิงรวม (${m.avgScore.toFixed(1)} คะแนน)</span>
     </div>
   `;
 }
@@ -857,7 +856,7 @@ function renderScoreDonutChart(m) {
 
   const criteriaHtml = [
     '<section class="donut-criteria-card" aria-labelledby="donutScoreCriteriaTitle">',
-    '<h5 class="donut-criteria-title" id="donutScoreCriteriaTitle">เงื่อนไขการพิจารณาการให้คะแนน</h5>',
+    '<h5 class="donut-criteria-title" id="donutScoreCriteriaTitle">คำอธิบายเกณฑ์ระดับคะแนน (ข้อมูลอ้างอิง)</h5>',
     '<ol class="donut-criteria-list">',
     segments.map((segment) => {
       const pct = ((segment.value / total) * 100).toFixed(1);
@@ -869,13 +868,13 @@ function renderScoreDonutChart(m) {
   el.innerHTML = `
     <div class="donut-layout">
       <div class="donut-svg-wrap">
-        <svg viewBox="0 0 186 186" class="chart-svg" style="transform:rotate(-90deg);" role="img" aria-label="กราฟโดนัทแสดงสัดส่วนระดับคะแนนตัวชี้วัด">
+        <svg viewBox="0 0 186 186" class="chart-svg" style="transform:rotate(-90deg);" role="img" aria-label="กราฟโดนัทแสดงสัดส่วนข้อมูลคะแนนตัวชี้วัดที่บันทึกไว้">
           <circle cx="93" cy="93" r="${R}" fill="none" stroke="#EEF2F7" stroke-width="24" />
           ${circles}
         </svg>
         <div class="donut-center">
           <div class="donut-center-num">${scoreTotal}</div>
-          <div class="donut-center-lbl">รายการมีคะแนน</div>
+          <div class="donut-center-lbl">รายการมีคะแนนอ้างอิง</div>
         </div>
       </div>
       <div class="donut-legend-list">${legend}</div>
@@ -905,7 +904,7 @@ function renderDimProgressChart(m) {
               </div>
               <div class="dim-progress-score">${Math.round(d.avg)}<small> / 500 (${d.pct.toFixed(0)}%)</small></div>
             </div>
-            <div class="dim-progress-track" role="progressbar" aria-valuenow="${Math.round(d.pct)}" aria-valuemin="0" aria-valuemax="100" aria-label="ความก้าวหน้ามิติ ${esc(d.dim.code)}">
+            <div class="dim-progress-track" role="progressbar" aria-valuenow="${Math.round(d.pct)}" aria-valuemin="0" aria-valuemax="100" aria-label="สัดส่วนคะแนนอ้างอิงของมิติ ${esc(d.dim.code)}">
               <div class="dim-progress-fill ${cls}" style="width:${Math.max(2, Math.min(100, d.pct)).toFixed(1)}%;"></div>
             </div>
             <div class="dim-progress-meta">
@@ -925,16 +924,17 @@ function renderDimCompareChart(m) {
   const subtitle = document.getElementById('chartCompareSubtitle');
   if (!el) return;
 
-  if (toggle) toggle.hidden = !m.hasStatus;
-  const mode = (m.hasStatus && window.PMQA.compareMode === 'status') ? 'status' : 'score';
+  const canViewAssessmentWorkflow = window.PMQA.data?.user?.role === 'admin';
+  if (toggle) toggle.hidden = !canViewAssessmentWorkflow;
+  const mode = (canViewAssessmentWorkflow && m.hasStatus && window.PMQA.compareMode === 'status') ? 'status' : 'score';
   if (subtitle) {
     subtitle.textContent = mode === 'status'
       ? 'จำนวนตัวชี้วัดที่อนุมัติแล้ว เทียบกับที่ต้องปรับปรุง/รอตรวจ'
-      : 'จำนวนตัวชี้วัดที่มีคะแนน ≥ 300 เทียบกับต่ำกว่า 300 คะแนน';
+      : 'จำนวนรายการตามคะแนนอ้างอิงตั้งแต่ 300 เทียบกับต่ำกว่า 300 คะแนน';
   }
 
-  const labelA = mode === 'status' ? 'อนุมัติแล้ว' : 'คะแนน ≥ 300';
-  const labelB = mode === 'status' ? 'ต้องปรับปรุง / รอตรวจ' : 'คะแนน < 300';
+  const labelA = mode === 'status' ? 'อนุมัติแล้ว' : 'คะแนนอ้างอิง ≥ 300';
+  const labelB = mode === 'status' ? 'ต้องปรับปรุง / รอตรวจ' : 'คะแนนอ้างอิง < 300';
   const colorA = mode === 'status' ? '#0F6E52' : '#0B2044';
   const colorB = mode === 'status' ? '#B42336' : '#C9A45C';
 
@@ -989,7 +989,7 @@ function renderDimCompareChart(m) {
   }).join('');
 
   el.innerHTML = `
-    <svg class="chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="กราฟแท่งเปรียบเทียบผลการประเมินรายมิติ">
+    <svg class="chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${mode === 'status' ? 'กราฟแสดงสถานะข้อมูลรายมิติ' : 'กราฟเปรียบเทียบคะแนนอ้างอิงรายมิติ'}">
       ${grid}
       ${groupsSvg}
     </svg>
@@ -1024,7 +1024,8 @@ function renderIndicatorStatusSection(m) {
   let tiles = [];
   let scoreOnly = false;
 
-  if (m.hasStatus) {
+  const canViewAssessmentWorkflow = window.PMQA.data?.user?.role === 'admin';
+  if (m.hasStatus && canViewAssessmentWorkflow) {
     if (heading) heading.textContent = 'สถานะตัวชี้วัดและผลการตรวจประเมิน';
     if (pill) { pill.textContent = 'สถานะจริงจากฐานข้อมูล'; pill.hidden = false; }
     if (desc) { desc.textContent = 'สรุปจำนวนตัวชี้วัดตามขั้นตอนการอนุมัติและผลคะแนนปีงบประมาณปัจจุบัน'; desc.hidden = false; }
@@ -1037,7 +1038,7 @@ function renderIndicatorStatusSection(m) {
     ];
     if (note) note.hidden = true;
   } else {
-    if (heading) heading.textContent = 'คะแนน PMQA หมวด 7';
+    if (heading) heading.textContent = 'สรุปข้อมูลคะแนน PMQA หมวด 7';
     if (pill) { pill.textContent = ''; pill.hidden = true; }
     if (desc) { desc.textContent = ''; desc.hidden = true; }
     if (note) note.hidden = true;
@@ -1095,7 +1096,7 @@ function renderExecutiveAttention(m) {
     { id: 'low', label: 'ต่ำกว่า 300 คะแนน', items: lowItems }
   ];
 
-  if (m.hasStatus) {
+  if (m.hasStatus && window.PMQA.data?.user?.role === 'admin') {
     const revItems = m.indicators.filter((i) => i.status === 'needs_revision').sort((a, b) => a.number - b.number);
     const pendItems = m.indicators.filter((i) => i.status === 'pending_review').sort((a, b) => a.number - b.number);
     tabs.push({ id: 'needs_revision', label: 'ต้องปรับปรุง', items: revItems });
@@ -1187,13 +1188,12 @@ function renderRecentActivity() {
 
   if (!user) {
     if (toggle) toggle.hidden = true;
-    if (sub) sub.textContent = 'ข้อมูลประวัติการใช้งานสงวนสิทธิ์สำหรับผู้ที่เข้าสู่ระบบ';
+    if (sub) sub.textContent = 'ส่วนนี้เป็นบันทึกการดูแลระบบสำหรับผู้ดูแลที่ได้รับอนุญาต';
     listEl.innerHTML = `
       <div class="empty-state">
         <div class="empty-state-icon">${window.PMQA.icons.lock}</div>
-        <h4>เข้าสู่ระบบเพื่อดูกิจกรรมล่าสุด</h4>
-        <p>บันทึกประวัติการแก้ไข การส่งตรวจ และการแจ้งเตือนจะแสดงเฉพาะบัญชีที่ได้รับอนุญาต</p>
-        <button type="button" class="btn btn-sm btn-primary" onclick="openModal('loginModal')">เข้าสู่ระบบ</button>
+        <h4>บันทึกการดูแลระบบ (สำหรับผู้ดูแลเท่านั้น)</h4>
+        <p>ส่วนนี้ใช้แสดงประวัติการเปลี่ยนแปลงและการแจ้งเตือนภายในระบบ ผู้ใช้งานทั่วไปสามารถอ่านข้อมูล PMQA ได้โดยไม่ต้องเข้าถึงส่วนนี้</p>
       </div>
     `;
     return;
@@ -1239,7 +1239,7 @@ function renderRecentActivity() {
 
   // Editor view: real notifications + recently updated indicators from /api/bootstrap
   if (toggle) toggle.hidden = true;
-  if (sub) sub.textContent = 'อัปเดตตัวชี้วัดและการแจ้งเตือนที่เกี่ยวข้องกับบัญชีของคุณ';
+  if (sub) sub.textContent = 'ข้อมูลและการแจ้งเตือนที่เกี่ยวข้องกับบัญชีของคุณ';
   const events = [];
   (window.PMQA.data?.notifications || []).forEach((n) => {
     events.push({
@@ -1300,18 +1300,18 @@ function renderHomeView() {
     const dash = (Math.max(0, Math.min(100, m.avgPct)) / 100) * circ;
     ringEl.innerHTML = `
       <div class="exec-ring-wrap">
-        <svg viewBox="0 0 82 82" role="img" aria-label="คะแนนเฉลี่ยรวม ${m.avgPct.toFixed(1)} เปอร์เซ็นต์">
+        <svg viewBox="0 0 82 82" role="img" aria-label="คะแนนเฉลี่ยอ้างอิงรวม ${m.avgPct.toFixed(1)} เปอร์เซ็นต์">
           <circle cx="41" cy="41" r="${r}" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="8" />
           <circle cx="41" cy="41" r="${r}" fill="none" stroke="#C9A45C" stroke-width="8" stroke-linecap="round"
                   stroke-dasharray="${dash.toFixed(1)} ${circ.toFixed(1)}" />
         </svg>
         <div class="exec-ring-center">
           <span class="exec-ring-pct">${m.avgPct.toFixed(1)}%</span>
-          <span class="exec-ring-sub">เฉลี่ย</span>
+          <span class="exec-ring-sub">เฉลี่ยอ้างอิง</span>
         </div>
       </div>
       <div class="exec-score-meta">
-        <div class="exec-score-label">คะแนนเฉลี่ยรวม ปี ${esc(fiscalYear)}</div>
+        <div class="exec-score-label">คะแนนเฉลี่ยอ้างอิง ปี ${esc(fiscalYear)}</div>
         <div class="exec-score-value">${m.avgScore.toFixed(1)} <small>/ 500</small></div>
         <div class="exec-score-note">คะแนนเต็ม 500: ${m.count500} รายการ</div>
       </div>
@@ -1321,16 +1321,16 @@ function renderHomeView() {
   // Section 2: 4 Executive KPI Cards
   const kpiGrid = document.getElementById('heroStatsGrid');
   if (kpiGrid) {
-    const progressFoot = `<span>คะแนนเฉลี่ย ${m.avgScore.toFixed(1)} / 500</span><span>คะแนน ≥ 300: ${m.countPass}/${m.scoredCount} (มีคะแนน)</span>`;
+    const progressFoot = `<span>คะแนนเฉลี่ยอ้างอิง ${m.avgScore.toFixed(1)} / 500</span><span>คะแนนอ้างอิง ≥ 300: ${m.countPass}/${m.scoredCount} (จากรายการที่มีคะแนน)</span>`;
 
     kpiGrid.innerHTML = `
       <article class="exec-kpi-card">
         <div class="exec-kpi-top">
-          <span class="exec-kpi-title">จำนวนมิติการประเมิน</span>
+          <span class="exec-kpi-title">จำนวนมิติ PMQA</span>
           <span class="exec-kpi-icon">${window.PMQA.icons.layers}</span>
         </div>
         <div class="exec-kpi-number">${dimensions.length}<small>มิติ</small></div>
-        <div class="exec-kpi-foot"><span>โครงสร้างมิติ 7.1 – 7.6</span><span class="badge badge-navy-soft">ครบเกณฑ์</span></div>
+        <div class="exec-kpi-foot"><span>โครงสร้างมิติ 7.1 – 7.6</span><span class="badge badge-navy-soft">โครงสร้างปัจจุบัน</span></div>
       </article>
 
       <article class="exec-kpi-card accent-royal">
@@ -1353,7 +1353,7 @@ function renderHomeView() {
 
       <article class="exec-kpi-card accent-success">
         <div class="exec-kpi-top">
-          <span class="exec-kpi-title">คะแนนเฉลี่ยเทียบคะแนนเต็ม</span>
+          <span class="exec-kpi-title">คะแนนเฉลี่ยอ้างอิงเทียบคะแนนเต็ม</span>
           <span class="exec-kpi-icon">${window.PMQA.icons.trend}</span>
         </div>
         <div class="exec-kpi-number">${m.avgPct.toFixed(1)}<small>%</small></div>
@@ -1394,21 +1394,21 @@ function renderHomeView() {
     {
       key: 'zero',
       title: '0 คะแนน',
-      description: 'ตัวชี้วัดที่มีผลคะแนนเป็นศูนย์ — ควรเร่งติดตามและปรับปรุง',
+      description: 'รายการที่มีคะแนนอ้างอิง 0 คะแนนตามข้อมูลที่บันทึกไว้ในระบบ',
       badgeCls: 'badge-rose',
       items: sortedIndicators.filter((i) => Number(i.score69) === 0)
     },
     {
       key: 'mid',
       title: '100–400 คะแนน',
-      description: 'ตัวชี้วัดที่มีคะแนนตั้งแต่ 100 ถึง 400 คะแนน',
+      description: 'รายการที่มีคะแนนอ้างอิงตั้งแต่ 100 ถึง 400 คะแนนตามข้อมูลในระบบ',
       badgeCls: 'badge-amber',
       items: sortedIndicators.filter((i) => Number(i.score69) >= 100 && Number(i.score69) <= 400)
     },
     {
       key: 'max',
       title: '500 คะแนน',
-      description: 'ตัวชี้วัดที่ได้คะแนนเต็มตามเกณฑ์ PMQA',
+      description: 'รายการที่มีคะแนนอ้างอิง 500 คะแนนตามข้อมูลที่บันทึกไว้ในระบบ',
       badgeCls: 'badge-emerald',
       items: sortedIndicators.filter((i) => Number(i.score69) === 500)
     }
@@ -1483,7 +1483,7 @@ function renderHomeView() {
           <p class="dim-card-desc">${esc(dim.description)}</p>
           <div class="dim-card-score-bar">
             <div class="dim-card-score-row">
-              <span>คะแนนเฉลี่ยประจำมิติ</span>
+              <span>คะแนนเฉลี่ยอ้างอิงประจำมิติ</span>
               <span>${avg.toFixed(1)} / 500 (${pct.toFixed(1)}%)</span>
             </div>
             <div class="dim-progress-track">
@@ -1628,6 +1628,7 @@ function buildProposedIndicatorsTableHtml(dim, dimIndicators, groups) {
   const renderRow = (ind) => {
     const grp = groups.find((g) => g.id === ind.groupId);
     const tier = window.PMQA.getScoreTier(ind.score69);
+    const scoreLabel = ind.score69 == null || ind.score69 === '' ? 'ไม่มีคะแนนอ้างอิง' : tier.label;
     const ruleText = ind.mandatoryLevel === 'system'
       ? 'ตัวชี้วัดบังคับ (ห้ามเปลี่ยน)'
       : (grp?.rule || 'เลือกได้ไม่เกิน 2 ตัวชี้วัด');
@@ -1645,7 +1646,7 @@ function buildProposedIndicatorsTableHtml(dim, dimIndicators, groups) {
         </td>
         <td style="color:var(--ef-text-muted);">${esc(ind.inspectorComment || '-')}</td>
         <td>
-          <div style="margin-bottom:5px;"><span class="badge ${tier.cls}">${tier.label}</span></div>
+          <div style="margin-bottom:5px;"><span class="badge ${tier.cls}">${scoreLabel}</span></div>
           <div style="font-size:0.82rem;">${esc(ind.secretaryNote || '-')}</div>
         </td>
         <td><span class="badge badge-gray">${esc(ind.agencyCode || '-')}</span></td>
@@ -1676,7 +1677,7 @@ function buildProposedIndicatorsTableHtml(dim, dimIndicators, groups) {
 
   return `
     <div class="card" style="margin-bottom:16px;">
-      <h4 class="card-title" style="margin-bottom:10px;">ตัวชี้วัดมิติ ${esc(dim.code)} ที่นำเสนอในปีงบประมาณ 2569 (ครบทุกองค์ประกอบ)</h4>
+      <h4 class="card-title" style="margin-bottom:10px;">รายการข้อมูลตัวชี้วัดมิติ ${esc(dim.code)} สำหรับปีงบประมาณ 2569 (ครบทุกองค์ประกอบ)</h4>
       <div class="table-scroll-hint" aria-hidden="true">เลื่อนตารางซ้าย-ขวาเพื่อดูข้อมูลครบทุกคอลัมน์</div>
       <div class="table-wrap">
         <table class="summary-table">
@@ -1685,8 +1686,8 @@ function buildProposedIndicatorsTableHtml(dim, dimIndicators, groups) {
               <th style="width:64px;">ลำดับ</th>
               <th style="min-width:220px;">ตัวชี้วัด</th>
               <th style="min-width:165px;">กลุ่ม &amp; เกณฑ์</th>
-              <th style="min-width:190px;">ความเห็นจากผู้ตรวจ</th>
-              <th style="min-width:210px;">ผลคะแนนปี 69 และข้อเสนอแนะจากฝ่ายเลขาฯ</th>
+              <th style="min-width:190px;">ความเห็นจากผู้ตรวจ (ข้อมูลอ้างอิง)</th>
+              <th style="min-width:210px;">คะแนนปี 69 และข้อเสนอแนะจากฝ่ายเลขาฯ (ข้อมูลอ้างอิง)</th>
               <th style="width:120px;">หน่วยงาน</th>
             </tr>
           </thead>
@@ -1715,7 +1716,7 @@ function renderBookmarkTablesSection() {
   const navHtml = `
     <div class="bookmark-nav-card">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-        <strong style="color:var(--ef-navy);font-size:0.96rem;">สารบัญ Bookmark มิติ 7.1 – 7.6 และกลุ่มตัวชี้วัด</strong>
+        <strong style="color:var(--ef-navy);font-size:0.96rem;">สารบัญข้อมูล PMQA หมวด 7 มิติ 7.1 – 7.6 และกลุ่มตัวชี้วัด</strong>
         <span class="badge badge-navy-soft">${groups.length} กลุ่ม</span>
       </div>
       <div class="bookmark-dim-pills">
@@ -1814,8 +1815,8 @@ function renderExamplesView() {
       guestGate.innerHTML = `
         <div class="empty-state">
           <div class="empty-state-icon">${window.PMQA.icons.lock}</div>
-          <h4>รายละเอียดตัวชี้วัดฉบับเต็มสงวนสิทธิ์สำหรับผู้ที่เข้าสู่ระบบ</h4>
-          <p>ท่านสามารถศึกษาคำอธิบายองค์ประกอบ 11 รายการ และโครงสร้างเกณฑ์มิติ 7.1–7.6 ได้ทันที หรือเข้าสู่ระบบเพื่อดูข้อมูลตัวชี้วัดฉบับเต็ม ความเห็นผู้ตรวจ และดาวน์โหลดแบบฟอร์ม Excel</p>
+          <h4>ยังไม่มีข้อมูลรายละเอียดตัวชี้วัดที่เปิดเผยในหน้านี้</h4>
+          <p>ท่านยังสามารถอ่านคำอธิบายมาตรฐาน 11 องค์ประกอบและโครงสร้างมิติ 7.1–7.6 ได้ ข้อมูลส่วนที่จำกัดสิทธิ์จะแสดงตามแนวทางที่หน่วยงานกำหนด</p>
           <button type="button" class="btn btn-primary btn-sm" onclick="openModal('loginModal')">เข้าสู่ระบบ</button>
         </div>
       `;
@@ -1885,7 +1886,7 @@ function renderSummaryTable() {
   const tbody = document.getElementById('summaryTableBody');
   if (!tbody) return;
   if (!filtered.length) {
-    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:30px;color:var(--ef-text-secondary);">${!user && !indicators.length ? 'กรุณาเข้าสู่ระบบเพื่อดูตารางสรุปตัวชี้วัดฉบับเต็ม' : 'ไม่พบตัวชี้วัดที่ตรงตามเงื่อนไขการค้นหา'}</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:30px;color:var(--ef-text-secondary);">${!user && !indicators.length ? 'ข้อมูลรายละเอียดส่วนนี้ยังไม่เปิดให้เข้าถึงในโหมดผู้เยี่ยมชม' : 'ไม่พบตัวชี้วัดที่ตรงตามเงื่อนไขการค้นหา'}</td></tr>`;
     return;
   }
 
@@ -1918,6 +1919,7 @@ function renderSummaryTable() {
 function renderIndicatorRow(ind) {
   const esc = window.PMQA.escapeHtml;
   const tier = window.PMQA.getScoreTier(ind.score69);
+  const scoreLabel = ind.score69 == null || ind.score69 === '' ? 'ไม่มีคะแนนอ้างอิง' : tier.label;
   const star = ind.mandatoryLevel === 'system'
     ? ' <span class="badge badge-navy">** บังคับ</span>'
     : ind.mandatoryLevel === 'group'
@@ -1932,7 +1934,7 @@ function renderIndicatorRow(ind) {
       </td>
       <td style="color:var(--ef-text-muted);">${esc(ind.inspectorComment || '-')}</td>
       <td>
-        <div style="margin-bottom:5px;"><span class="badge ${tier.cls}">${tier.label}</span></div>
+        <div style="margin-bottom:5px;"><span class="badge ${tier.cls}">${scoreLabel}</span></div>
         <div style="font-size:0.82rem;">${esc(ind.secretaryNote || '-')}</div>
       </td>
       <td><span class="badge badge-gray">${esc(ind.agencyCode || '-')}</span></td>
@@ -1940,12 +1942,9 @@ function renderIndicatorRow(ind) {
         <div class="table-action-stack">
           <button type="button" class="btn btn-sm btn-outline" onclick="openIndicatorDetail('${esc(ind.id)}')">
             ${window.PMQA.icons.eye}
-            <span>ดูรายละเอียด</span>
+            <span>อ่านรายละเอียด</span>
           </button>
-          <button type="button" class="btn btn-sm btn-primary" onclick="downloadIndicatorFormXlsx('${esc(ind.id)}')">
-            ${window.PMQA.icons.download}
-            <span>ดาวน์โหลดฟอร์ม</span>
-          </button>
+          ${window.PMQA.data?.user?.role === 'admin' ? `<button type="button" class="btn btn-sm btn-primary" onclick="downloadIndicatorFormXlsx('${esc(ind.id)}')">${window.PMQA.icons.download}<span>ดาวน์โหลดแบบฟอร์ม Excel (Admin)</span></button>` : ''}
         </div>
       </td>
     </tr>
@@ -1958,7 +1957,7 @@ function openIndicatorDetail(indId) {
   if (!ind) return;
   const dim = dimensions.find((d) => d.id === ind.dimensionId);
   const grp = groups.find((g) => g.id === ind.groupId);
-  document.getElementById('indModalTitle').textContent = `รายละเอียดตัวชี้วัดที่ ${ind.number}`;
+  document.getElementById('indModalTitle').textContent = `ข้อมูลรายละเอียดตัวชี้วัดที่ ${ind.number}`;
   document.getElementById('indModalBody').innerHTML = buildExampleSheetHtml(ind, dim, grp);
   openModal('indicatorModal');
 }

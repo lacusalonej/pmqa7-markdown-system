@@ -2029,6 +2029,30 @@ code {
 .status-tile.tone-danger .status-tile-bar > span { background: var(--ef-danger); }
 .status-tile.tone-neutral .status-tile-bar > span { background: var(--ef-neutral); }
 
+.read-only-info-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0 0 20px;
+  padding: 12px 15px;
+  border: 1px solid var(--ef-border);
+  border-left: 3px solid var(--ef-royal);
+  border-radius: 11px;
+  background: var(--ef-surface-subtle);
+  color: var(--ef-text-secondary);
+  font-size: 0.84rem;
+  line-height: 1.65;
+}
+
+.read-only-info-banner strong {
+  color: var(--ef-navy);
+  white-space: nowrap;
+}
+
+[data-theme="dark"] .read-only-info-banner strong {
+  color: var(--ef-text);
+}
+
 .status-privacy-note {
   font-size: 0.78rem;
   color: var(--ef-text-secondary);

@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/css/styles.css?v=20261229-sidebar-emblem-removed-1" />
+  <link rel="stylesheet" href="/css/styles.css?v=20261229-read-only-language-1" />
 </head>
 <body>
   <a class="skip-link" href="#mainContent">ข้ามไปยังเนื้อหาหลัก</a>
@@ -43,18 +43,18 @@
       <nav class="sidebar-nav" aria-label="เมนูหลัก">
         <div class="sidebar-nav-label">ระบบหลัก</div>
 
-        <button type="button" class="nav-tab active" data-view="home" title="หน้าแรก: ภาพรวมผู้บริหาร" aria-current="page">
+        <button type="button" class="nav-tab active" data-view="home" title="หน้าแรก: ภาพรวมข้อมูล PMQA" aria-current="page">
           <span class="nav-icon" aria-hidden="true">
             <svg class="ef-icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></svg>
           </span>
-          <span class="nav-label">ภาพรวมผู้บริหาร</span>
+          <span class="nav-label">ภาพรวมข้อมูล PMQA</span>
         </button>
 
-        <button type="button" class="nav-tab" data-view="examples" title="คำอธิบายตัวชี้วัดและรายงานสรุป (หน้า 2)">
+        <button type="button" class="nav-tab" data-view="examples" title="อ่านคำอธิบายตัวชี้วัดและข้อมูลอ้างอิง (หน้า 2)">
           <span class="nav-icon" aria-hidden="true">
             <svg class="ef-icon" viewBox="0 0 24 24"><path d="M4 19.5V4.5A1.5 1.5 0 0 1 5.5 3h13A1.5 1.5 0 0 1 20 4.5v15a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19.5z" /><path d="M8 8h8M8 12h8M8 16h5" /></svg>
           </span>
-          <span class="nav-label">คำอธิบายตัวชี้วัด</span>
+          <span class="nav-label">อ่านข้อมูลตัวชี้วัด</span>
           <span class="nav-badge" id="navIndicatorCount">0</span>
         </button>
 
@@ -77,7 +77,7 @@
 
       <div class="sidebar-footer" id="sidebarUserSlot">
         <div class="sidebar-user-card">
-          <div class="sidebar-guest-note">โหมดผู้เยี่ยมชม • เข้าสู่ระบบเพื่อจัดการข้อมูล</div>
+          <div class="sidebar-guest-note">โหมดอ่านข้อมูล • ศึกษารายละเอียด PMQA ได้ที่นี่</div>
           <button type="button" class="btn btn-gold btn-sm sidebar-login-btn" onclick="openModal('loginModal')" style="width:100%;">
             <svg class="ef-icon ef-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" /><path d="M10 17l5-5-5-5" /><path d="M15 12H3" /></svg>
             <span class="sidebar-btn-label">เข้าสู่ระบบ</span>
@@ -99,9 +99,9 @@
               <nav class="breadcrumb" aria-label="เส้นทางหน้าเว็บ">
                 <span>PMQA7</span>
                 <span class="breadcrumb-sep" aria-hidden="true">/</span>
-                <span class="breadcrumb-current" id="topbarBreadcrumb">ภาพรวมผู้บริหาร</span>
+                <span class="breadcrumb-current" id="topbarBreadcrumb">ภาพรวมข้อมูล PMQA</span>
               </nav>
-              <h1 class="topbar-page-title" id="topbarPageTitle">ภาพรวมผลการดำเนินงาน</h1>
+              <h1 class="topbar-page-title" id="topbarPageTitle">ภาพรวมข้อมูล PMQA หมวด 7</h1>
             </div>
           </div>
 
@@ -158,15 +158,15 @@
       <!-- Main Content -->
       <main class="container" id="mainContent">
         <!-- VIEW 1: EXECUTIVE DASHBOARD -->
-        <section id="view-home" class="view-section active" aria-label="ภาพรวมผู้บริหาร PMQA หมวด 7">
+        <section id="view-home" class="view-section active" aria-label="ภาพรวมข้อมูล PMQA หมวด 7">
           <!-- Section 1: Executive Overview Banner -->
           <div class="exec-overview">
             <div class="exec-overview-grid">
               <div>
                 <div class="exec-eyebrow" id="execOverviewEyebrow">สำนักงานปลัดกระทรวงการคลัง • หมวด 7 ผลลัพธ์การดำเนินการ</div>
-                <h2>PMQA PERFORMANCE OVERVIEW</h2>
+                <h2>PMQA7 KNOWLEDGE OVERVIEW</h2>
                 <p class="exec-overview-desc">
-                  คะแนน (PMQA มีคะแนน 500 คะแนนเต็ม) แบ่งออกเป็น 3 ระดับ ได้แก่
+                  กรอบคำอธิบายระดับคะแนน PMQA (คะแนนเต็ม 500 คะแนน) ที่แสดงด้านล่างเป็นข้อมูลประกอบความเข้าใจ ไม่ใช่สูตรคำนวณคะแนนหรือแบบประเมิน
                   <span class="exec-overview-score-line"><strong>ระดับพื้นฐาน (Basic):</strong> 300–399 คะแนน</span>
                   <span class="exec-overview-score-line"><strong>ระดับก้าวหน้า (Advance):</strong> 400–469 คะแนน</span>
                   <span class="exec-overview-score-line"><strong>ระดับพัฒนาจนเกิดผล (Significance):</strong> 470–500 คะแนน</span>
@@ -175,16 +175,20 @@
                 <div class="exec-overview-actions">
                   <button type="button" class="btn btn-gold" onclick="switchView('examples')">
                     <svg class="ef-icon ef-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18" /><path d="M7 15l4-4 3 3 5-6" /></svg>
-                    <span>ดูคำอธิบายตัวชี้วัด</span>
+                    <span>อ่านคำอธิบายตัวชี้วัด</span>
                   </button>
                   <button type="button" class="btn btn-ghost-light" onclick="switchView('markdown')">
                     <svg class="ef-icon ef-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9" /><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z" /></svg>
-                    <span>เปิดฟอร์ม Markdown &amp; AI</span>
+                    <span>เปิดเครื่องมือจัดการ Markdown &amp; AI</span>
                   </button>
                 </div>
               </div>
               <div class="exec-score-summary" id="execScoreRingCard"></div>
             </div>
+          </div>
+
+          <div class="read-only-info-banner" role="note">
+            <strong>โหมดอ่านข้อมูล:</strong> หน้าเว็บนี้จัดทำขึ้นเพื่ออ่านและศึกษารายละเอียด PMQA หมวด 7 ข้อมูลคะแนนที่แสดงเป็นข้อมูลอ้างอิงที่บันทึกไว้ ไม่ใช่แบบฟอร์มสำหรับกรอกหรือส่งผลประเมิน
           </div>
 
           <!-- Section 2: KPI Cards (real data computed in app.js) -->
@@ -194,10 +198,10 @@
           <div class="section-header">
             <div>
               <h3>
-                <span>การวิเคราะห์ผลการดำเนินงาน (Performance Analytics)</span>
+                <span>ภาพรวมข้อมูลผลการดำเนินงาน (Performance Overview)</span>
                 <span class="page-pill">มิติ 7.1 – 7.6</span>
               </h3>
-              <p>แสดงผลการวิเคราะห์จากฐานข้อมูลจริง แยกตามมิติ ระดับคะแนน และเกณฑ์มาตรฐาน PMQA หมวด 7</p>
+              <p>แสดงข้อมูลอ้างอิงที่จัดเก็บไว้ในระบบ แยกตามมิติและระดับคะแนน เพื่อช่วยให้ศึกษาโครงสร้างผลการดำเนินงาน PMQA หมวด 7</p>
             </div>
           </div>
 
@@ -205,8 +209,8 @@
             <article class="chart-card">
               <div class="chart-card-head">
                 <div>
-                  <h4 class="card-title">สัดส่วนระดับคะแนนตัวชี้วัด</h4>
-                  <p class="card-subtitle">การกระจายตัวตามคะแนน PMQA ที่บันทึกไว้จริงในฐานข้อมูล</p>
+                  <h4 class="card-title">สัดส่วนข้อมูลคะแนนตัวชี้วัด</h4>
+                  <p class="card-subtitle">การกระจายตัวของคะแนน PMQA ที่บันทึกไว้ในระบบ เพื่อใช้อ้างอิง</p>
                 </div>
                 <span class="badge badge-navy-soft">Donut Chart</span>
               </div>
@@ -219,10 +223,10 @@
           <div class="section-header">
             <div>
               <h3>
-                <span id="indicatorStatusHeading">สถานะตัวชี้วัด</span>
-                <span class="page-pill" id="indicatorStatusPill">ข้อมูลจริงจากระบบ</span>
+                <span id="indicatorStatusHeading">สรุปข้อมูลคะแนน PMQA หมวด 7</span>
+                <span class="page-pill" id="indicatorStatusPill">ข้อมูลอ้างอิง</span>
               </h3>
-              <p id="indicatorStatusDesc">สรุปจำนวนตัวชี้วัดแยกตามสถานะการดำเนินงานและระดับคะแนน</p>
+              <p id="indicatorStatusDesc">สรุปจำนวนตัวชี้วัดและระดับคะแนนที่บันทึกไว้ในระบบ เพื่อประกอบการศึกษา</p>
             </div>
           </div>
           <div class="status-strip-grid" id="indicatorStatusGrid"></div>
@@ -233,8 +237,8 @@
             <article class="card">
               <div class="chart-card-head" style="margin-bottom:12px;">
                 <div>
-                  <h4 class="card-title">เรื่องที่ผู้บริหารควรให้ความสนใจ (Executive Attention)</h4>
-                  <p class="card-subtitle">คัดกรองเฉพาะรายการที่มีอยู่ในฐานข้อมูลจริงเท่านั้น</p>
+                  <h4 class="card-title">ตัวชี้วัดที่ควรศึกษาเพิ่มเติม (Further Reading)</h4>
+                  <p class="card-subtitle">แสดงรายการตามข้อมูลคะแนนอ้างอิงที่บันทึกไว้ในระบบ ไม่ใช่รายการมอบหมายงานหรือคำสั่งให้ประเมิน</p>
                 </div>
                 <span class="badge badge-rose" id="execAttentionTotalBadge">0 รายการ</span>
               </div>
@@ -245,8 +249,8 @@
             <article class="card">
               <div class="chart-card-head" style="margin-bottom:12px;">
                 <div>
-                  <h4 class="card-title">กิจกรรมล่าสุด (Recent Activity)</h4>
-                  <p class="card-subtitle" id="recentActivitySubtitle">รายการเปลี่ยนแปลงและการดำเนินการล่าสุดในระบบ</p>
+                  <h4 class="card-title">บันทึกการเปลี่ยนแปลงระบบ (System Activity)</h4>
+                  <p class="card-subtitle" id="recentActivitySubtitle">บันทึกการดูแลระบบสำหรับผู้ดูแลที่ได้รับอนุญาต</p>
                 </div>
                 <div class="mini-toggle" id="activityFilterToggle" hidden role="tablist" aria-label="กรองกิจกรรมล่าสุด">
                   <button type="button" class="mini-toggle-btn active" data-activity-mode="all" role="tab" aria-selected="true">ทั้งหมด</button>
@@ -261,10 +265,10 @@
           <div class="section-header">
             <div>
               <h3>
-                <span>สรุปจำนวนตัวชี้วัดแยกตามกลุ่มคะแนน</span>
+                <span>ข้อมูลคะแนนตัวชี้วัดที่บันทึกไว้</span>
                 <span class="page-pill">คะแนนเต็ม 500 คะแนน</span>
               </h3>
-              <p>แสดงจำนวนและรายชื่อตัวชี้วัดตามคะแนนที่บันทึกไว้ แบ่งเป็น 0 คะแนน, 100–400 คะแนน และ 500 คะแนน</p>
+              <p>แสดงรายชื่อตัวชี้วัดตามระดับคะแนนที่มีการบันทึกไว้ในระบบ ใช้เป็นข้อมูลอ้างอิงเพื่อประกอบการศึกษาเท่านั้น</p>
             </div>
           </div>
           <div id="homeScoreBandsContainer" class="home-score-bands"></div>
@@ -273,14 +277,14 @@
           <div class="section-header">
             <div>
               <h3>
-                <span>โครงสร้างหัวข้อมิติ (7.1 – 7.6) และกลุ่มตัวชี้วัด</span>
-                <span class="page-pill">เกณฑ์คัดเลือกตัวชี้วัดรายมิติ</span>
+                <span>โครงสร้างมิติ (7.1 – 7.6) และกลุ่มตัวชี้วัด</span>
+                <span class="page-pill">โครงสร้างและหลักเกณฑ์อ้างอิง</span>
               </h3>
-              <p>สรุปเกณฑ์การนำเสนอตัวชี้วัดบังคับและกลุ่มตัวชี้วัดทั้ง 6 มิติ พร้อมค่าเฉลี่ยคะแนนรายมิติ</p>
+              <p>แสดงโครงสร้าง หัวข้อกลุ่ม และหลักเกณฑ์ของทั้ง 6 มิติ พร้อมคะแนนอ้างอิงที่จัดเก็บไว้</p>
             </div>
             <div class="section-actions">
               <button type="button" class="btn btn-outline" onclick="switchView('markdown')">
-                + สร้าง/แก้ไข Markdown หัวข้อมิติและกลุ่ม
+                + จัดการ Markdown หัวข้อมิติและกลุ่ม
               </button>
             </div>
           </div>
@@ -554,7 +558,7 @@
                     </div>
                     <h4>ต้องเข้าสู่ระบบก่อนใช้งาน</h4>
                     <p>กรุณาเข้าสู่ระบบเพื่อเข้าถึงฐานความรู้และเครื่องมือวิเคราะห์ความเสี่ยง</p>
-                    <button type="button" class="btn btn-primary btn-sm" onclick="openModal('loginModal')">เข้าสู่ระบบ</button>
+                    <button type="button" class="btn btn-primary btn-sm" onclick="openModal('loginModal')">เข้าสู่ระบบเพื่อดูข้อมูลที่ได้รับอนุญาต</button>
                   </div>
                 </div>
 
@@ -661,27 +665,28 @@
         </section>
 
         <!-- VIEW 3: EXAMPLES, BOOKMARK TABLES & 30 INDICATORS DATABASE -->
-        <section id="view-examples" class="view-section" aria-label="คำอธิบายตัวชี้วัดและรายงานสรุป">
+        <section id="view-examples" class="view-section" aria-label="อ่านคำอธิบายตัวชี้วัดและข้อมูลอ้างอิง">
           <div class="section-header first">
             <div>
               <h3>
                 <span>ส่วนที่ 1: คำอธิบายตัวชี้วัดและองค์ประกอบ</span>
                 <span class="page-pill">เนื้อหาหน้า 2</span>
               </h3>
-              <p>คำอธิบายมาตรฐาน 11 องค์ประกอบ สำหรับใช้กรอกและจัดทำเอกสารฐานข้อมูลตัวชี้วัด หมวด 7 ผลลัพธ์การดำเนินการ</p>
+              <p>คำอธิบายมาตรฐาน 11 องค์ประกอบ เพื่อใช้ศึกษาและทำความเข้าใจรายละเอียดข้อมูลตัวชี้วัด หมวด 7 ผลลัพธ์การดำเนินการ</p>
             </div>
           </div>
+          <div class="read-only-info-banner" role="note"><strong>โหมดอ่านข้อมูล:</strong> หน้านี้จัดทำขึ้นเพื่ออ่านและศึกษาคำอธิบายตัวชี้วัด หลักเกณฑ์ และข้อมูลอ้างอิงเท่านั้น ไม่มีแบบฟอร์มหรือช่องทางส่งผลการประเมินสำหรับผู้ใช้งานทั่วไป</div>
           <div id="fieldDefinitionsContainer" class="fields-grid"></div>
 
           <div class="section-header">
             <div>
-              <h3>ตัวอย่างการใช้งานและคำอธิบายตัวชี้วัด</h3>
-              <p>ตัวอย่างการกรอกรายละเอียดตัวชี้วัด ตารางแบบฟอร์ม Bookmark ครบทุกมิติ (7.1 – 7.6) และตารางสรุปผลลัพธ์การดำเนินการ</p>
+              <h3>ตัวอย่างข้อมูลและคำอธิบายตัวชี้วัด</h3>
+              <p>ตัวอย่างข้อมูลประกอบการศึกษา สารบัญ Bookmark ครบทุกมิติ (7.1 – 7.6) และตารางสรุปข้อมูลผลลัพธ์การดำเนินการ</p>
             </div>
             <div class="section-actions">
-              <button type="button" class="btn btn-gold" id="jumpExample7Btn">ตัวอย่างตัวชี้วัดที่ 7</button>
-              <button type="button" class="btn btn-outline" onclick="scrollToBookmarkId('bookmark-top')">ตาราง Bookmark</button>
-              <button type="button" class="btn btn-outline" onclick="scrollToBookmarkId('summary-last-year')">สรุปผลปีที่ผ่านมา</button>
+              <button type="button" class="btn btn-gold" id="jumpExample7Btn">ดูตัวอย่างข้อมูลตัวชี้วัดที่ 7</button>
+              <button type="button" class="btn btn-outline" onclick="scrollToBookmarkId('bookmark-top')">สารบัญมิติและกลุ่ม</button>
+              <button type="button" class="btn btn-outline" onclick="scrollToBookmarkId('summary-last-year')">ข้อมูลผลการดำเนินงานปีที่ผ่านมา</button>
             </div>
           </div>
 
@@ -692,10 +697,10 @@
           <div id="bookmark-top" class="section-header">
             <div>
               <h3>
-                <span>แบบฟอร์มฐานข้อมูลตัวชี้วัด หมวด 7 ผลลัพธ์การดำเนินการ</span>
-                <span class="page-pill">ตาราง Bookmark (หน้า 5–12)</span>
+                <span>ข้อมูลตัวชี้วัด หมวด 7 ผลลัพธ์การดำเนินการ</span>
+                <span class="page-pill">สารบัญข้อมูลรายมิติ</span>
               </h3>
-              <p>แสดงเกณฑ์ตัวชี้วัดในแต่ละมิติ (7.1 – 7.6) ตารางตัวชี้วัดที่นำเสนอ และแบบฟอร์มตัวชี้วัดครบทุกมิติพร้อมปุ่มกลับด้านบน</p>
+              <p>แสดงหลักเกณฑ์ โครงสร้างกลุ่ม และรายละเอียดข้อมูลตัวชี้วัดที่เชื่อมโยงกับแต่ละมิติ (7.1 – 7.6) พร้อมปุ่มนำทางกลับด้านบน</p>
             </div>
           </div>
           <div id="bookmarkTablesContainer"></div>
@@ -703,16 +708,16 @@
           <div id="summary-last-year" class="section-header" style="margin-top:32px;">
             <div>
               <h3>
-                <span>สรุปผลลัพธ์การดำเนินการ ปีที่ผ่านมา</span>
+                <span>ข้อมูลสรุปผลลัพธ์การดำเนินการ ปีที่ผ่านมา</span>
                 <span class="page-pill">มิติ 7.1 – 7.6</span>
               </h3>
-              <p>ตารางสรุปตัวชี้วัด ความเห็นจากผู้ตรวจ ผลคะแนนปี 69 ข้อเสนอแนะจากฝ่ายเลขาฯ และหน่วยงานรับผิดชอบ</p>
+              <p>ข้อมูลตัวชี้วัด ความเห็นจากผู้ตรวจ คะแนนปี 69 ข้อเสนอแนะจากฝ่ายเลขานุการ และหน่วยงานรับผิดชอบ ซึ่งแสดงไว้เพื่อการอ้างอิง</p>
             </div>
             <button type="button" class="btn btn-sm btn-outline" onclick="scrollToBookmarkId('bookmark-top')">กลับไปตาราง Bookmark</button>
           </div>
 
           <div class="filter-bar">
-            <input type="search" id="filterSearch" class="input" placeholder="ค้นหาชื่อตัวชี้วัด, ความเห็น, ข้อเสนอแนะ..." aria-label="ค้นหาในตารางสรุป" />
+            <input type="search" id="filterSearch" class="input" placeholder="ค้นหาชื่อตัวชี้วัด ความเห็น หรือข้อเสนอแนะที่บันทึกไว้..." aria-label="ค้นหาในตารางสรุป" />
             <select id="filterDimension" class="select" aria-label="กรองตามมิติ">
               <option value="all">ทุกมิติ (7.1 – 7.6)</option>
             </select>
@@ -724,7 +729,7 @@
               <option value="500">500 คะแนน (Significance)</option>
               <option value="400">400 คะแนน (Advance)</option>
               <option value="300">300 คะแนน (Basic)</option>
-              <option value="low">ต่ำกว่า 300 / 0 คะแนน (ต้องปรับปรุง)</option>
+              <option value="low">ต่ำกว่า 300 / 0 คะแนน</option>
             </select>
           </div>
 
@@ -735,10 +740,10 @@
                 <tr>
                   <th style="width:68px;">ลำดับ</th>
                   <th style="min-width:250px;">ตัวชี้วัด</th>
-                  <th style="min-width:220px;">ความเห็นจากผู้ตรวจ</th>
-                  <th style="min-width:240px;">ผลคะแนนปี 69 และข้อเสนอแนะจากฝ่ายเลขาฯ</th>
+                  <th style="min-width:220px;">ความเห็นจากผู้ตรวจ (ข้อมูลอ้างอิง)</th>
+                  <th style="min-width:240px;">คะแนนปี 69 และข้อเสนอแนะ (ข้อมูลอ้างอิง)</th>
                   <th style="width:120px;">หน่วยงาน</th>
-                  <th style="width:165px;">จัดการ</th>
+                  <th style="width:165px;">ข้อมูลเพิ่มเติม</th>
                 </tr>
               </thead>
               <tbody id="summaryTableBody"></tbody>
@@ -1170,7 +1175,7 @@
     <span aria-hidden="true">↑</span>
   </button>
 
-  <script src="/js/app.js?v=20261228-theme-toggle-1"></script>
+  <script src="/js/app.js?v=20261229-read-only-language-1"></script>
   <script src="/js/xlsx-export.js?v=20261217-xlsx-download-1"></script>
   <script src="/js/risk-ai.js?v=20261219-executive-finance-1"></script>
   <script src="/js/markdown-editor.js?v=20261219-executive-finance-1"></script>
