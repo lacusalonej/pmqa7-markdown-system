@@ -3776,15 +3776,6 @@ code {
   color: var(--ef-text-secondary);
 }
 
-.demo-accounts {
-  background: var(--ef-surface-subtle);
-  border: 1px solid var(--ef-border);
-  border-left: 3px solid var(--ef-gold);
-  border-radius: var(--radius-md);
-  padding: 13px 14px;
-  margin-top: 16px;
-}
-
 .review-modal {
   width: min(760px, 100%);
 }
