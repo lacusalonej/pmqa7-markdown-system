@@ -3,6 +3,7 @@ window.PMQA = {
     ? window.crypto.randomUUID()
     : 'pmqa-' + Date.now() + '-' + Math.random().toString(36).slice(2),
   data: null,
+  selectedFiscalYear: 'overview',
   currentView: 'home',
   notifFilter: 'all',
   compareMode: 'score',
@@ -167,8 +168,97 @@ function updateTopbarMeta(viewName) {
   const title = document.getElementById('topbarPageTitle');
   if (bc) bc.textContent = info.breadcrumb;
   if (title) title.textContent = info.title;
+  updateFiscalYearControl();
 }
 
+function getSelectedFiscalYear() {
+  const allowed = ['overview', '2567', '2568', '2569', '2570'];
+  return allowed.includes(window.PMQA.selectedFiscalYear) ? window.PMQA.selectedFiscalYear : 'overview';
+}
+
+function updateFiscalYearControl() {
+  const selected = getSelectedFiscalYear();
+  const wrap = document.getElementById('fiscalYearSelectWrap');
+  const select = document.getElementById('globalFiscalYearSelect');
+  if (wrap) wrap.hidden = !['home', 'examples'].includes(window.PMQA.currentView);
+  if (select && select.value !== selected) select.value = selected;
+}
+
+function applyFiscalYearSelection() {
+  const year = getSelectedFiscalYear();
+  const special = ['2567', '2568', '2570'].includes(year);
+  const home = document.getElementById('view-home');
+  const homePanel = document.getElementById('fiscalYearHomeView');
+  const examples = document.getElementById('view-examples');
+  const examplesPanel = document.getElementById('fiscalYearPage2View');
+  const toggleChildren = (container, panel, keepChild) => {
+    if (!container || !panel) return;
+    Array.from(container.children).forEach((el) => {
+      if (el === panel) return;
+      if (!Object.prototype.hasOwnProperty.call(el, '_fiscalYearOriginalHidden')) el._fiscalYearOriginalHidden = el.hidden;
+      el.hidden = special ? !keepChild(el) : el._fiscalYearOriginalHidden;
+    });
+    panel.hidden = !special;
+  };
+
+  toggleChildren(home, homePanel, (el) =>
+    el.classList.contains('exec-overview') || el.classList.contains('read-only-info-banner')
+  );
+  toggleChildren(examples, examplesPanel, (el) =>
+    (el.classList.contains('section-header') && el.classList.contains('first'))
+    || el.classList.contains('read-only-info-banner')
+    || el.id === 'fieldDefinitionsContainer'
+  );
+
+  const ring = document.getElementById('execScoreRingCard');
+  if (ring) {
+    if (!Object.prototype.hasOwnProperty.call(ring, '_fiscalYearOriginalHidden')) ring._fiscalYearOriginalHidden = ring.hidden;
+    ring.hidden = special ? true : ring._fiscalYearOriginalHidden;
+  }
+  const eyebrow = document.getElementById('execOverviewEyebrow');
+  if (eyebrow) {
+    const displayYear = year === 'overview' ? (window.PMQA.data?.meta?.fiscalYear || '2569') : year;
+    eyebrow.textContent = 'สำนักงานปลัดกระทรวงการคลัง • หมวด 7 • ' + (year === 'overview' ? 'ภาพรวมข้อมูลย้อนหลัง' : 'ปีงบประมาณ ' + displayYear);
+  }
+
+  if (homePanel) {
+    if (!special) {
+      homePanel.innerHTML = '';
+    } else if (year === '2570') {
+      homePanel.innerHTML = '<section class="card fiscal-year-empty-card"><span class="badge badge-amber">ปีงบประมาณ 2570 • ยังไม่มีข้อมูล</span><h3>พื้นที่ข้อมูลสำหรับปีงบประมาณ 2570</h3><p>ปีนี้ถูกเตรียมไว้ในระบบแล้ว แต่ยังไม่มีการเพิ่มเนื้อหาตัวชี้วัด ผลการดำเนินงาน หรือคะแนน PMQA</p><p class="fiscal-year-note">ไม่มีการคัดลอกข้อมูลจากปี 2567–2569 มาแสดงแทนข้อมูลของปี 2570</p></section>';
+    } else {
+      const d = window.PMQA.data || {};
+      const list = (d.user && Array.isArray(d.indicators)) ? d.indicators : (d.publicIndicators || d.homeIndicators || d.indicators || []);
+      const hasValue = (v) => v !== null && v !== undefined && String(v).trim() !== '';
+      const targetCount = list.filter((i) => hasValue(i.targets && i.targets[year])).length;
+      const performanceCount = list.filter((i) => hasValue(i.performance && i.performance[year])).length;
+      const anyCount = list.filter((i) => hasValue(i.targets && i.targets[year]) || hasValue(i.performance && i.performance[year])).length;
+      homePanel.innerHTML = '<section class="card fiscal-year-history-card"><span class="badge badge-navy-soft">ข้อมูลย้อนหลัง • ปีงบประมาณ ' + year + '</span><h3>ข้อมูลผลการดำเนินงานย้อนหลัง ปี ' + year + '</h3><p>แสดงเฉพาะค่าเป้าหมายและผลการดำเนินงานของปีที่เลือก ไม่มีการนำคะแนน PMQA ปี 2569 มาใช้แทน</p><div class="fiscal-year-history-stats"><div><strong>' + anyCount + '</strong><span>ตัวชี้วัดที่มีข้อมูล</span></div><div><strong>' + targetCount + '</strong><span>รายการที่มีค่าเป้าหมาย</span></div><div><strong>' + performanceCount + '</strong><span>รายการที่มีผลดำเนินงาน</span></div></div><p class="fiscal-year-note">ไม่คำนวณค่าเฉลี่ยรวม เนื่องจากตัวชี้วัดอาจใช้หน่วยวัดต่างกัน และไม่แปลงผลดำเนินงานเป็นคะแนน PMQA</p></section>';
+    }
+  }
+
+  if (examplesPanel) {
+    if (!special) {
+      examplesPanel.innerHTML = '';
+    } else if (year === '2570') {
+      examplesPanel.innerHTML = '<section class="card fiscal-year-empty-card"><span class="badge badge-amber">ปีงบประมาณ 2570 • ยังไม่มีข้อมูล</span><h3>ยังไม่มีเนื้อหาตัวชี้วัดหรือคะแนนของปีงบประมาณ 2570</h3><p>ส่วนข้อมูลรายปีจะว่างไว้จนกว่าจะมีการเพิ่มข้อมูลในภายหลัง ข้อมูลจากปีอื่นจะไม่ถูกนำมาแสดงในหน้านี้</p></section>';
+    } else {
+      const d = window.PMQA.data || {};
+      const list = (d.user && Array.isArray(d.indicators)) ? d.indicators : (d.publicIndicators || d.homeIndicators || d.indicators || []);
+      const esc = window.PMQA.escapeHtml;
+      const dims = d.dimensions || [];
+      const rows = list.filter((i) =>
+        String((i.targets && i.targets[year]) || '').trim() !== ''
+        || String((i.performance && i.performance[year]) || '').trim() !== ''
+      );
+      const rowsHtml = rows.map((i) => {
+        const dim = dims.find((x) => x.id === i.dimensionId);
+        return '<tr><td>' + esc(i.number || '-') + '</td><td>' + esc(i.name || '-') + '</td><td>' + esc(dim ? dim.code : '-') + '</td><td>' + esc(i.targets && i.targets[year] || '-') + '</td><td>' + esc(i.performance && i.performance[year] || '-') + '</td><td>' + esc(i.agencyCode || '-') + '</td></tr>';
+      }).join('');
+      examplesPanel.innerHTML = '<section class="card fiscal-year-history-card"><span class="badge badge-navy-soft">ข้อมูลย้อนหลัง • ปีงบประมาณ ' + year + '</span><h3>รายการผลการดำเนินงาน ปี ' + year + '</h3><p>แสดงเฉพาะค่าเป้าหมายและผลการดำเนินงานรายปี ไม่มีคะแนน PMQA หรือความเห็นจากปี 2569 ปะปน</p><div class="table-wrap fiscal-year-table-wrap"><table class="summary-table"><thead><tr><th>ลำดับ</th><th>ตัวชี้วัด</th><th>มิติ</th><th>ค่าเป้าหมาย</th><th>ผลการดำเนินงาน</th><th>หน่วยงาน</th></tr></thead><tbody>' + (rowsHtml || '<tr><td colspan="6">ยังไม่มีข้อมูลเป้าหมายหรือผลการดำเนินงานในปีนี้</td></tr>') + '</tbody></table></div></section>';
+    }
+  }
+}
 function switchView(viewName) {
   const currentUser = window.PMQA.data?.user;
   if (['markdown', 'admin'].includes(viewName) && currentUser?.role !== 'admin') {
@@ -318,15 +408,13 @@ function disconnectLiveEvents() {
 }
 
 function renderAll() {
-  const fiscalYear = window.PMQA.data?.meta?.fiscalYear || '2569';
-  const fyEl = document.getElementById('topbarFiscalYear');
-  if (fyEl) fyEl.textContent = `ปีงบประมาณ ${fiscalYear}`;
   updateTopbarMeta(window.PMQA.currentView);
 
   renderAuthHeader();
   renderNotifications();
   renderHomeView();
   renderExamplesView();
+  applyFiscalYearSelection();
   if (typeof refreshMarkdownSelectors === 'function') {
     refreshMarkdownSelectors();
   }
@@ -505,6 +593,13 @@ function renderGlobalSearchResults(query) {
   const box = document.getElementById('globalSearchResults');
   const input = document.getElementById('globalSearchInput');
   if (!box || !input) return;
+  if (['2567', '2568', '2570'].includes(getSelectedFiscalYear())) {
+    const selectedYear = getSelectedFiscalYear();
+    box.innerHTML = '<div style="padding:12px;text-align:center;color:var(--ef-text-secondary);font-size:0.82rem;">' + (selectedYear === '2570' ? 'ปีงบประมาณ 2570 ยังไม่มีข้อมูลให้ค้นหา' : 'กรุณาอ่านข้อมูลจากตารางปีงบประมาณที่เลือก') + '</div>';
+    box.hidden = false;
+    input.setAttribute('aria-expanded', 'true');
+    return;
+  }
   const q = String(query || '').trim().toLowerCase();
   if (!q || !window.PMQA.data) {
     box.hidden = true;
@@ -2053,6 +2148,20 @@ document.addEventListener('DOMContentLoaded', async () => {
     btn.addEventListener('click', () => applyFontSize(btn.dataset.font));
   });
 
+  const fiscalSelect = document.getElementById('globalFiscalYearSelect');
+  const fiscalOptions = ['overview', '2567', '2568', '2569', '2570'];
+  try {
+    const savedFiscalYear = localStorage.getItem('pmqa_selected_fiscal_year');
+    if (fiscalOptions.includes(savedFiscalYear)) window.PMQA.selectedFiscalYear = savedFiscalYear;
+  } catch (error) {}
+  if (fiscalSelect) {
+    fiscalSelect.value = getSelectedFiscalYear();
+    fiscalSelect.addEventListener('change', () => {
+      window.PMQA.selectedFiscalYear = fiscalOptions.includes(fiscalSelect.value) ? fiscalSelect.value : 'overview';
+      try { localStorage.setItem('pmqa_selected_fiscal_year', window.PMQA.selectedFiscalYear); } catch (error) {}
+      renderAll();
+    });
+  }
   document.querySelectorAll('.nav-tab').forEach((btn) => {
     btn.addEventListener('click', () => switchView(btn.dataset.view));
   });

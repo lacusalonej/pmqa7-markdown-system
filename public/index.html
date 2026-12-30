@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/css/styles.css?v=20261229-read-only-language-1" />
+  <link rel="stylesheet" href="/css/styles.css?v=20261230-fiscal-year-selector-1" />
 </head>
 <body>
   <a class="skip-link" href="#mainContent">ข้ามไปยังเนื้อหาหลัก</a>
@@ -114,7 +114,16 @@
               <div id="globalSearchResults" class="global-search-results" hidden role="listbox" aria-label="ผลการค้นหาตัวชี้วัด"></div>
             </div>
 
-            <span class="fiscal-year-pill" id="topbarFiscalYear">ปีงบประมาณ —</span>
+            <div class="fiscal-year-select-wrap" id="fiscalYearSelectWrap">
+              <label class="sr-only" for="globalFiscalYearSelect">เลือกปีงบประมาณ</label>
+              <select id="globalFiscalYearSelect" class="fiscal-year-select" aria-label="เลือกปีงบประมาณ">
+                <option value="overview">ภาพรวมข้อมูลย้อนหลัง</option>
+                <option value="2567">ปีงบประมาณ 2567</option>
+                <option value="2568">ปีงบประมาณ 2568</option>
+                <option value="2569">ปีงบประมาณ 2569</option>
+                <option value="2570">ปีงบประมาณ 2570</option>
+              </select>
+            </div>
 
             <!-- Accessibility Font Size Popover -->
             <div class="font-popover-wrap">
@@ -190,6 +199,8 @@
           <div class="read-only-info-banner" role="note">
             <strong>โหมดอ่านข้อมูล:</strong> หน้าเว็บนี้จัดทำขึ้นเพื่ออ่านและศึกษารายละเอียด PMQA หมวด 7 ข้อมูลคะแนนที่แสดงเป็นข้อมูลอ้างอิงที่บันทึกไว้ ไม่ใช่แบบฟอร์มสำหรับกรอกหรือส่งผลประเมิน
           </div>
+
+          <div id="fiscalYearHomeView" class="fiscal-year-home-view" hidden aria-live="polite"></div>
 
           <!-- Section 2: KPI Cards (real data computed in app.js) -->
           <div class="exec-kpi-grid" id="heroStatsGrid" aria-label="ตัวชี้วัดภาพรวมสำคัญ"></div>
@@ -676,6 +687,7 @@
             </div>
           </div>
           <div class="read-only-info-banner" role="note"><strong>โหมดอ่านข้อมูล:</strong> หน้านี้จัดทำขึ้นเพื่ออ่านและศึกษาคำอธิบายตัวชี้วัด หลักเกณฑ์ และข้อมูลอ้างอิงเท่านั้น ไม่มีแบบฟอร์มหรือช่องทางส่งผลการประเมินสำหรับผู้ใช้งานทั่วไป</div>
+          <div id="fiscalYearPage2View" class="fiscal-year-context-view" hidden aria-live="polite"></div>
           <div id="fieldDefinitionsContainer" class="fields-grid"></div>
 
           <div class="section-header">
@@ -1175,7 +1187,7 @@
     <span aria-hidden="true">↑</span>
   </button>
 
-  <script src="/js/app.js?v=20261229-read-only-language-1"></script>
+  <script src="/js/app.js?v=20261230-fiscal-year-selector-1"></script>
   <script src="/js/xlsx-export.js?v=20261217-xlsx-download-1"></script>
   <script src="/js/risk-ai.js?v=20261219-executive-finance-1"></script>
   <script src="/js/markdown-editor.js?v=20261219-executive-finance-1"></script>

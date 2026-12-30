@@ -4040,6 +4040,13 @@ code {
   .topbar-actions {
     flex-wrap: wrap;
     justify-content: flex-end;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+  .fiscal-year-select-wrap {
+    margin-left: auto;
   }
   .topbar-inner {
     padding: 10px 14px;
@@ -4388,4 +4395,101 @@ html[data-theme="dark"] .btn-success:hover:not(:disabled) {
 html[data-theme="dark"] .btn-danger:hover:not(:disabled) {
   background: var(--ef-danger-bg);
   border-color: var(--ef-danger-border);
+}
+/* Shared fiscal-year selector */
+.fiscal-year-select-wrap {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.fiscal-year-select {
+  width: auto;
+  min-width: 168px;
+  max-width: 208px;
+  height: 38px;
+  padding: 0 32px 0 11px;
+  border: 1px solid rgba(201, 164, 92, 0.72);
+  border-radius: var(--radius-pill);
+  background: var(--ef-gold-tint);
+  color: var(--ef-gold-ink);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 750;
+  cursor: pointer;
+}
+.fiscal-year-select:focus-visible {
+  outline: 3px solid rgba(201, 164, 92, 0.35);
+  outline-offset: 2px;
+}
+.fiscal-year-home-view,
+.fiscal-year-context-view {
+  margin: 0 0 24px;
+}
+.fiscal-year-empty-card,
+.fiscal-year-history-card {
+  padding: clamp(18px, 3vw, 28px);
+}
+.fiscal-year-empty-card h3,
+.fiscal-year-history-card h3 {
+  margin: 14px 0 8px;
+  color: var(--ef-navy);
+  font-size: 1.2rem;
+}
+.fiscal-year-empty-card p,
+.fiscal-year-history-card p {
+  margin: 6px 0;
+  color: var(--ef-text-secondary);
+  line-height: 1.7;
+}
+.fiscal-year-note {
+  margin-top: 16px !important;
+  padding-top: 12px;
+  border-top: 1px solid var(--ef-border);
+  font-size: 0.86rem;
+}
+.fiscal-year-history-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 18px 0 4px;
+}
+.fiscal-year-history-stats > div {
+  padding: 15px;
+  border: 1px solid var(--ef-border);
+  border-radius: var(--radius-md);
+  background: var(--ef-surface);
+}
+.fiscal-year-history-stats strong {
+  display: block;
+  color: var(--ef-navy);
+  font-size: 1.6rem;
+  font-variant-numeric: tabular-nums;
+}
+.fiscal-year-history-stats span {
+  color: var(--ef-text-secondary);
+  font-size: 0.82rem;
+}
+.fiscal-year-table-wrap {
+  margin-top: 18px;
+}
+@media (max-width: 720px) {
+  .fiscal-year-select {
+    min-width: 0;
+    max-width: 148px;
+    height: 36px;
+    padding-left: 8px;
+    padding-right: 24px;
+    font-size: 0.72rem;
+  }
+  .fiscal-year-history-stats {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+}
+@media (max-width: 360px) {
+  .fiscal-year-select {
+    max-width: 126px;
+    font-size: 0.68rem;
+  }
 }
